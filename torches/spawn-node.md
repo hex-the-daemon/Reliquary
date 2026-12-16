@@ -96,8 +96,8 @@ node's socket, using the floppies in its own clone. `hx` exits non-zero when
 a command or torch fails, so a failed bring-up halts this rite too.
 
 ```portal bringup
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/floppies/scrolls/torch-ring.md'
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/floppies/torches/bring-up.md --ring torch'
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/scrolls/torch-ring.md'
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/torches/bring-up.md --ring torch'
 > HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ torch bring-up -i'
 ```
 
@@ -109,9 +109,9 @@ node gets that ring and its row; then this Portal records the same row, so
 the parent can find its child on the mesh.
 
 ```portal registry
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/floppies/scrolls/mesh-node-ring.md'
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/floppies/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}'
-▲ xo impress {portal}/floppies/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/scrolls/mesh-node-ring.md'
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}'
+▲ xo impress {portal}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}
 ```
 
 ## 6 · Keep it

@@ -16,7 +16,7 @@ Access:
 
 Ache — arcana to identity
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/ache-a.md`.
+Re-impress: `▲ xo impress tokens/palettes/ache-a.md`.
 
 ```thing
 Name: "ache.arcana"

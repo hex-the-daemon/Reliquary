@@ -16,7 +16,7 @@ Access:
 
 Chamber ache — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-ache.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-ache.md`.
 
 ```thing
 Name: "chamber.ache-rim"

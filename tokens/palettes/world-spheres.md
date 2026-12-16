@@ -17,7 +17,7 @@ Access:
 
 world-spheres
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/world-spheres.md`.
+Re-impress: `▲ xo impress tokens/palettes/world-spheres.md`.
 
 Its members live in their home palettes (this palette only orders them).
 

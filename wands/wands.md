@@ -11,5 +11,5 @@ Access:
 # wands
 
 The meta collection — in the Portal hexcube at `△△/△△/▼△` (its wands one level in, their keys one more): every `wand-<name>` collection lives here, and each holds 9 `key` Things (Body.title = the glyph spec).
-Impress this page first on a fresh node: `▲ xo impress floppies/wands/wands.md`, then each wand with `--ring wands`.
-The sets that group them are `floppies/wands/sets.md`; the charge wand (built in the chip) lists those sets.
+Impress this page first on a fresh node: `▲ xo impress wands/wands.md`, then each wand with `--ring wands`.
+The sets that group them are `wands/sets.md`; the charge wand (built in the chip) lists those sets.

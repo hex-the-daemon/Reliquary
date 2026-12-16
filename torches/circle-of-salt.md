@@ -30,7 +30,7 @@ sealing here could only ever write a partial, early chronicle.
 
 Atomize/Vacuum are not cycled: they are dev/proof nodes, deployed by hand.
 
-Impress with: ▲ xo impress floppies/torches/circle-of-salt.md --ring torch
+Impress with: ▲ xo impress torches/circle-of-salt.md --ring torch
 Dry run:      ▲ torch circle-of-salt
 Ignite:       ▲ torch circle-of-salt -i msg="your message"
 

@@ -23,7 +23,7 @@ copies into the same Asana workspace. **Not part of bring-up** — impress it
 by hand on the one node that mirrors:
 
 ```hx
-▲ xo impress floppies/scrolls/asana-mirror.md
+▲ xo impress scrolls/asana-mirror.md
 △ thing asana-mirror            # last_day / last_result after a run
 ```
 

@@ -16,7 +16,7 @@ Access:
 
 Chamber hexcube — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-hexcube.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-hexcube.md`.
 
 ```thing
 Name: "chamber.hexcube-rim"

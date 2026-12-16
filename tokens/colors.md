@@ -5,7 +5,7 @@ Body:
   title: Colors — values are king
   body: |
     Every Color Thing: ONE value in every gamut (hex, OKLCh, rgb, hsb), named by its OKLCh
-    coordinates (L_LL-C_CCC-HHH_H). Names live in swatches (floppies/tokens/palettes/), grouped
+    coordinates (L_LL-C_CCC-HHH_H). Names live in swatches (tokens/palettes/), grouped
     by palette. palette_root_css emits each Color as --color-<name> and each swatch as
     --swatch-<palette>-<member>; the runeboard wand moves both by family. Re-impress merges:
     unchanged Things aren't rewritten; a changed one is snapshotted first (durable).
@@ -17,7 +17,7 @@ Access:
 
 # Colors
 
-108 values: 13 greys, 95 hues. Re-impress: `▲ xo impress floppies/tokens/colors.md`.
+108 values: 13 greys, 95 hues. Re-impress: `▲ xo impress tokens/colors.md`.
 
 ## Greys (chroma 0), dark to light
 

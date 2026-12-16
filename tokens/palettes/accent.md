@@ -16,7 +16,7 @@ Access:
 
 Accents — the few hues used across chips
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/accent.md`.
+Re-impress: `▲ xo impress tokens/palettes/accent.md`.
 
 ```thing
 Name: "accent.amber"

@@ -20,7 +20,7 @@ Access:
 
 The default HEXCRAFT dark theme - sacred flame on void
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/hexcraft-dark.md`.
+Re-impress: `▲ xo impress tokens/palettes/hexcraft-dark.md`.
 
 
 ```thing

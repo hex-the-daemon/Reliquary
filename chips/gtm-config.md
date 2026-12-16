@@ -29,4 +29,4 @@ Extracted from hexlet's live Thing aaebe6d1 (Day 00542); hexlet-only
 `diamond.box/crown/amulet/boot_ring` UUIDs stripped. This markdown lands in
 Body.body — harmless now that the ID lives in Mark.
 
-Impress with: `▲ xo impress floppies/chips/gtm-config.md --ring chip`
+Impress with: `▲ xo impress chips/gtm-config.md --ring chip`

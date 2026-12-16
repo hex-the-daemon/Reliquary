@@ -12,4 +12,4 @@ the Jokers — each a single page with the deck as the page and every card as a 
 | [royals.md](royals.md) | 👑 Royals | 12 |
 | [jokers.md](jokers.md) | 🃏 Jokers | 2 |
 
-`▲ xo impress floppies/decks/playing-cards/<suit>.md` · `▼ extract relic "<deck>" floppies/decks/playing-cards/`
+`▲ xo impress decks/playing-cards/<suit>.md` · `▼ extract relic "<deck>" decks/playing-cards/`

@@ -13,7 +13,7 @@ Access:
 # wand-spectraglyph
 
 Spectraglyph. One `key` Thing per cell, 0–8 row-major (0–2 top row); Body.title is the glyph spec the runeboard renders.
-Re-impress: `▲ xo impress floppies/wands/spectraglyph.md --ring wands`.
+Re-impress: `▲ xo impress wands/spectraglyph.md --ring wands`.
 
 ```thing
 Name: "wand-spectraglyph-0"

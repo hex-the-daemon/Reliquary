@@ -13,7 +13,7 @@ Access:
 # wand-coords
 
 Coords — glyph coordinates. One `key` Thing per cell, 0–8 row-major (0–2 top row); Body.title is the glyph spec the runeboard renders.
-Re-impress: `▲ xo impress floppies/wands/coords.md --ring wands`.
+Re-impress: `▲ xo impress wands/coords.md --ring wands`.
 
 ```thing
 Name: "wand-coords-0"

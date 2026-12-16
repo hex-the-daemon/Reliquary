@@ -16,7 +16,7 @@ Access:
 
 Grimoire — 3 swatches
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/grimoire.md`.
+Re-impress: `▲ xo impress tokens/palettes/grimoire.md`.
 
 ```thing
 Name: "grimoire.left-hand"

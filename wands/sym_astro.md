@@ -13,7 +13,7 @@ Access:
 # wand-sym_astro
 
 Symbols — astro. One `key` Thing per cell, 0–8 row-major (0–2 top row); Body.title is the glyph spec the runeboard renders.
-Re-impress: `▲ xo impress floppies/wands/sym_astro.md --ring wands`.
+Re-impress: `▲ xo impress wands/sym_astro.md --ring wands`.
 
 ```thing
 Name: "wand-sym_astro-0"

@@ -17,7 +17,7 @@ Access:
 
 world-categories
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/world-categories.md`.
+Re-impress: `▲ xo impress tokens/palettes/world-categories.md`.
 
 Its members live in their home palettes (this palette only orders them).
 

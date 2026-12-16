@@ -5893,7 +5893,7 @@ var RuneboardII = (function () {
                     if (mi >= 0) d.muted.splice(mi, 1); else d.muted.push(sel);
                     msg = (mi >= 0 ? 'unmute ' : 'mute ') + sel;
                 }
-                if (row === 2 && col === 0) msg = 'new journey: ▲ xo impress floppies/journeys/journey.md --name <name> --set Time.genesis=<YYYY-MM-DD>';
+                if (row === 2 && col === 0) msg = 'new journey: ▲ xo impress journeys/journey.md --name <name> --set Time.genesis=<YYYY-MM-DD>';
                 if (row === 2 && col === 1) {
                     var zi = (JOURNEY_ZOOMS.indexOf(d.window) + 1) % JOURNEY_ZOOMS.length;
                     d.window = JOURNEY_ZOOMS[zi]; msg = 'window ' + JOURNEY_ZOOM_LABEL[d.window];

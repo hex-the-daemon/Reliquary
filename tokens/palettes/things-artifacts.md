@@ -16,7 +16,7 @@ Access:
 
 Things — artifacts (beings, chips, runes, scrolls, torches)
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/things-artifacts.md`.
+Re-impress: `▲ xo impress tokens/palettes/things-artifacts.md`.
 
 ```thing
 Name: "things.being"

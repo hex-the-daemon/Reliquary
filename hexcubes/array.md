@@ -26,7 +26,7 @@ somewhere on purpose with `▲ occupy`.
 ```
 
 Records (command history, video chunks, sessions, moons, interactions) are the log, not a world — they get no address.
-Travelers are guests, not world owners. Re-impress: `▲ xo impress floppies/hexcubes/array.md`.
+Travelers are guests, not world owners. Re-impress: `▲ xo impress hexcubes/array.md`.
 
 ```thing
 Name: "Portal"

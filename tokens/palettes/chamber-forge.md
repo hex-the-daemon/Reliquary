@@ -16,7 +16,7 @@ Access:
 
 Chamber forge — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-forge.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-forge.md`.
 
 ```thing
 Name: "chamber.forge-rim"

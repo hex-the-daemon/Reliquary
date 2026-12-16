@@ -16,7 +16,7 @@ Access:
 
 Chamber portal — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-portal.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-portal.md`.
 
 ```thing
 Name: "chamber.portal-rim"

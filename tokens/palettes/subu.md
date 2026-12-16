@@ -16,7 +16,7 @@ Access:
 
 Subu — 8 swatches
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/subu.md`.
+Re-impress: `▲ xo impress tokens/palettes/subu.md`.
 
 ```thing
 Name: "subu.future-major"

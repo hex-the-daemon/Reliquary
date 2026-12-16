@@ -16,7 +16,7 @@ Access:
 
 Feed — text (body, large, rel, subu)
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/feed-text.md`.
+Re-impress: `▲ xo impress tokens/palettes/feed-text.md`.
 
 ```thing
 Name: "feed.body"

@@ -14,8 +14,8 @@ daemon's cwd (HexOS/Portal, set by ecosystem.config.js).
 
 Bootstrap (the only manual steps — the torch can't ignite before the torch
 Ring exists and it is a member of it), after bin/portal-spinup.sh <name>:
-  ▲ xo impress floppies/scrolls/torch-ring.md
-  ▲ xo impress floppies/torches/bring-up.md --ring torch
+  ▲ xo impress scrolls/torch-ring.md
+  ▲ xo impress torches/bring-up.md --ring torch
   ▲ torch bring-up -i
 
 Re-imprinting updates in place (same id), so re-igniting is safe.
@@ -24,47 +24,47 @@ Adding a chip floppy = add its line here too.
 gem slots → content rings (chip Ring) → chips
 
 ```portal
-▲ xo impress floppies/torches/seed-gem-definitions.md --ring torch
+▲ xo impress torches/seed-gem-definitions.md --ring torch
 ▲ torch seed-gem-definitions -i
-▲ xo impress floppies/torches/seed-content-rings.md --ring torch
+▲ xo impress torches/seed-content-rings.md --ring torch
 ▲ torch seed-content-rings -i
-▲ xo impress floppies/torches/circle-of-salt.md --ring torch
-▲ xo impress floppies/chips/being-profile.md --ring chip
-▲ xo impress floppies/chips/being-themes.md --ring chip
-▲ xo impress floppies/chips/bp-anchor.md --ring chip
-▲ xo impress floppies/chips/bp-glyph.md --ring chip
-▲ xo impress floppies/chips/calibration-runeboard-body.md --ring chip
-▲ xo impress floppies/chips/capture.md --ring chip
-▲ xo impress floppies/chips/card-3d.md --ring chip
-▲ xo impress floppies/chips/cosmoscale.md --ring chip
-▲ xo impress floppies/chips/cycle-daw.md --ring chip
-▲ xo impress floppies/chips/dev-overlay.md --ring chip
-▲ xo impress floppies/chips/feed-chrome.md --ring chip
-▲ xo impress floppies/chips/gateway-shell.md --ring chip
-▲ xo impress floppies/chips/gtm-config.md --ring chip
-▲ xo impress floppies/chips/gtm.md --ring chip
-▲ xo impress floppies/chips/hx-bridge.md --ring chip
-▲ xo impress floppies/chips/nav-menu.md --ring chip
-▲ xo impress floppies/chips/oauth.md --ring chip
-▲ xo impress floppies/chips/page-meta.md --ring chip
-▲ xo impress floppies/chips/rb-rebirth-00357.md --ring chip
-▲ xo impress floppies/chips/runeboard_II.md --ring chip
-▲ xo impress floppies/chips/runeboard-path-web.md --ring chip
-▲ xo impress floppies/chips/runeboard-scaffold.md --ring chip
-▲ xo impress floppies/chips/runeboard.md --ring chip
-▲ xo impress floppies/chips/scroll.md --ring chip
-▲ xo impress floppies/chips/state.md --ring chip
-▲ xo impress floppies/chips/styles.md --ring chip
-▲ xo impress floppies/chips/terminal.md --ring chip
-▲ xo impress floppies/chips/thing-detail.md --ring chip
-▲ xo impress floppies/chips/thing-feed-shared.md --ring chip
-▲ xo impress floppies/chips/things-gateway.md --ring chip
-▲ xo impress floppies/chips/travelers.md --ring chip
-▲ xo impress floppies/chips/world-feed.md --ring chip
+▲ xo impress torches/circle-of-salt.md --ring torch
+▲ xo impress chips/being-profile.md --ring chip
+▲ xo impress chips/being-themes.md --ring chip
+▲ xo impress chips/bp-anchor.md --ring chip
+▲ xo impress chips/bp-glyph.md --ring chip
+▲ xo impress chips/calibration-runeboard-body.md --ring chip
+▲ xo impress chips/capture.md --ring chip
+▲ xo impress chips/card-3d.md --ring chip
+▲ xo impress chips/cosmoscale.md --ring chip
+▲ xo impress chips/cycle-daw.md --ring chip
+▲ xo impress chips/dev-overlay.md --ring chip
+▲ xo impress chips/feed-chrome.md --ring chip
+▲ xo impress chips/gateway-shell.md --ring chip
+▲ xo impress chips/gtm-config.md --ring chip
+▲ xo impress chips/gtm.md --ring chip
+▲ xo impress chips/hx-bridge.md --ring chip
+▲ xo impress chips/nav-menu.md --ring chip
+▲ xo impress chips/oauth.md --ring chip
+▲ xo impress chips/page-meta.md --ring chip
+▲ xo impress chips/rb-rebirth-00357.md --ring chip
+▲ xo impress chips/runeboard_II.md --ring chip
+▲ xo impress chips/runeboard-path-web.md --ring chip
+▲ xo impress chips/runeboard-scaffold.md --ring chip
+▲ xo impress chips/runeboard.md --ring chip
+▲ xo impress chips/scroll.md --ring chip
+▲ xo impress chips/state.md --ring chip
+▲ xo impress chips/styles.md --ring chip
+▲ xo impress chips/terminal.md --ring chip
+▲ xo impress chips/thing-detail.md --ring chip
+▲ xo impress chips/thing-feed-shared.md --ring chip
+▲ xo impress chips/things-gateway.md --ring chip
+▲ xo impress chips/travelers.md --ring chip
+▲ xo impress chips/world-feed.md --ring chip
 # Commands (MCP's tool list) and help topics — they link each other with [[Name]]
-▲ xo impress floppies/scrolls/commands-ring.md
-▲ xo impress floppies/scrolls/help-ring.md
-▲ xo impress floppies/scrolls/api-key-ring.md
+▲ xo impress scrolls/commands-ring.md
+▲ xo impress scrolls/help-ring.md
+▲ xo impress scrolls/api-key-ring.md
 # Relics: every help topic with its commands in one page (```thing blocks)
-▲ xo impress --dir floppies/relics --glob *.md --ring help
+▲ xo impress --dir relics --glob *.md --ring help
 ```

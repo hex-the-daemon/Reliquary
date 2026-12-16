@@ -16,7 +16,7 @@ Access:
 
 Slate — the cool grey ramp (hue ≈ 285°)
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/slate.md`.
+Re-impress: `▲ xo impress tokens/palettes/slate.md`.
 
 ```thing
 Name: "slate.2"

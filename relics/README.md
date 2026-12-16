@@ -8,8 +8,8 @@ upserts every one of them and links them both ways automatically — no
 never read for links.
 
 ```hx
-▲ xo impress floppies/relics/xo.md          # the topic + its 3 commands
-▼ extract relic xo floppies/relics/         # the same file back, from any node
+▲ xo impress relics/xo.md          # the topic + its 3 commands
+▼ extract relic xo relics/         # the same file back, from any node
 ```
 
 A Thing lives in exactly one relic; other pages `[[link]]` to it.

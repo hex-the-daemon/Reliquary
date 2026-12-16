@@ -16,7 +16,7 @@ Access:
 
 Chamber subuglass — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-subuglass.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-subuglass.md`.
 
 ```thing
 Name: "chamber.subuglass-rim"

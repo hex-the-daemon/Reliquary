@@ -29,7 +29,7 @@ Access:
 
 scale-tiers
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/scale-tiers.md`.
+Re-impress: `▲ xo impress tokens/palettes/scale-tiers.md`.
 
 Its members live in their home palettes (this palette only orders them).
 

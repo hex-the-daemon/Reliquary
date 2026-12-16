@@ -16,7 +16,7 @@ Access:
 
 Rb — 2 swatches
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/rb.md`.
+Re-impress: `▲ xo impress tokens/palettes/rb.md`.
 
 ```thing
 Name: "rb.emerald"

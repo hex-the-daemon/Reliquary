@@ -16,7 +16,7 @@ Access:
 
 Things — structure (rings, membranes, hands, segments, gaps)
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/things-structure.md`.
+Re-impress: `▲ xo impress tokens/palettes/things-structure.md`.
 
 ```thing
 Name: "things.ring"

@@ -16,7 +16,7 @@ Access:
 
 Chamber slab — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-slab.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-slab.md`.
 
 ```thing
 Name: "chamber.slab-rim"

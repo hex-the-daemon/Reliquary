@@ -27,7 +27,7 @@ cycles it counts, and a length measured in cycles. Genesis: Day 00543.
 
 One floppy, many journeys — override at impress time:
 
-    ▲ xo impress floppies/journeys/journey.md --name winter-moons \
+    ▲ xo impress journeys/journey.md --name winter-moons \
         --set Time.genesis=2026-12-21 --set Body.title="Winter Moons"
 
 Then view it: `△ pulse @winter-moons` (also `json`, `<cycle> [json]`,

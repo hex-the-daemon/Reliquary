@@ -15,7 +15,7 @@ Access:
 
 # Wand sets
 
-Re-impress: `▲ xo impress floppies/wands/sets.md`.
+Re-impress: `▲ xo impress wands/sets.md`.
 
 ```thing
 Name: "set-scene"

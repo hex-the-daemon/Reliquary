@@ -16,7 +16,7 @@ Access:
 
 Terminal — ANSI and terminal parts
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/terminal.md`.
+Re-impress: `▲ xo impress tokens/palettes/terminal.md`.
 
 ```thing
 Name: "terminal.background"

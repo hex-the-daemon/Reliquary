@@ -16,7 +16,7 @@ Access:
 
 Page — the parts every page is built from
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/page.md`.
+Re-impress: `▲ xo impress tokens/palettes/page.md`.
 
 ```thing
 Name: "page.accent"

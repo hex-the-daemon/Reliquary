@@ -13,7 +13,7 @@ Access:
 # wand-move
 
 Move — directions. One `key` Thing per cell, 0–8 row-major (0–2 top row); Body.title is the glyph spec the runeboard renders.
-Re-impress: `▲ xo impress floppies/wands/move.md --ring wands`.
+Re-impress: `▲ xo impress wands/move.md --ring wands`.
 
 ```thing
 Name: "wand-move-0"

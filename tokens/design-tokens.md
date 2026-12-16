@@ -17,7 +17,7 @@ Access:
 
 # Design Tokens
 
-Re-impress after editing: `▲ xo impress floppies/tokens/design-tokens.md`.
+Re-impress after editing: `▲ xo impress tokens/design-tokens.md`.
 
 ## Type
 

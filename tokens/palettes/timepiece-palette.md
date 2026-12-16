@@ -63,5 +63,5 @@ Access:
 
 Cosmic cycle color mappings for SubuGlass visualization
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/timepiece-palette.md`.
+Re-impress: `▲ xo impress tokens/palettes/timepiece-palette.md`.
 

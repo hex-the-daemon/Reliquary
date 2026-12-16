@@ -13,8 +13,8 @@ and links them both ways; `▼ extract relic "<deck>" <dir>` writes it back from
 | [pentacles.md](pentacles.md) | ⭐ Pentacles | 14 |
 
 ```hx
-▲ xo impress floppies/decks/tarot/swords.md      # the deck + its 14 cards
-▼ extract relic "⚔ Swords" floppies/decks/tarot/   # the same file back
+▲ xo impress decks/tarot/swords.md      # the deck + its 14 cards
+▼ extract relic "⚔ Swords" decks/tarot/   # the same file back
 ```
 Note: a relic carries every gem (the 3D layout in Loc/Time too) — impress matches by Name + Kind + Loc
 and replaces, so a trimmed relic would duplicate or erase. Edit, then extract; don't hand-trim.

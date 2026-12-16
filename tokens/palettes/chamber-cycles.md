@@ -16,7 +16,7 @@ Access:
 
 Chamber cycles — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-cycles.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-cycles.md`.
 
 ```thing
 Name: "chamber.cycles-rim"

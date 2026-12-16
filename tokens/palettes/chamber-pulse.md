@@ -16,7 +16,7 @@ Access:
 
 Chamber pulse — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-pulse.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-pulse.md`.
 
 ```thing
 Name: "chamber.pulse-rim"

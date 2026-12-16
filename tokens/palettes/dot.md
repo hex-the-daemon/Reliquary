@@ -16,7 +16,7 @@ Access:
 
 Dot — 4 swatches
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/dot.md`.
+Re-impress: `▲ xo impress tokens/palettes/dot.md`.
 
 ```thing
 Name: "dot.amber"

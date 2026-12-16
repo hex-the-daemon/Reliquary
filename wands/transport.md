@@ -13,7 +13,7 @@ Access:
 # wand-transport
 
 Transport — play, seek, record. One `key` Thing per cell, 0–8 row-major (0–2 top row); Body.title is the glyph spec the runeboard renders.
-Re-impress: `▲ xo impress floppies/wands/transport.md --ring wands`.
+Re-impress: `▲ xo impress wands/transport.md --ring wands`.
 
 ```thing
 Name: "wand-transport-0"

@@ -264,7 +264,7 @@ ring: commands
 
 ## Torches
 
-Rites: steps that run. Their floppies are literate pages (see `floppies/torches/`).
+Rites: steps that run. Their floppies are literate pages (see `torches/`).
 
 ```thing
 Name: △ torch

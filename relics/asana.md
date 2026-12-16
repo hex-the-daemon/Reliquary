@@ -17,7 +17,7 @@ source; each gap remembers its task in `Loc.asana`, so re-runs update and
 never duplicate. A task ticked done in Asana comes back with `▲ asana pull`.
 The token is read through the api-key reference (`--key`, default
 `asana-right-hand`) and never printed. The observing command (`△ asana`) is
-unbuilt (see `floppies/unbuilt/`).
+unbuilt (see `unbuilt/`).
 
 ```thing
 Name: ▲ asana pull

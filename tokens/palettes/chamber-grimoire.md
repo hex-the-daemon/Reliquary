@@ -16,7 +16,7 @@ Access:
 
 Chamber grimoire — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-grimoire.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-grimoire.md`.
 
 ```thing
 Name: "chamber.grimoire-rim"

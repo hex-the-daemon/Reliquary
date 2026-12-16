@@ -13,7 +13,7 @@ Access:
 
 The colors in the Portal hexcube at `△△/△△/▲△`: nine families (a `palette` with Mark.palettes), each holding up to nine
 palettes, each palette up to nine swatches — one cell, one Thing, so a level is never over nine.
-Re-impress this page first: `▲ xo impress floppies/tokens/palettes/families.md`.
+Re-impress this page first: `▲ xo impress tokens/palettes/families.md`.
 
 ```thing
 Name: "accents"

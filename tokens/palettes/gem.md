@@ -16,7 +16,7 @@ Access:
 
 Gem — the nine gem colors
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/gem.md`.
+Re-impress: `▲ xo impress tokens/palettes/gem.md`.
 
 ```thing
 Name: "gem.amethyst"

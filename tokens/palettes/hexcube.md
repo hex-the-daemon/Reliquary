@@ -16,7 +16,7 @@ Access:
 
 Hexcube — 3 swatches
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/hexcube.md`.
+Re-impress: `▲ xo impress tokens/palettes/hexcube.md`.
 
 ```thing
 Name: "hexcube.air"

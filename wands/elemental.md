@@ -19,7 +19,7 @@ Elemental — one alphabet, read three ways; the set says which (`elemental:<rea
 - **type** — the glyph goes into the composer
 
 Row 1 is the trit row (▼ △ ▲ = −1 0 +1); ○ is the center. The key holding the current value is outlined. One `key` Thing per cell, 0–8 row-major (0–2 top row); Body.title is the glyph spec the runeboard renders.
-Re-impress: `▲ xo impress floppies/wands/elemental.md --ring wands`.
+Re-impress: `▲ xo impress wands/elemental.md --ring wands`.
 
 ```thing
 Name: "wand-elemental-0"

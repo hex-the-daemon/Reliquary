@@ -122,7 +122,7 @@ scroll and impresses it. Moving it in:
 
 0. **Commands as floppies** — DONE (Day 00544): command Things (what MCP
    exposes as tools) lived only on hexlet and hexperiment, so fresh Portals
-   offered no tools. They now live in `floppies/relics/` (help + commands in
+   offered no tools. They now live in `relics/` (help + commands in
    one page, 17 relics, each command carrying its `Mark.audit`) and bring-up
    impresses them — Ymir came up with `/help` and 28 MCP tools.
 1. **The agent Thing + `▲ daemon wake --dry`** — DONE (cf671102): resolves

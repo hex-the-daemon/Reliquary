@@ -16,7 +16,7 @@ Access:
 
 Feed — actions (like, heart, repost, follow)
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/feed-actions.md`.
+Re-impress: `▲ xo impress tokens/palettes/feed-actions.md`.
 
 ```thing
 Name: "feed.like"

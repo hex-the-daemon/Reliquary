@@ -16,7 +16,7 @@ Access:
 
 Ache — infrastructure to unknown
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/ache-b.md`.
+Re-impress: `▲ xo impress tokens/palettes/ache-b.md`.
 
 ```thing
 Name: "ache.infrastructure"

@@ -16,7 +16,7 @@ Access:
 
 Grey, light half — grey.6–11
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/grey-light.md`.
+Re-impress: `▲ xo impress tokens/palettes/grey-light.md`.
 
 ```thing
 Name: "grey.6"

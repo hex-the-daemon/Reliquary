@@ -13,7 +13,7 @@ Access:
 # wand-subu
 
 Subu. One `key` Thing per cell, 0–8 row-major (0–2 top row); Body.title is the glyph spec the runeboard renders.
-Re-impress: `▲ xo impress floppies/wands/subu.md --ring wands`.
+Re-impress: `▲ xo impress wands/subu.md --ring wands`.
 
 ```thing
 Name: "wand-subu-0"

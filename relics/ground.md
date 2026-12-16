@@ -83,7 +83,7 @@ Mark:
   audit:
     day: 545
     nodes: hexlet
-    note: '▼ import grimoire floppies/torches (dry run, then real: 7 new, 1 updated)'
+    note: '▼ import grimoire torches (dry run, then real: 7 new, 1 updated)'
     status: works
   base_name: import
   category: ground

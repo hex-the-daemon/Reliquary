@@ -16,7 +16,7 @@ Access:
 
 Cycle — 6 swatches
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/cycle.md`.
+Re-impress: `▲ xo impress tokens/palettes/cycle.md`.
 
 ```thing
 Name: "cycle.jupiter"

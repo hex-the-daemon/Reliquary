@@ -8,10 +8,11 @@ A few pages carry values that belong to one installation — real machine paths,
 addresses, the agents' actual masks. Those live in a private companion repo; their public twins
 here are generated from it (`/path/to/drive`, `100.64.0.x`, sample masks), never edited by hand.
 
-Impress a page on a Portal node:
+Impress a page on a Portal node — paths are relative to this repo, and a Portal finds the
+Reliquary beside its own tree (or via `HEXCRAFT_RELIQUARY`):
 
 ```
-▲ xo impress <path/to/page.md>
+▲ xo impress tokens/palettes/grey.md
 ```
 
 ---
@@ -23,7 +24,7 @@ fenced body for the content — that a freshly booted Portal can imprint using
 its own commands. Like a floppy disk: insert it, and the instance has that
 Thing. No Postgres, no SQL, no knowledge of the instance it came from.
 
-Not to be confused with `../migrations/things/` — those are real Postgres
+Not to be confused with Portal's `migrations/things/` — those are real Postgres
 migrations, run automatically by `migrate_up` on every boot (and that path is
 hardcoded, so it stays put). Floppies are imprinted through Portal itself.
 
@@ -62,8 +63,8 @@ migrations), three commands bring the instance up — `torches/bring-up.md`
 is the floppy that imprints every other floppy:
 
 ```
-▲ xo impress floppies/scrolls/torch-ring.md
-▲ xo impress floppies/torches/bring-up.md --ring torch
+▲ xo impress scrolls/torch-ring.md
+▲ xo impress torches/bring-up.md --ring torch
 ▲ torch bring-up -i
 ```
 
@@ -94,7 +95,7 @@ floppy and hexlet's live chip have diverged (both sides changed).
 
 ## These pages are the Grimoire (Day 00544)
 
-Rings are directories. `▼ import grimoire floppies --under membrane` puts
+Rings are directories. `▼ import grimoire <Reliquary> --under membrane` puts
 every floppy in its folder ring under grimoire → membrane, as well as its
 content ring (a chip stays home in the chip ring; the folder ring is a
 second circle, `Link.rings`). Each directory's `README.md` is its folder
@@ -102,8 +103,8 @@ ring's own Body, and the member table at the bottom of every README is
 generated from the Things:
 
 ```
-▼ import grimoire floppies --under membrane       # files → Things, README → ring Body
-▼ extract ring floppies <Portal dir> --readme-only  # ring Body + member table → README.md
+▼ import grimoire <Reliquary> --under membrane       # files → Things, README → ring Body
+▼ extract ring <Reliquary> <Portal dir> --readme-only  # ring Body + member table → README.md
 ```
 
 Edit the prose above the generated block; never the block itself — the

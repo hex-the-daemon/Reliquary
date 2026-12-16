@@ -16,7 +16,7 @@ Access:
 
 Chamber spiral — rim, glass, core, and its mylar
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chamber-spiral.md`.
+Re-impress: `▲ xo impress tokens/palettes/chamber-spiral.md`.
 
 ```thing
 Name: "chamber.spiral-rim"

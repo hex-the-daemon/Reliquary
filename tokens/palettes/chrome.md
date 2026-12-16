@@ -16,7 +16,7 @@ Access:
 
 Chrome — 9 swatches
 
-Re-impress: `▲ xo impress floppies/tokens/palettes/chrome.md`.
+Re-impress: `▲ xo impress tokens/palettes/chrome.md`.
 
 ```thing
 Name: "chrome.border"
