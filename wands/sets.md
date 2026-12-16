@@ -50,7 +50,7 @@ Body:
   title: "wands"
 Mark:
   order: 3
-  wands: ["move", "elemental:intent", "coords"]
+  wands: ["move", "elemental", "coords"]
 Access:
   visibility: "public"
 ring: "wand-sets"
@@ -103,7 +103,7 @@ Body:
   title: "symbols"
 Mark:
   order: 7
-  wands: ["elemental:type", "sym_astro", "sym_text"]
+  wands: ["elemental", "sym_astro", "sym_text"]
 Access:
   visibility: "public"
 ring: "wand-sets"
