@@ -24,6 +24,6 @@ Genesis: Day 00545 — the command audit found fresh Portals (Ymir) had no
 `api-key` ring, so `△ key` failed there. Bring-up now impresses this page.
 
 ```hx
-▲ xo impress scrolls/api-key-ring.md
+▲ xo impress rings/api-key.md
 △ key
 ```

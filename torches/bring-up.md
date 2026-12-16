@@ -14,7 +14,7 @@ daemon's cwd (HexOS/Portal, set by ecosystem.config.js).
 
 Bootstrap (the only manual steps — the torch can't ignite before the torch
 Ring exists and it is a member of it), after bin/portal-spinup.sh <name>:
-  ▲ xo impress scrolls/torch-ring.md
+  ▲ xo impress rings/torch.md
   ▲ xo impress torches/bring-up.md --ring torch
   ▲ torch bring-up -i
 
@@ -63,9 +63,9 @@ gem slots → content rings (chip Ring) → chips
 ▲ xo impress chips/travelers.md --ring chip
 ▲ xo impress chips/world-feed.md --ring chip
 # Commands (MCP's tool list) and help topics — they link each other with [[Name]]
-▲ xo impress scrolls/commands-ring.md
-▲ xo impress scrolls/help-ring.md
-▲ xo impress scrolls/api-key-ring.md
+▲ xo impress rings/commands.md
+▲ xo impress rings/help.md
+▲ xo impress rings/api-key.md
 # Relics: every help topic with its commands in one page (```thing blocks)
 ▲ xo impress --dir relics --glob *.md --ring help
 ```

@@ -23,6 +23,6 @@ node therefore needs this page impressed before any deck page.
 ## Use
 
 ```
-▲ xo impress scrolls/card-ring.md
+▲ xo impress rings/card.md
 ▲ xo impress decks/tarot/major-arcana.md      # then the decks
 ```

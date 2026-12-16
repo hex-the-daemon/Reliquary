@@ -10,6 +10,6 @@ Help topics (`Kind: help`) are what `/help <topic>` reads; they and the
 command pages link each other with `[[Name]]`, and backlinks are computed.
 
 ```hx
-▲ xo impress scrolls/help-ring.md
+▲ xo impress rings/help.md
 ▲ xo impress --dir help --glob '*.md' --ring help
 ```

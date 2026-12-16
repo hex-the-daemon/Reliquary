@@ -32,6 +32,7 @@ hardcoded, so it stays put). Floppies are imprinted through Portal itself.
 |-------------|----------|----------------------------------------------------|
 | `chips/`    | chip     | `▲ xo impress <file> --ring chip` (impress only)   |
 | `scrolls/`  | scroll   | `▲ xo impress <file>` — frontmatter *is* the Thing |
+| `rings/`    | ring     | `▲ xo impress <file>` — rings other pages land in; impress before their members (`rings/card.md` before `decks/`) |
 | `torches/`  | torch    | impress, then `▲ torch <name> -i` to ignite        |
 | `segments/` | torch    | impress + ignite (184, one shape: Spiral segments) |
 | `decks/`    | scroll   | impress (132 tarot + playing-card scrolls)         |
@@ -63,7 +64,7 @@ migrations), three commands bring the instance up — `torches/bring-up.md`
 is the floppy that imprints every other floppy:
 
 ```
-▲ xo impress scrolls/torch-ring.md
+▲ xo impress rings/torch.md
 ▲ xo impress torches/bring-up.md --ring torch
 ▲ torch bring-up -i
 ```

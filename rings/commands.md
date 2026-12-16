@@ -10,6 +10,6 @@ Command Things are what MCP exposes as tools (`Mark.mcp.exposed`) and what
 `/help` lists — a Portal without them has commands that run but no tool list.
 
 ```hx
-▲ xo impress scrolls/commands-ring.md
+▲ xo impress rings/commands.md
 ▲ xo impress --dir relics --glob '*.md' --ring help
 ```
