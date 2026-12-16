@@ -9,8 +9,6 @@ Mark:
   mask: blacksmith
   acts_as: lumen
   task: "(veiled)"
-  wake:
-    scheduled: "blacksmith-assay — Sunday 00:30 on hexlet (after the daily tick seals Saturday)"
   tools:
     - △ gaps
     - △ spiral

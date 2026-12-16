@@ -6,7 +6,6 @@ Body:
 Mark:
   every_days: 3
   key: asana-right-hand
-  last_day: 545
 Access:
   visibility: private
 ---
