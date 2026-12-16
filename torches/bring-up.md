@@ -23,9 +23,10 @@ Adding a chip floppy = add its line here too.
 
 gem slots → content rings (chip Ring) → chips
 
+<!-- Gem definitions: migration 027 (Day 00547) seeds the gem ring and all nine
+     definitions on first boot, so seed-gem-definitions is no longer a bring-up step —
+     on a current node it can only halt ("A ring named 'gem' already exists"). -->
 ```portal
-▲ xo impress torches/seed-gem-definitions.md --ring torch
-▲ torch seed-gem-definitions -i
 ▲ xo impress torches/seed-content-rings.md --ring torch
 ▲ torch seed-content-rings -i
 ▲ xo impress torches/circle-of-salt.md --ring torch
