@@ -43,6 +43,7 @@ let user = > id -un
 let path = > printf %s "$PATH"
 let tree = "{root}/{dir}"
 let portal = "{tree}/HexOS/Portal"
+let reliquary = "{root}/Reliquary"
 let bin = "{portal}/rust/target/release/hexos-portal"
 let sock = "{home}/.hexcraft/portal-{name}.sock"
 let pm2 = > command -v pm2
@@ -89,15 +90,15 @@ hearth, its node name, its database, its own secrets — and to read no `.env`
 > for i in $(seq 1 90); do curl -sf http://127.0.0.1:{port}/api/health >/dev/null && exit 0; sleep 2; done; echo "portal-{name} not healthy on :{port}"; exit 1
 ```
 
-## 4 · Bring-up, from its own floppies
+## 4 · Bring-up, from the Reliquary
 
 The same three commands that bring any fresh Portal up — sent to the **new**
-node's socket, using the floppies in its own clone. `hx` exits non-zero when
+node's socket, using the relics in the Reliquary beside it. `hx` exits non-zero when
 a command or torch fails, so a failed bring-up halts this rite too.
 
 ```portal bringup
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/scrolls/torch-ring.md'
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/torches/bring-up.md --ring torch'
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {reliquary}/scrolls/torch-ring.md'
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {reliquary}/torches/bring-up.md --ring torch'
 > HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ torch bring-up -i'
 ```
 
@@ -109,9 +110,9 @@ node gets that ring and its row; then this Portal records the same row, so
 the parent can find its child on the mesh.
 
 ```portal registry
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/scrolls/mesh-node-ring.md'
-> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {portal}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}'
-▲ xo impress {portal}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {reliquary}/scrolls/mesh-node-ring.md'
+> HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {reliquary}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}'
+▲ xo impress {reliquary}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}
 ```
 
 ## 6 · Keep it
