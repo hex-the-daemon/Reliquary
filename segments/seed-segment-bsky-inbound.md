@@ -1,0 +1,40 @@
+---
+Name: seed-segment-bsky-inbound
+Kind: torch
+Loc:
+  world:
+  - all
+Access:
+  visibility: public
+Link:
+  amulet:
+  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
+Mark:
+  rerun: duplicates
+  rerun_note: "▲ segment new / gap add do not check for existing — a second run creates a duplicate segment and every gap again (verified on vacuum Day 00543). Ignite once per instance."
+---
+
+# seed-segment-bsky-inbound
+
+Reseeds the `bsky-inbound` segment and its 12 real gap(s) — a
+Spiral Thing extracted as a runnable artifact, same discipline as
+`seed-genesis-crowns.md`: impress it, ignite it, the segment comes back
+for real on any instance, not just as a data dump.
+
+Source: hexlet, segment `8f1619a9-1989-485a-bbd7-48b2e547f663`.
+
+```portal
+▲ segment new bsky-inbound bsky-inbound
+▲ segment gap add bsky-inbound bi-001 specification 120 # bi-001 — Jetstream subscription architecture ## Goal A single inbound stream that mirrors any external Bluesky-side activity from linked beings into local Things, with no per-being process and no polling. ## Subscriber - Process: one `tokio::spawn` task in `server::run_server`, gated by `PORTAL_BSKY_INBOUND` env var. - Implementation: `forge::bsky_inbound::run_jetstream`. - Transport: WSS to `wss://❴HOST❵/subscribe` (default `jetstream2.us-east.bsky.network`, override via `PORTAL_BSKY_JETSTREAM_HOST`). - Library: `tokio-tungstenite` with rustls + webpki-roots (no system OpenSSL). ## Subscription parameters - `wantedDids` — every Being row whose `gem_values.diamond.atproto_did` starts with `did:`. - `wantedCollections` — `app.bsky.feed.❴post,like,repost❵` and `app.bsky.graph.follow`. - `cursor` — microsecond timestamp pulled from the singleton `bsky-cursor` Thing on connect; omitted on the very first subscription so we resume at the live edge. ## Failure model - Connection failures: exponential backoff 1→2→4→…→60s. - Stream EOF or close-frame: immediate reconnect with backoff reset. - 30s idle without events: send `Ping(empty)` so dead links surface within the next read window. ## Reload cadence - The DID list is read at every (re)connect. - Every 600s we deliberately close the stream so newly-linked beings get picked up without a process restart. - Cursor is persisted every 5s while events are flowing, and on every intentional close, so reconnects never replay more than ~5s. ## Persistence shape - `bsky-cursor` is a singleton Thing (`sapphire = "bsky-cursor"`) with `ruby.cursor` storing the last `time_us` we observed. - Each ingested record becomes a Thing keyed `(diamond.atproto_did, sapphire = NSID, onyx = rkey)`. This triple is the federation-stable identity used for upsert and delete. - `being_id` (legacy column) is set to the linked Being so the existing being-page Things-feed picks the records up unchanged. ## Out-of-scope (this iteration) - Backfill of historical posts before linking. - Repository signature verification. - Outbound mirroring of locally-authored Things into the Bluesky network.
+▲ segment gap add bsky-inbound bi-002 implementation 120 forge/bsky_inbound.rs — WSS relay client connecting to wss://jetstream2.us-east.bsky.network/subscribe with reconnect + persistent cursor Thing.
+▲ segment gap add bsky-inbound bi-003 implementation 120 forge/bsky_mappers.rs — per-NSID → gem_values mappers for app.bsky.feed.❴post,like,repost❵ and app.bsky.graph.follow.
+▲ segment gap add bsky-inbound bi-004 implementation 120 Embed handling — images, video, external links, quote posts; blob fetch via com.atproto.sync.getBlob from the author's PDS endpoint.
+▲ segment gap add bsky-inbound bi-005 implementation 120 △ bluesky link <handle> command — resolves handle via com.atproto.identity.resolveHandle and stores did:plc on diamond.atproto_did of the invoker's being.
+▲ segment gap add bsky-inbound bi-006 implementation 120 Server boot wiring — spawn relay tokio task from server::run, gated by PORTAL_BSKY_INBOUND env var; subscriber re-reads linked DIDs on bsky-cursor Thing tick.
+▲ segment gap add bsky-inbound bi-007 implementation 120 Delete propagation — Jetstream #delete ops remove matching Things by (did, collection, rkey).
+▲ segment gap add bsky-inbound bi-008 integration 120 Verified: api_being_things filters on legacy being_id column. bsky_mappers::upsert_thing_for sets being_id = staff uuid (and updates COALESCE on update path), so ingested posts appear on the linked being's Things-feed without further plumbing. Confirmed at server/at_routes.rs:2847 and forge/bsky_mappers.rs:upsert_thing_for.
+▲ segment gap add bsky-inbound bi-009 integration 120 Verified: embedding_worker (server/mod.rs:1339) only excludes 'updated', 'command-history', 'firehose-event' sapphire types and requires pearl.body length > 10. app.bsky.feed.post Things have pearl.body set, so they're picked up automatically by the existing 5-min embedding cycle and indexed into sacred_embeddings.
+▲ segment gap add bsky-inbound bi-010 documentation 120 # bsky-inbound ring — operator guide The Bluesky inbound ring mirrors records from linked beings' Bluesky repositories into HEXCRAFT as Things, in real time, via Jetstream. ## Activate 1. Set the env toggle in your pm2 ecosystem (or wherever the process is spawned): PORTAL_BSKY_INBOUND=1 2. Link at least one being to a Bluesky DID: △ bluesky link <handle> # e.g. hex.bsky.social 3. Restart Portal. On boot you should see: 🌊 Bluesky Jetstream subscriber spawned (PORTAL_BSKY_INBOUND set) 🌊 jetstream: subscribing to N dids (cursor None) ## Inspect - `△ bluesky status` — your linked DID and the current cursor. - `psql -U hex -d things -c "SELECT gem_values->'ruby'->>'cursor' FROM things WHERE gem_values->>'sapphire' = 'bsky-cursor';"` - Things-feed on a being page now includes `sapphire = app.bsky.feed.❴post,like,repost,follow❵` records. ## Tuning knobs | Env var | Purpose | Default | |-------------------------------|------------------------------------|--------------------------------------| | PORTAL_BSKY_INBOUND | Enable subscriber | (off) | | PORTAL_BSKY_JETSTREAM_HOST | Relay host | jetstream2.us-east.bsky.network | | PORTAL_BSKY_BLOB_DIR | Image-blob cache directory | $HOME/.cache/hexos/bsky-blobs | ## Add a new NSID mapper 1. Add the NSID to `WANTED_COLLECTIONS` in `forge/bsky_inbound.rs`. 2. Add a match arm in `bsky_mappers::ingest_event` that calls a new `map_*` function. 3. The mapper returns a `gem_values` JsonValue. Fields you must set: - `sapphire` = the NSID - `onyx` = the rkey - `diamond.staff` = local Being uuid (set by the dispatcher) - `diamond.atproto_did`, `atproto_collection`, `atproto_rkey`, `atproto_cid` - `pearl.body` if you want it picked up by the embedding worker. ## Notes & limits - The subscriber holds one WSS connection regardless of how many beings are linked; Jetstream tolerates ~10k DIDs in `wantedDids`. - A reload tick every 10 minutes picks up new links — earlier if the connection drops sooner. - Image blobs are fetched lazily as `atproto-blob` Things; video blobs are recorded in `pearl.embed` but not downloaded. - The cursor is a single Thing — don't create a second one or the loop will pick the wrong row.
+▲ segment gap add bsky-inbound bsi-fhpersist implementation 1 "at_protocol.rs:3510 — outbound firehose seq stuck at 0: emit_firehose_event persists via fire-and-forget tokio::spawn, which never runs when the push executes in the short-lived standalone daemon (process exits before the spawned task). Zero firehose-event Things ever persist so seq never advances and relays see nothing. Fix: await persist_firehose_event before returning instead of spawning it."
+▲ segment gap add bsky-inbound bsi-reg1 documentation 1 Regression+fix Day 375: inbound Jetstream subscriber was silently dead for weeks — tokio::spawn task panicked on first WSS TLS handshake (rustls 0.23 CryptoProvider ambiguity: ring + aws-lc-rs both compiled, no installed default). Panic killed only the task, zero logs. Fix: install ring provider at main() startup; pin PORTAL_BSKY_JETSTREAM_HOST. Was up before so 10.0 was valid; tags the regression class so a future cursor-stuck is not trusted as healthy.
+```
