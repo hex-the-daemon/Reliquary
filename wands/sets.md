@@ -37,7 +37,7 @@ Body:
   title: "color"
 Mark:
   order: 2
-  wands: ["palettes", "swatches", "coloradj"]
+  wands: ["colorgroups", "palettes", "swatches"]
 Access:
   visibility: "public"
 ring: "wand-sets"
