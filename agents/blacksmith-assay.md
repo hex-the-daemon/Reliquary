@@ -4,7 +4,7 @@ Name: blacksmith-assay
 Body:
   title: "blacksmith-assay — sample mask (the real one is in the veiled reliquary)"
 Link:
-  daemon: lumen-blacksmith
+  daemon: lumen-being
 Mark:
   mask: blacksmith
   acts_as: lumen
