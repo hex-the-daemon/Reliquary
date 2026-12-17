@@ -406,6 +406,43 @@ Link:
 ring: commands
 ```
 
+```thing
+Name: ▲ swatch
+Kind: command
+Body:
+  title: Point swatches at new Color values
+  body: |
+    `▲ swatch set <swatch>=<L>,<C>,<H> [<swatch>=<L>,<C>,<H> …]` — L in percent, C 0–0.5, H in degrees.
+
+    A Color is a value, named by its OKLCh coordinates (072_84-0_000-000_0 = L 72.84 %, C 0, H 0°),
+    and many swatches share one, so a Color is never edited. The new value becomes a Color (the
+    existing one, or a new one) and the swatch's Mark.linked_color is re-pointed at it. All pairs
+    are checked before anything is written; each change is a moon, so ▲ moon revert undoes it.
+
+    The Runeboard's color set saves through this: groups → palettes → swatches → LCH, and the
+    edit is saved when you leave the swatch. An anchor's nudge saves its whole family.
+Mark:
+  audit:
+    day: 556
+    nodes: atomize, hexperiment
+    note: 'page.accent → new Color and back (reused); unknown swatch and L out of range refused; Traveler refused'
+    status: works
+  base_name: swatch
+  category: artifacts
+  domain: artifacts
+  handler: cmd_forge_swatch
+Data:
+  element: 1
+  sort_order: 8
+Access:
+  privilege: forge
+  tags:
+  - help
+Link:
+  parent: /1 1
+ring: commands
+```
+
 ## Moons — the event log
 
 ```thing
