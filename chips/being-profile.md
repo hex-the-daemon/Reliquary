@@ -1,29 +1,29 @@
 ---
-Name: "being-profile"
-Kind: "chip"
+Name: being-profile
+Kind: chip
+Body:
+  title: being-profile
 Mark:
-  type: "vanilla_js"
-  category: "general"
+  category: general
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 202
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "forge"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  edited: 1797553857
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # being-profile
 
-Floppy extracted from hexlet's live chip (9de21049-2816-43fe-ac44-58d2ba47999e) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/being-profile.js`. Source title: Chip: init-being-profile
+The exact body served at `/init/chips/being-profile.js`.
 
 ```javascript
 // HexJourney — the node's PRIMARY journey (genesis, length), shared by every
@@ -60,7 +60,7 @@ window.HexJourney = window.HexJourney || (function () {
 // Section 1: Links (from nerve config)
 // Section 2: Things (public Things feed, with Ring tabs)
 (function() {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
   'use strict';
 
   // Collapse step: being pages share the world-feed card chrome. One
@@ -115,7 +115,7 @@ window.HexJourney = window.HexJourney || (function () {
 
   // Being-specific light palette bg — very light tint of each being's accent.
   // Applied as --being-bg-light on :root so html.bp-palette-light picks it up.
-  var BEING_LIGHT_BG = { hex: swatch('ui-fff5e8') };
+  var BEING_LIGHT_BG = { hex: swatch('grey-11') };
   if (BEING_LIGHT_BG[beingName]) {
     document.documentElement.style.setProperty('--being-bg-light', BEING_LIGHT_BG[beingName]);
   }
@@ -210,73 +210,73 @@ window.HexJourney = window.HexJourney || (function () {
        wrappers inside the runeboard mylar are content, not pages. */
     #rb2 .bp-scope, #rb2-mylar-fs, #rb2-mylar-fs .bp-scope { margin-bottom: 0; }
     :is(#being-profile, .bp-scope) .bp-card {
-      background: var(--swatch-ui-1e0b0b);
-      border: 1px solid rgba(112,112,112,0.55);
-      box-shadow: 0 0 14px rgba(112,112,112,0.35), 0 0 32px rgba(112,112,112,0.15), inset 0 0 10px rgba(112,112,112,0.06);
+      background: var(--swatch-grey-2, #121212);
+      border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-6, #707070) 55%, transparent);
+      box-shadow: 0 0 14px rgba(112,112,112,0.35), 0 0 32px rgba(112,112,112,0.15), inset 0 0 10px rgba(112,112,112,0.06) /* token: art */;
       border-radius: var(--radius-xl, 12px);
-      padding: 3.5rem 3rem;
+      padding: var(--space-14, 3.5rem) var(--space-12, 3rem);
       text-align: center;
-      box-shadow: 0 4px 24px rgba(112,112,112,0.15);
+      box-shadow: 0 4px 24px rgba(112,112,112,0.15) /* token: art */;
       position: relative;
-      z-index: 20;
-      margin-top: 242px;
+      z-index: calc(var(--z-dropdown, 10) + 10);
+      margin-top: 242px /* token: art */;
       max-width: 96vw;
       margin-left: auto;
       margin-right: auto;
     }
-    :is(#being-profile, .bp-scope) .bp-name { color: var(--accent); font-family: 'dazzle-unicase', sans-serif; font-size: 1.75rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 0.5rem }
-    :is(#being-profile, .bp-scope) .bp-handle { color: var(--link); font-size: 0.9rem; margin-bottom: 0.25rem }
+    :is(#being-profile, .bp-scope) .bp-name { color: var(--accent); font-family: var(--font-family-display, 'dazzle-unicase', sans-serif); font-size: var(--font-size-2xl, 1.75rem); font-weight: var(--font-weight-bold, 700); letter-spacing: var(--tracking-wide, 0.04em); margin-bottom: var(--space-2, 0.5rem) }
+    :is(#being-profile, .bp-scope) .bp-handle { color: var(--link); font-size: var(--font-size-label, 0.9rem); margin-bottom: var(--space-1, 0.25rem) }
     /* Auth indicator — subtle dot beside the handle, only visible when the
        hex_session cookie is present. Signals "you're seeing your private
        feed, not the public one" without shouting. */
     :is(#being-profile, .bp-scope) .bp-auth-dot {
       display: none;
-      margin-left: 0.4rem;
+      margin-left: var(--space-1-5, 0.4rem);
       color: var(--swatch-chrome-success);
-      font-size: 0.65rem;
+      font-size: var(--font-size-xs, 0.65rem);
       vertical-align: middle;
       text-shadow: 0 0 6px rgba(139,139,139,0.7);
     }
     :is(#being-profile, .bp-scope).bp-authed .bp-auth-dot { display: inline; }
-    :is(#being-profile, .bp-scope) .bp-bio { color: var(--muted, #888); font-size: 0.9rem; line-height: 1.5 }
-    :is(#being-profile, .bp-scope) .bp-did { color: #444; font-size: 0.7rem; margin-top: 0; margin-bottom: 1rem; word-break: break-all }
+    :is(#being-profile, .bp-scope) .bp-bio { color: var(--muted, #888); font-size: var(--font-size-label, 0.9rem); line-height: 1.5 }
+    :is(#being-profile, .bp-scope) .bp-did { color: var(--swatch-grey-4, #444); font-size: var(--font-size-caption, 0.7rem); margin-top: 0; margin-bottom: var(--space-4, 1rem); word-break: break-all }
     :is(#being-profile, .bp-scope) .bp-section { text-align: left }
     :is(#being-profile, .bp-scope) #bp-things-section { position: relative; z-index: 1; margin-top: 0; }
-    :is(#being-profile, .bp-scope) .bp-section-title { color: var(--accent); font-family: 'dazzle-unicase', sans-serif; font-size: 0.95rem; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em }
+    :is(#being-profile, .bp-scope) .bp-section-title { color: var(--accent); font-family: var(--font-family-display, 'dazzle-unicase', sans-serif); font-size: var(--font-size-md, 0.95rem); margin-bottom: var(--space-3, 0.75rem); text-transform: uppercase; letter-spacing: var(--tracking-wider, 0.08em) }
     /* sbf-001 (DAW): Timeline transport — sits between Ring tabs and feed.
        Single-track for v1; multi-track Calendar DAW lives in sacred-calendars. */
     :is(#being-profile, .bp-scope) .bp-timeline {
-      margin: 0.4rem 0 1rem;
-      font-family: 'dazzle-unicase', sans-serif;
-      font-size: 0.7rem;
-      color: #888;
-      letter-spacing: 0.04em;
+      margin: var(--space-1-5, 0.4rem) 0 var(--space-4, 1rem);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      font-size: var(--font-size-caption, 0.7rem);
+      color: var(--swatch-grey-7, #888);
+      letter-spacing: var(--tracking-wide, 0.04em);
       user-select: none;
     }
     :is(#being-profile, .bp-scope) .bp-tl-transport {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.4rem;
+      gap: var(--space-2, 0.5rem);
+      margin-bottom: var(--space-1-5, 0.4rem);
       flex-wrap: wrap;
     }
     :is(#being-profile, .bp-scope) .bp-tl-seek,
-    :is(#being-profile, .bp-scope) .bp-tl-zoom { display: flex; gap: 0.3rem }
+    :is(#being-profile, .bp-scope) .bp-tl-zoom { display: flex; gap: var(--space-1, 0.3rem) }
     /* sbf-010: all transport + zoom buttons are icon-only — share styling. */
     :is(#being-profile, .bp-scope) .bp-tl-btn,
     :is(#being-profile, .bp-scope) .bp-tl-zbtn {
       background: transparent;
-      color: #888;
-      border: 1px solid var(--swatch-ui-3a1a1a);
+      color: var(--swatch-grey-7, #888);
+      border: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
       border-radius: var(--radius-sm, 3px);
-      padding: 0.25rem 0.45rem;
+      padding: var(--space-1, 0.25rem) var(--space-2, 0.45rem);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: var(--font-size-md, 0.95rem);
       line-height: 1;
-      letter-spacing: 0.05em;
+      letter-spacing: var(--tracking-wide, 0.05em);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all var(--duration-fast, 0.15s);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -288,18 +288,18 @@ window.HexJourney = window.HexJourney || (function () {
     }
     :is(#being-profile, .bp-scope) .bp-tl-now {
       color: var(--accent);
-      border-color: rgba(167,167,167,0.4);
+      border-color: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 40%, transparent);
     }
     :is(#being-profile, .bp-scope) .bp-tl-zbtn.bp-tl-z-active {
-      background: rgba(167,167,167,0.10);
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 10%, transparent);
       border-color: var(--link);
       color: var(--link);
     }
     :is(#being-profile, .bp-scope) .bp-tl-track {
       position: relative;
       height: 28px;
-      background: var(--swatch-ui-1a0808);
-      border: 1px solid var(--swatch-ui-3a1a1a);
+      background: var(--swatch-grey-2, #121212);
+      border: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
       border-radius: var(--radius-sm, 4px);
       overflow: hidden;
       cursor: crosshair;
@@ -309,9 +309,9 @@ window.HexJourney = window.HexJourney || (function () {
       left: 0.5rem;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--swatch-ui-8e5a5a);
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
+      color: var(--swatch-grey-6, #707070);
+      font-size: var(--font-size-xs, 0.62rem);
+      letter-spacing: var(--tracking-wider, 0.1em);
       pointer-events: none;
       z-index: 3;
       text-transform: uppercase;
@@ -328,50 +328,50 @@ window.HexJourney = window.HexJourney || (function () {
       position: absolute;
       bottom: 0;
       min-height: 2px;
-      border-radius: 1px 1px 0 0;
-      transition: height 0.18s ease-out, opacity 0.18s ease-out;
+      border-radius: var(--radius-xs, 1px) var(--radius-xs, 1px) 0 0;
+      transition: height var(--duration-normal, 0.18s) ease-out, opacity var(--duration-normal, 0.18s) ease-out;
     }
-    :is(#being-profile, .bp-scope) .bp-tl-bar-past   { background: rgba(139,139,139,0.85)  }
-    :is(#being-profile, .bp-scope) .bp-tl-bar-today  { background: rgba(225,225,225,0.95); box-shadow: 0 0 4px rgba(225,225,225,0.6) }
-    :is(#being-profile, .bp-scope) .bp-tl-bar-future { background: rgba(112,112,112,0.85) }
+    :is(#being-profile, .bp-scope) .bp-tl-bar-past   { background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 85%, transparent)  }
+    :is(#being-profile, .bp-scope) .bp-tl-bar-today  { background: color-mix(in srgb, var(--swatch-grey-10, #e1e1e1) 95%, transparent); box-shadow: 0 0 4px rgba(225,225,225,0.6) /* token: art */ }
+    :is(#being-profile, .bp-scope) .bp-tl-bar-future { background: color-mix(in srgb, var(--swatch-grey-6, #707070) 85%, transparent) }
     /* SubuGlass palette — past=foundation green, today=gold, future=purple. */
     :is(#being-profile, .bp-scope) .bp-tl-past {
       position: absolute;
       top: 0; bottom: 0; left: 0;
-      background: linear-gradient(90deg, rgba(139,139,139,0.10), rgba(139,139,139,0.28));
+      background: linear-gradient(90deg, color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 10%, transparent), color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 28%, transparent));
     }
     :is(#being-profile, .bp-scope) .bp-tl-future {
       position: absolute;
       top: 0; bottom: 0;
-      background: linear-gradient(90deg, rgba(112,112,112,0.28), rgba(112,112,112,0.10));
+      background: linear-gradient(90deg, color-mix(in srgb, var(--swatch-grey-6, #707070) 28%, transparent), color-mix(in srgb, var(--swatch-grey-6, #707070) 10%, transparent));
     }
     :is(#being-profile, .bp-scope) .bp-tl-today {
       position: absolute;
       top: 0; bottom: 0;
-      background: rgba(225,225,225,0.55);
-      box-shadow: 0 0 6px rgba(225,225,225,0.45);
+      background: color-mix(in srgb, var(--swatch-grey-10, #e1e1e1) 55%, transparent);
+      box-shadow: 0 0 6px rgba(225,225,225,0.45) /* token: art */;
     }
     :is(#being-profile, .bp-scope) .bp-tl-playhead {
       position: absolute;
       top: -3px; bottom: -3px;
       width: 2px;
-      background: var(--swatch-ui-ffd54f);
-      box-shadow: 0 0 8px rgba(225,225,225,0.75);
+      background: var(--swatch-grey-10, #e1e1e1);
+      box-shadow: 0 0 8px rgba(225,225,225,0.75) /* token: art */;
       z-index: 2;
       pointer-events: none;
     }
     :is(#being-profile, .bp-scope) .bp-tl-ruler {
       position: relative;
       height: 14px;
-      margin-top: 0.1rem;
+      margin-top: var(--space-0-5, 0.1rem);
     }
     :is(#being-profile, .bp-scope) .bp-tl-tick {
       position: absolute;
       top: 0;
       transform: translateX(-50%);
-      color: var(--swatch-ui-4a5878);
-      font-size: 0.6rem;
-      letter-spacing: 0.04em;
+      color: var(--swatch-grey-5, #565656);
+      font-size: var(--font-size-xs, 0.6rem);
+      letter-spacing: var(--tracking-wide, 0.04em);
       white-space: nowrap;
     }
     :is(#being-profile, .bp-scope) .bp-tl-tick::before {
@@ -379,8 +379,8 @@ window.HexJourney = window.HexJourney || (function () {
       display: block;
       width: 1px;
       height: 4px;
-      background: var(--swatch-ui-3a1a1a);
-      margin: 0 auto 1px;
+      background: var(--swatch-grey-3, #272727);
+      margin: 0 auto var(--space-px, 1px);
     }
     /* sbf-009: kiloday overlay floats inside the bar at window center,
        falling onto the playhead when at NOW. Edge classes nudge the
@@ -389,12 +389,12 @@ window.HexJourney = window.HexJourney || (function () {
       position: absolute;
       top: 50%;
       transform: translate(-50%, -50%);
-      padding: 1px 6px;
-      font-size: 0.7rem;
-      letter-spacing: 0.06em;
-      color: var(--swatch-ui-ffd54f);
-      background: rgba(18,18,18,0.85);
-      border: 1px solid rgba(225,225,225,0.45);
+      padding: var(--space-px, 1px) var(--space-1-5, 6px);
+      font-size: var(--font-size-caption, 0.7rem);
+      letter-spacing: var(--tracking-wide, 0.06em);
+      color: var(--swatch-grey-10, #e1e1e1);
+      background: color-mix(in srgb, var(--swatch-grey-2, #121212) 85%, transparent);
+      border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-10, #e1e1e1) 45%, transparent);
       border-radius: var(--radius-sm, 3px);
       pointer-events: auto;
       cursor: pointer;
@@ -405,15 +405,15 @@ window.HexJourney = window.HexJourney || (function () {
     :is(#being-profile, .bp-scope) .bp-tl-overlay.bp-tl-overlay-r { transform: translate(-100%, -50%) }
     :is(#being-profile, .bp-scope) .bp-tl-overlay.bp-tl-overlay-confirm {
       background: var(--accent);
-      color: #000;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      color: var(--swatch-grey-0, #000);
+      font-weight: var(--font-weight-bold, 700);
+      letter-spacing: var(--tracking-wide, 0.05em);
     }
     :is(#being-profile, .bp-scope) .bp-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-bottom: 0.85rem;
+      gap: var(--space-1-5, 0.4rem);
+      margin-bottom: var(--space-3-5, 0.85rem);
     }
     /* Rings section title sits on its own row with the tree-view toggle
        pushed to the right edge — keeps the toggle out of the wrapping
@@ -422,46 +422,46 @@ window.HexJourney = window.HexJourney || (function () {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: var(--space-2, 0.5rem);
     }
     :is(#being-profile, .bp-scope) .bp-rings-title .bp-tree-toggle {
       margin: 0;
-      font-size: 0.75rem;
-      padding: 0.2rem 0.5rem;
+      font-size: var(--font-size-caption, 0.75rem);
+      padding: var(--space-1, 0.2rem) var(--space-2, 0.5rem);
     }
     :is(#being-profile, .bp-scope) .bp-tab {
       background: transparent;
       color: var(--link);
-      border: 1px solid var(--swatch-ui-3a1a1a);
+      border: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
       border-radius: var(--radius-sm, 4px);
-      padding: 0.35rem 0.85rem;
+      padding: var(--space-1-5, 0.35rem) var(--space-3-5, 0.85rem);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: var(--font-size-sm, 0.8rem);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all var(--duration-normal, 0.2s);
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: var(--space-1-5, 0.35rem);
     }
-    :is(#being-profile, .bp-scope) .bp-tab:hover { border-color: var(--link); background: rgba(167,167,167,0.08) }
+    :is(#being-profile, .bp-scope) .bp-tab:hover { border-color: var(--link); background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 8%, transparent) }
     :is(#being-profile, .bp-scope) .bp-tab.bp-tab-active {
-      background: rgba(167,167,167,0.12);
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 12%, transparent);
       border-color: var(--accent);
       color: var(--accent);
     }
-    :is(#being-profile, .bp-scope) .bp-tab-icon { font-size: 0.95rem; line-height: 1 }
+    :is(#being-profile, .bp-scope) .bp-tab-icon { font-size: var(--font-size-md, 0.95rem); line-height: 1 }
     /* Small badge showing how many descendants live under a root tab when
        it's collapsed. Hidden inside an expanded case (children speak for
        themselves there). */
     :is(#being-profile, .bp-scope) .bp-tab-child-count {
       display: inline-block;
-      font-size: 0.6rem;
+      font-size: var(--font-size-xs, 0.6rem);
       line-height: 1;
-      padding: 1px 4px;
-      margin-left: 0.25rem;
+      padding: var(--space-px, 1px) var(--space-1, 4px);
+      margin-left: var(--space-1, 0.25rem);
       border-radius: var(--radius-md, 6px);
-      background: rgba(167,167,167,0.18);
-      color: #aaa;
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 18%, transparent);
+      color: var(--swatch-grey-8, #aaa);
     }
     /* Expanded parent renders as a case: a single inline container that
        holds the parent label + child pills inline, in place of the parent's
@@ -471,12 +471,12 @@ window.HexJourney = window.HexJourney || (function () {
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.35rem;
-      padding: 0.25rem 0.5rem;
-      border: 1px solid var(--accent);
+      gap: var(--space-1-5, 0.35rem);
+      padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+      border: var(--border-thin, 1px) solid var(--accent);
       border-radius: var(--radius-lg, 8px);
-      background: rgba(167,167,167,0.07);
-      box-shadow: inset 0 0 0 1px rgba(167,167,167,0.08);
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 7%, transparent);
+      box-shadow: inset 0 0 0 1px rgba(167,167,167,0.08) /* token: art */;
     }
     /* Inside the case: parent label uses the accent color but no pill border,
        since the case itself is the visual container. Hover/active intensify
@@ -485,15 +485,15 @@ window.HexJourney = window.HexJourney || (function () {
       border: none;
       background: transparent;
       color: var(--accent);
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      font-weight: var(--font-weight-bold, 700);
+      letter-spacing: var(--tracking-wide, 0.05em);
       text-transform: uppercase;
-      padding: 0.2rem 0.4rem;
-      font-size: 0.78rem;
+      padding: var(--space-1, 0.2rem) var(--space-1-5, 0.4rem);
+      font-size: var(--font-size-sm, 0.78rem);
     }
-    :is(#being-profile, .bp-scope) .bp-tab.bp-case-label:hover { background: rgba(167,167,167,0.1); border-color: transparent; }
+    :is(#being-profile, .bp-scope) .bp-tab.bp-case-label:hover { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 10%, transparent); border-color: transparent; }
     :is(#being-profile, .bp-scope) .bp-tab.bp-case-label.bp-tab-active {
-      background: rgba(167,167,167,0.22);
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 22%, transparent);
       border-color: transparent;
       color: var(--accent);
     }
@@ -501,30 +501,30 @@ window.HexJourney = window.HexJourney || (function () {
     :is(#being-profile, .bp-scope) .bp-case-sep {
       width: 1px;
       align-self: stretch;
-      background: rgba(167,167,167,0.35);
-      margin: 2px 0;
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 35%, transparent);
+      margin: var(--space-0-5, 2px) 0;
     }
     /* Children pills inside the case. Smaller than top-row tabs. */
     :is(#being-profile, .bp-scope) .bp-tab.bp-subtab {
-      font-size: 0.72rem;
-      padding: 0.22rem 0.55rem;
+      font-size: var(--font-size-caption, 0.72rem);
+      padding: var(--space-1, 0.22rem) var(--space-2, 0.55rem);
     }
     :is(#being-profile, .bp-scope) .bp-subtab-count {
       display: inline-block;
-      font-size: 0.6rem;
+      font-size: var(--font-size-xs, 0.6rem);
       line-height: 1;
-      padding: 1px 4px;
-      margin-left: 0.25rem;
+      padding: var(--space-px, 1px) var(--space-1, 4px);
+      margin-left: var(--space-1, 0.25rem);
       border-radius: var(--radius-md, 6px);
-      background: rgba(167,167,167,0.12);
-      color: #888;
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 12%, transparent);
+      color: var(--swatch-grey-7, #888);
     }
     :is(#being-profile, .bp-scope) .bp-tab-subtitle {
-      color: #aaa;
+      color: var(--swatch-grey-8, #aaa);
       font-style: italic;
-      font-size: 0.85rem;
-      margin: -0.35rem 0 0.85rem;
-      padding-left: 0.15rem;
+      font-size: var(--font-size-label, 0.85rem);
+      margin: -0.35rem 0 0.85rem /* token: art */;
+      padding-left: var(--space-0-5, 0.15rem);
     }
 
     
@@ -562,13 +562,13 @@ window.HexJourney = window.HexJourney || (function () {
       position: sticky;
       top: 0;
       z-index: 5;
-      background: var(--swatch-ui-1e0b0b);
-      padding: 0.45rem 0.1rem 0.35rem;
-      border-bottom: 1px solid rgba(112,112,112,0.25);
-      font-family: 'dazzle-unicase', sans-serif;
-      letter-spacing: 0.14em;
-      font-size: 0.85rem;
-      color: #888;
+      background: var(--swatch-grey-2, #121212);
+      padding: var(--space-2, 0.45rem) var(--space-0-5, 0.1rem) var(--space-1-5, 0.35rem);
+      border-bottom: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-6, #707070) 25%, transparent);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      letter-spacing: var(--tracking-wider, 0.14em);
+      font-size: var(--font-size-label, 0.85rem);
+      color: var(--swatch-grey-7, #888);
       text-transform: uppercase;
     }
     :is(#being-profile, .bp-scope) .bp-tree .bp-day-header,
@@ -580,73 +580,73 @@ window.HexJourney = window.HexJourney || (function () {
       grid-column: span 1;
       grid-row: span 1;
       overflow: hidden;
-      padding: 0.25rem;
+      padding: var(--space-1, 0.25rem);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.2rem;
+      gap: var(--space-1, 0.2rem);
       cursor: grab;
     }
     /* Passive glyph — hollow triangle, dim */
     :is(#being-profile, .bp-scope) .bp-glyph-passive {
-      font-size: 0.8rem;
+      font-size: var(--font-size-sm, 0.8rem);
       opacity: 0.4;
-      margin-right: 2px;
+      margin-right: var(--space-0-5, 2px);
     }
     
     /* elemental direction glyphs — smaller, orange out / green in */
-    :is(#being-profile, .bp-scope) .bp-stamp-icon .bp-rel-dir { font-size: 0.55em; }
+    :is(#being-profile, .bp-scope) .bp-stamp-icon .bp-rel-dir { font-size: 0.55em /* token: art */; }
     :is(#being-profile, .bp-scope) .bp-rel-like-out .bp-rel-dir,
     :is(#being-profile, .bp-scope) .bp-rel-repost .bp-rel-dir,
     :is(#being-profile, .bp-scope) .bp-rel-follow .bp-rel-dir { color: var(--accent); }
-    :is(#being-profile, .bp-scope) .bp-rel-like-in .bp-rel-dir { color: var(--swatch-ui-3fb950); }
+    :is(#being-profile, .bp-scope) .bp-rel-like-in .bp-rel-dir { color: var(--swatch-grey-8, #a7a7a7); }
     /* stb-s — package card: icon centered above, title centered, time right */
     :is(#being-profile, .bp-scope) .bp-item[data-scale="stb-s"] {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 0.9rem 0.75rem 1.4rem;
+      padding: var(--space-3-5, 0.9rem) var(--space-3, 0.75rem) var(--space-6, 1.4rem);
     }
 
     
     
-    :is(#being-profile, .bp-scope) .bp-item-subtitle { margin-top: 0.25rem; color: #aaa; font-family: "hanken-grotesk", sans-serif; font-size: 0.8rem }
-    :is(#being-profile, .bp-scope) .bp-video-link { margin-top: 0.25rem; font-size: 0.85rem; color: #888 }
+    :is(#being-profile, .bp-scope) .bp-item-subtitle { margin-top: var(--space-1, 0.25rem); color: var(--swatch-grey-8, #aaa); font-family: var(--font-family-body, "hanken-grotesk", sans-serif); font-size: var(--font-size-sm, 0.8rem) }
+    :is(#being-profile, .bp-scope) .bp-video-link { margin-top: var(--space-1, 0.25rem); font-size: var(--font-size-label, 0.85rem); color: var(--swatch-grey-7, #888) }
     :is(#being-profile, .bp-scope) .bp-video-link a { color: var(--accent); text-decoration: none }
     :is(#being-profile, .bp-scope) .bp-sg-panel {
-      margin-top: 0.6rem;
+      margin-top: var(--space-2-5, 0.6rem);
       max-height: 260px;
       overflow-y: auto;
       scroll-behavior: smooth;
-      border-top: 1px solid var(--swatch-chrome-border-blue);
-      padding: 0.25rem 0 0;
+      border-top: var(--border-thin, 1px) solid var(--swatch-chrome-border-blue);
+      padding: var(--space-1, 0.25rem) 0 0;
     }
     :is(#being-profile, .bp-scope) .bp-sg-chunk {
       display: flex;
       align-items: flex-start;
-      gap: 0.6rem;
-      padding: 0.3rem 0.5rem;
+      gap: var(--space-2-5, 0.6rem);
+      padding: var(--space-1, 0.3rem) var(--space-2, 0.5rem);
       border-radius: var(--radius-sm, 4px);
       cursor: pointer;
-      transition: background 0.12s;
-      font-size: 0.85rem;
-      color: #888;
+      transition: background var(--duration-fast, 0.12s);
+      font-size: var(--font-size-label, 0.85rem);
+      color: var(--swatch-grey-7, #888);
       line-height: 1.4;
     }
-    :is(#being-profile, .bp-scope) .bp-sg-chunk:hover { background: rgba(255,255,255,0.04) }
+    :is(#being-profile, .bp-scope) .bp-sg-chunk:hover { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 4%, transparent) }
     :is(#being-profile, .bp-scope) .bp-sg-chunk.sg-active {
-      background: rgba(167,167,167,0.08);
-      color: #fff;
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 8%, transparent);
+      color: var(--swatch-grey-11, #fff);
     }
     :is(#being-profile, .bp-scope) .bp-sg-chunk.sg-active .bp-sg-ts { color: var(--accent) }
     :is(#being-profile, .bp-scope) .bp-sg-ts {
       flex-shrink: 0;
-      font-family: 'dazzle-unicase', sans-serif;
-      font-size: 0.72rem;
-      color: #555;
-      padding-top: 0.15rem;
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      font-size: var(--font-size-caption, 0.72rem);
+      color: var(--swatch-grey-5, #555);
+      padding-top: var(--space-0-5, 0.15rem);
       min-width: 2.8rem;
     }
     
@@ -655,16 +655,16 @@ window.HexJourney = window.HexJourney || (function () {
 
     /* filled stamp — solid accent, black ink */
     :is(#being-profile, .bp-scope) .bp-item[data-type^="app.bsky.feed.post"]:not([data-reply="1"]) .bp-item-stamp {
-      background: var(--swatch-ui-4fc3f7);
+      background: var(--swatch-grey-9, #c3c3c3);
     }
     :is(#being-profile, .bp-scope) .bp-item[data-reply="1"] .bp-item-stamp {
-      background: var(--swatch-ui-9c5cf7);
+      background: var(--swatch-grey-7, #8b8b8b);
     }
     :is(#being-profile, .bp-scope) .bp-item[data-type^="app.bsky.feed.post"] .bp-item-day {
-      color: #000;
+      color: var(--swatch-grey-0, #000);
     }
     :is(#being-profile, .bp-scope) .bp-item[data-type^="app.bsky.feed.post"] .bp-item-clock {
-      color: rgba(0,0,0,.65);
+      color: color-mix(in srgb, var(--swatch-grey-0, #000000) 65%, transparent);
     }
 
     
@@ -696,29 +696,29 @@ window.HexJourney = window.HexJourney || (function () {
     .bp-tmt-sentinel { grid-column: 1 / -1; height: 1px; pointer-events: none; }
     @keyframes ttmt-shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
     .bp-ttmt-skeleton {
-      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--swatch-grey-11, #ffffff) 3%, transparent) 25%, color-mix(in srgb, var(--swatch-grey-11, #ffffff) 7%, transparent) 50%, color-mix(in srgb, var(--swatch-grey-11, #ffffff) 3%, transparent) 75%);
       background-size: 200% 100%;
-      animation: ttmt-shimmer 1.6s ease-in-out infinite;
+      animation: ttmt-shimmer 1.6s ease-in-out infinite /* token: art */;
       border-radius: var(--radius-lg, 8px);
-      border: 1px solid rgba(255,255,255,0.05);
+      border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 5%, transparent);
     }
-    .bp-ttmt-pier { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; padding: 3rem 0 2rem; opacity: 0; animation: ttmt-pier-fade 0.8s ease forwards; }
+    .bp-ttmt-pier { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; padding: var(--space-12, 3rem) 0 var(--space-8, 2rem); opacity: 0; animation: ttmt-pier-fade 0.8s ease forwards /* token: art */; }
     @keyframes ttmt-pier-fade { to { opacity: 1 } }
-    .bp-ttmt-pier-line { width: 38%; height: 1px; background: linear-gradient(to right, transparent, rgba(255,255,255,0.12) 40%, rgba(255,255,255,0.12) 60%, transparent); }
+    .bp-ttmt-pier-line { width: 38%; height: 1px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--swatch-grey-11, #ffffff) 12%, transparent) 40%, color-mix(in srgb, var(--swatch-grey-11, #ffffff) 12%, transparent) 60%, transparent); }
 
-    :is(#being-profile, .bp-scope) .bp-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; margin-bottom: 0.5rem; justify-content: center }
+    :is(#being-profile, .bp-scope) .bp-links { display: flex; flex-wrap: wrap; gap: var(--space-2, 0.5rem); margin-top: var(--space-3, 0.75rem); margin-bottom: var(--space-2, 0.5rem); justify-content: center }
     :is(#being-profile, .bp-scope) .bp-link {
       color: var(--link);
       text-decoration: none;
-      font-size: 0.8rem;
-      padding: 0.35rem 0.85rem;
-      border: 1px solid var(--swatch-ui-3a1a1a);
+      font-size: var(--font-size-sm, 0.8rem);
+      padding: var(--space-1-5, 0.35rem) var(--space-3-5, 0.85rem);
+      border: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
       border-radius: var(--radius-sm, 4px);
-      transition: all 0.2s;
-      background: rgba(167,167,167,0.04);
+      transition: all var(--duration-normal, 0.2s);
+      background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 4%, transparent);
     }
-    :is(#being-profile, .bp-scope) .bp-link:hover { border-color: var(--link); background: rgba(167,167,167,0.1) }
-    :is(#being-profile, .bp-scope) .bp-link-icon { margin-right: 0.3rem }
+    :is(#being-profile, .bp-scope) .bp-link:hover { border-color: var(--link); background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 10%, transparent) }
+    :is(#being-profile, .bp-scope) .bp-link-icon { margin-right: var(--space-1, 0.3rem) }
     var section = document.getElementById('bp-things-section');
     if (!section || section.__pickupWired) return;
     section.__pickupWired = true;
@@ -889,13 +889,13 @@ window.HexJourney = window.HexJourney || (function () {
       max-width: 92vw;
       max-height: 70vh;
       background: var(--bg);
-      border: 1px solid #333;
+      border: var(--border-thin, 1px) solid var(--swatch-grey-4, #333);
       border-radius: var(--radius-md, 6px);
-      color: var(--swatch-ui-e0e0e0);
-      font-size: 0.78rem;
+      color: var(--swatch-grey-10, #e1e1e1);
+      font-size: var(--font-size-sm, 0.78rem);
       line-height: 1.45;
       box-shadow: var(--shadow-2, 0 6px 24px rgba(0,0,0,0.55));
-      z-index: 99999;
+      z-index: var(--z-max, 99999);
       pointer-events: auto;
       display: flex;
       flex-direction: column;
@@ -905,31 +905,31 @@ window.HexJourney = window.HexJourney || (function () {
       display: flex;
       gap: 0;
       flex: 0 0 auto;
-      border-bottom: 1px solid var(--swatch-ui-2a2a3e);
-      background: var(--swatch-ui-15152a);
+      border-bottom: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
+      background: var(--swatch-grey-2, #121212);
     }
     .bp-gaze-tooltip .gp-tab {
       flex: 1;
       background: transparent;
       border: 0;
-      color: #888;
-      padding: 8px 10px;
-      font-family: 'dazzle-unicase', sans-serif;
-      letter-spacing: 0.06em;
+      color: var(--swatch-grey-7, #888);
+      padding: var(--space-2, 8px) var(--space-2-5, 10px);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      letter-spacing: var(--tracking-wide, 0.06em);
       text-transform: uppercase;
-      font-size: 0.7rem;
+      font-size: var(--font-size-caption, 0.7rem);
       cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: color 0.12s, border-color 0.12s;
+      border-bottom: var(--border-thick, 2px) solid transparent;
+      transition: color var(--duration-fast, 0.12s), border-color var(--duration-fast, 0.12s);
     }
-    .bp-gaze-tooltip .gp-tab:hover { color: #ccc }
+    .bp-gaze-tooltip .gp-tab:hover { color: var(--swatch-grey-9, #ccc) }
     .bp-gaze-tooltip .gp-tab.gp-tab-active {
-      color: var(--swatch-ui-f5a623);
-      border-bottom-color: var(--swatch-ui-f5a623);
+      color: var(--swatch-grey-9, #c3c3c3);
+      border-bottom-color: var(--swatch-grey-9, #c3c3c3);
     }
     .bp-gaze-tooltip .gp-pane {
       display: none;
-      padding: 12px;
+      padding: var(--space-3, 12px);
       overflow-y: auto;
       flex: 1 1 auto;
     }
@@ -939,220 +939,220 @@ window.HexJourney = window.HexJourney || (function () {
     .bp-gaze-tooltip .gp-rel-banner {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      margin-bottom: 8px;
-      background: rgba(195,195,195,0.08);
-      border: 1px solid rgba(195,195,195,0.25);
+      gap: var(--space-1-5, 6px);
+      padding: var(--space-1, 4px) var(--space-2, 8px);
+      margin-bottom: var(--space-2, 8px);
+      background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 8%, transparent);
+      border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 25%, transparent);
       border-radius: var(--radius-sm, 4px);
-      color: var(--swatch-ui-f5a623);
-      font-family: 'dazzle-unicase', sans-serif;
-      letter-spacing: 0.06em;
+      color: var(--swatch-grey-9, #c3c3c3);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      letter-spacing: var(--tracking-wide, 0.06em);
       text-transform: uppercase;
-      font-size: 0.7rem;
+      font-size: var(--font-size-caption, 0.7rem);
     }
-    .bp-gaze-tooltip .gp-rel-banner-icon { font-size: 0.95rem; line-height: 1 }
+    .bp-gaze-tooltip .gp-rel-banner-icon { font-size: var(--font-size-md, 0.95rem); line-height: 1 }
     .bp-gaze-tooltip .gp-rel-banner-text {
       flex: 1 1 auto;
       min-width: 0;
       font-family: inherit;
       letter-spacing: normal;
       text-transform: none;
-      font-size: 0.78rem;
-      color: var(--swatch-ui-e0e0e0);
+      font-size: var(--font-size-sm, 0.78rem);
+      color: var(--swatch-grey-10, #e1e1e1);
       line-height: 1.35;
       word-break: break-word;
     }
     .bp-gaze-tooltip .gp-rel-handle {
       color: var(--swatch-page-link);
-      font-family: 'SF Mono', SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
+      font-family: var(--font-family-system-mono, 'SF Mono', SFMono-Regular, Menlo, monospace);
+      font-size: var(--font-size-sm, 0.78rem);
     }
-    .bp-gaze-tooltip .gp-rel-display { color: var(--swatch-ui-b8b8b8) }
+    .bp-gaze-tooltip .gp-rel-display { color: var(--swatch-grey-9, #c3c3c3) }
     .bp-gaze-tooltip .gp-rel-action {
-      color: var(--swatch-ui-f5a623);
-      font-family: 'dazzle-unicase', sans-serif;
-      letter-spacing: 0.06em;
+      color: var(--swatch-grey-9, #c3c3c3);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      letter-spacing: var(--tracking-wide, 0.06em);
       text-transform: uppercase;
-      font-size: 0.7rem;
+      font-size: var(--font-size-caption, 0.7rem);
     }
     .bp-gaze-tooltip .gp-rel-when {
-      color: #888;
-      font-family: 'SF Mono', SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
-      margin: -4px 0 10px;
-      padding-left: 4px;
+      color: var(--swatch-grey-7, #888);
+      font-family: var(--font-family-system-mono, 'SF Mono', SFMono-Regular, Menlo, monospace);
+      font-size: var(--font-size-caption, 0.72rem);
+      margin: -4px 0 10px /* token: art */;
+      padding-left: var(--space-1, 4px);
     }
     .bp-gaze-tooltip .gp-rel-target {
-      color: #888;
-      font-family: 'SF Mono', SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
+      color: var(--swatch-grey-7, #888);
+      font-family: var(--font-family-system-mono, 'SF Mono', SFMono-Regular, Menlo, monospace);
+      font-size: var(--font-size-caption, 0.72rem);
       word-break: break-all;
     }
     /* Thing tab — polished view of the Thing. */
     .bp-gaze-tooltip .gp-content-head {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(195,195,195,0.15);
+      gap: var(--space-2, 8px);
+      margin-bottom: var(--space-2-5, 10px);
+      padding-bottom: var(--space-2, 8px);
+      border-bottom: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 15%, transparent);
     }
     .bp-gaze-tooltip .gp-content-glyph {
-      font-size: 1.1rem;
-      color: var(--swatch-ui-f5a623);
+      font-size: var(--font-size-md, 1.1rem);
+      color: var(--swatch-grey-9, #c3c3c3);
       flex: 0 0 auto;
     }
     .bp-gaze-tooltip .gp-content-type {
-      color: var(--swatch-ui-f5a623);
-      font-family: 'dazzle-unicase', sans-serif;
-      letter-spacing: 0.06em;
+      color: var(--swatch-grey-9, #c3c3c3);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      letter-spacing: var(--tracking-wide, 0.06em);
       text-transform: uppercase;
-      font-size: 0.7rem;
-      padding: 2px 6px;
-      border: 1px solid rgba(195,195,195,0.35);
+      font-size: var(--font-size-caption, 0.7rem);
+      padding: var(--space-0-5, 2px) var(--space-1-5, 6px);
+      border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 35%, transparent);
       border-radius: var(--radius-sm, 3px);
     }
     .bp-gaze-tooltip .gp-content-time {
       margin-left: auto;
-      color: #888;
-      font-family: 'SF Mono', SFMono-Regular, Menlo, monospace;
-      font-size: 0.7rem;
+      color: var(--swatch-grey-7, #888);
+      font-family: var(--font-family-system-mono, 'SF Mono', SFMono-Regular, Menlo, monospace);
+      font-size: var(--font-size-caption, 0.7rem);
     }
     .bp-gaze-tooltip .gp-content-title {
       color: var(--swatch-page-text);
-      font-size: 0.95rem;
+      font-size: var(--font-size-md, 0.95rem);
       line-height: 1.3;
-      margin-bottom: 8px;
+      margin-bottom: var(--space-2, 8px);
       word-break: break-word;
     }
     .bp-gaze-tooltip .gp-content-body {
-      color: var(--swatch-ui-b8b8b8);
+      color: var(--swatch-grey-9, #c3c3c3);
       white-space: pre-wrap;
       word-break: break-word;
       max-height: 14em;
       overflow-y: auto;
-      margin-bottom: 10px;
+      margin-bottom: var(--space-2-5, 10px);
     }
     .bp-gaze-tooltip .gp-likes {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(195,195,195,0.15);
-      color: #ccc;
+      margin-top: var(--space-2-5, 10px);
+      padding-top: var(--space-2, 8px);
+      border-top: var(--border-thin, 1px) dashed color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 15%, transparent);
+      color: var(--swatch-grey-9, #ccc);
     }
     .bp-gaze-tooltip .gp-likes-head {
-      color: var(--swatch-ui-f5a623);
-      font-family: 'dazzle-unicase', sans-serif;
-      letter-spacing: 0.06em;
+      color: var(--swatch-grey-9, #c3c3c3);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      letter-spacing: var(--tracking-wide, 0.06em);
       text-transform: uppercase;
-      font-size: 0.7rem;
-      margin-bottom: 4px;
+      font-size: var(--font-size-caption, 0.7rem);
+      margin-bottom: var(--space-1, 4px);
     }
     .bp-gaze-tooltip .gp-likes-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 8px;
-      font-family: 'SF Mono', SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
+      gap: var(--space-1, 4px) var(--space-2, 8px);
+      font-family: var(--font-family-system-mono, 'SF Mono', SFMono-Regular, Menlo, monospace);
+      font-size: var(--font-size-caption, 0.72rem);
     }
-    .bp-gaze-tooltip .gp-liker { color: var(--swatch-ui-b8b8b8) }
+    .bp-gaze-tooltip .gp-liker { color: var(--swatch-grey-9, #c3c3c3) }
     .bp-gaze-tooltip .gp-liker-handle { color: var(--swatch-page-link) }
-    .bp-gaze-tooltip .gp-sg-link { margin-top: 0.5rem; padding-top: 0.4rem; border-top: 1px solid var(--swatch-chrome-border-blue) }
-    .bp-gaze-tooltip .gp-sg-link a { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.03em }
+    .bp-gaze-tooltip .gp-sg-link { margin-top: var(--space-2, 0.5rem); padding-top: var(--space-1-5, 0.4rem); border-top: var(--border-thin, 1px) solid var(--swatch-chrome-border-blue) }
+    .bp-gaze-tooltip .gp-sg-link a { color: var(--accent); font-size: var(--font-size-sm, 0.8rem); letter-spacing: var(--tracking-wide, 0.03em) }
     .bp-gaze-tooltip .gp-sg-link a:hover { text-decoration: underline }
 
     /* Gems tab — inspector. */
     .bp-gaze-tooltip .gaze-header {
-      color: var(--swatch-ui-f5a623);
-      font-family: 'SF Mono', SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      padding-bottom: 8px;
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(195,195,195,0.25);
+      color: var(--swatch-grey-9, #c3c3c3);
+      font-family: var(--font-family-system-mono, 'SF Mono', SFMono-Regular, Menlo, monospace);
+      font-size: var(--font-size-sm, 0.78rem);
+      padding-bottom: var(--space-2, 8px);
+      margin-bottom: var(--space-1, 4px);
+      border-bottom: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 25%, transparent);
     }
     .bp-gaze-tooltip .gaze-row {
       display: grid;
       grid-template-columns: 64px 1fr;
-      column-gap: 10px;
+      column-gap: var(--space-2-5, 10px);
       align-items: start;
-      padding: 3px 0;
+      padding: var(--space-0-5, 3px) 0;
     }
     .bp-gaze-tooltip .gaze-row + .gaze-row {
-      border-top: 1px dashed rgba(195,195,195,0.15);
+      border-top: var(--border-thin, 1px) dashed color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 15%, transparent);
     }
     .bp-gaze-tooltip .gaze-label {
-      color: var(--swatch-ui-f5a623);
-      font-family: 'dazzle-unicase', sans-serif;
-      letter-spacing: 0.06em;
+      color: var(--swatch-grey-9, #c3c3c3);
+      font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+      letter-spacing: var(--tracking-wide, 0.06em);
       text-transform: uppercase;
-      font-size: 0.7rem;
+      font-size: var(--font-size-caption, 0.7rem);
     }
     .bp-gaze-tooltip .gaze-value {
-      color: #ccc;
-      font-family: 'SF Mono', SFMono-Regular, Menlo, monospace;
+      color: var(--swatch-grey-9, #ccc);
+      font-family: var(--font-family-system-mono, 'SF Mono', SFMono-Regular, Menlo, monospace);
       white-space: pre-wrap;
       word-break: break-word;
     }
     /* Tree view — Ring hierarchy (sub-Rings via diamond.ring, lazy-loaded) */
     :is(#being-profile, .bp-scope) .bp-tree-toggle { margin-left: auto }
-    :is(#being-profile, .bp-scope) .bp-tree { margin-top: 0.5rem }
-    :is(#being-profile, .bp-scope) .bp-tree-folder { margin: 2px 0 }
+    :is(#being-profile, .bp-scope) .bp-tree { margin-top: var(--space-2, 0.5rem) }
+    :is(#being-profile, .bp-scope) .bp-tree-folder { margin: var(--space-0-5, 2px) 0 }
     :is(#being-profile, .bp-scope) .bp-tree-folder-header {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-2, 0.5rem);
       width: 100%;
       background: transparent;
       border: 0;
       color: var(--text);
-      padding: 0.4rem 0.5rem;
+      padding: var(--space-1-5, 0.4rem) var(--space-2, 0.5rem);
       cursor: pointer;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: var(--font-size-label, 0.85rem);
       text-align: left;
       border-radius: var(--radius-sm, 4px);
     }
-    :is(#being-profile, .bp-scope) .bp-tree-folder-header:hover { background: rgba(167,167,167,0.06) }
-    :is(#being-profile, .bp-scope) .bp-tree-chevron { color: var(--link); font-size: 0.95rem; line-height: 1 }
-    :is(#being-profile, .bp-scope) .bp-tree-folder-name { flex: 1; color: var(--accent); font-weight: 600 }
+    :is(#being-profile, .bp-scope) .bp-tree-folder-header:hover { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 6%, transparent) }
+    :is(#being-profile, .bp-scope) .bp-tree-chevron { color: var(--link); font-size: var(--font-size-md, 0.95rem); line-height: 1 }
+    :is(#being-profile, .bp-scope) .bp-tree-folder-name { flex: 1; color: var(--accent); font-weight: var(--font-weight-semibold, 600) }
     :is(#being-profile, .bp-scope) .bp-tree-count {
-      color: #888;
-      font-size: 0.7rem;
-      padding: 0.1rem 0.4rem;
-      border: 1px solid var(--swatch-ui-3a1a1a);
+      color: var(--swatch-grey-7, #888);
+      font-size: var(--font-size-caption, 0.7rem);
+      padding: var(--space-0-5, 0.1rem) var(--space-1-5, 0.4rem);
+      border: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
       border-radius: var(--radius-sm, 3px);
     }
     :is(#being-profile, .bp-scope) .bp-tree-ring-count {
       color: var(--link);
-      font-size: 0.7rem;
-      padding: 0.1rem 0.4rem;
-      border: 1px solid var(--swatch-ui-3a1a1a);
+      font-size: var(--font-size-caption, 0.7rem);
+      padding: var(--space-0-5, 0.1rem) var(--space-1-5, 0.4rem);
+      border: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
       border-radius: var(--radius-sm, 3px);
     }
     :is(#being-profile, .bp-scope) .bp-tree-folder-children {
       display: none;
-      padding-left: 16px;
-      margin-left: 8px;
-      border-left: 1px solid var(--swatch-ui-3a1a1a);
+      padding-left: var(--space-4, 16px);
+      margin-left: var(--space-2, 8px);
+      border-left: var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);
     }
     :is(#being-profile, .bp-scope) .bp-tree-folder.bp-tree-open > .bp-tree-folder-children { display: block }
-    :is(#being-profile, .bp-scope) .bp-tree-leaf { margin: 0.4rem 0 }
-    :is(#being-profile, .bp-scope) .bp-tree-loading { color: #888; padding: 0.3rem 0.5rem; font-size: 0.75rem; font-style: italic }
+    :is(#being-profile, .bp-scope) .bp-tree-leaf { margin: var(--space-1-5, 0.4rem) 0 }
+    :is(#being-profile, .bp-scope) .bp-tree-loading { color: var(--swatch-grey-7, #888); padding: var(--space-1, 0.3rem) var(--space-2, 0.5rem); font-size: var(--font-size-caption, 0.75rem); font-style: italic }
     /* Light palette overrides — follow html.bp-palette-light toggle */
     html.bp-palette-light :is(#being-profile, .bp-scope) .bp-card {
       background: var(--surface, #fff);
-      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      box-shadow: var(--shadow-soft, 0 4px 24px rgba(0,0,0,0.08));
     }
     html.bp-palette-light :is(#being-profile, .bp-scope) .bp-item {
       background: var(--surface, #fff);
     }
     html.bp-palette-light :is(#being-profile, .bp-scope) .bp-feed > .bp-item[data-scale="stb-subu"] {
-      background: var(--swatch-ui-f5e0e0);
-      box-shadow: 0 12px 32px rgba(0,0,0,.12), 0 4px 10px rgba(86,86,86,.12), inset 0 1px 0 rgba(139,139,139,.30);
+      background: var(--swatch-grey-10, #e1e1e1);
+      box-shadow: 0 12px 32px rgba(0,0,0,.12), 0 4px 10px rgba(86,86,86,.12), inset 0 1px 0 rgba(139,139,139,.30) /* token: art */;
     }
     html.bp-palette-light :is(#being-profile, .bp-scope) .bp-day-header {
       background: var(--surface, #fff); color: var(--muted, #666);
-      border-bottom-color: rgba(0,0,0,0.08);
+      border-bottom-color: color-mix(in srgb, var(--swatch-grey-0, #000000) 8%, transparent);
     }
     html.bp-palette-light :is(#being-profile, .bp-scope) .bp-bio { color: var(--muted, #666); }
     html.bp-palette-light :is(#being-profile, .bp-scope) .bp-tree-folder-children {
@@ -1160,7 +1160,7 @@ window.HexJourney = window.HexJourney || (function () {
     }
     /* ── Forge 2D — full Thing detail panel (rendered in Runeboard mylar) ── */
     .bp-forge2d {
-      padding: 1rem 1.25rem 2rem;
+      padding: var(--space-4, 1rem) var(--space-5, 1.25rem) var(--space-8, 2rem);
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -1172,12 +1172,12 @@ window.HexJourney = window.HexJourney || (function () {
     .bp2d-head {
       display: flex;
       align-items: flex-start;
-      gap: 0.5rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--col-border-subtle, #222);
-      margin-bottom: 0.75rem;
+      gap: var(--space-2, 0.5rem);
+      padding-bottom: var(--space-3, 0.75rem);
+      border-bottom: var(--border-thin, 1px) solid var(--col-border-subtle, #222);
+      margin-bottom: var(--space-3, 0.75rem);
     }
-    .bp2d-glyph { font-size: 1.1rem; line-height: 1; flex-shrink: 0; }
+    .bp2d-glyph { font-size: var(--font-size-md, 1.1rem); line-height: 1; flex-shrink: 0; }
     .bp2d-type {
       font-family: var(--font-mono-vf, ui-monospace);
       font-size: var(--text-xs, 11px);
@@ -1189,8 +1189,8 @@ window.HexJourney = window.HexJourney || (function () {
     .bp2d-uuid-short {
       font-family: var(--font-mono, ui-monospace);
       font-size: var(--text-xs, 11px);
-      color: var(--col-fg-dim, var(--swatch-ui-4a6060));
-      letter-spacing: 0.04em;
+      color: var(--col-fg-dim, var(--swatch-grey-5, #565656));
+      letter-spacing: var(--tracking-wide, 0.04em);
     }
     .bp2d-time {
       margin-left: auto;
@@ -1203,7 +1203,7 @@ window.HexJourney = window.HexJourney || (function () {
       font-weight: var(--weight-semibold, 600);
       color: var(--col-fg, var(--swatch-page-text));
       line-height: 1.35;
-      margin-bottom: 0.5rem;
+      margin-bottom: var(--space-2, 0.5rem);
     }
     .bp2d-body {
       font-size: var(--text-sm, 12px);
@@ -1211,34 +1211,34 @@ window.HexJourney = window.HexJourney || (function () {
       line-height: 1.6;
       white-space: pre-wrap;
       word-break: break-word;
-      margin-bottom: 1.25rem;
+      margin-bottom: var(--space-5, 1.25rem);
     }
-    .bp2d-body p { margin: 0 0 0.5rem; }
+    .bp2d-body p { margin: 0 0 var(--space-2, 0.5rem); }
     .bp2d-body h1,.bp2d-body h2,.bp2d-body h3 {
       color: var(--col-fg, var(--swatch-page-text)); font-size: var(--text-md, 14px);
-      font-weight: var(--weight-semibold, 600); margin: 0.75rem 0 0.25rem;
+      font-weight: var(--weight-semibold, 600); margin: var(--space-3, 0.75rem) 0 var(--space-1, 0.25rem);
     }
     .bp2d-body code {
-      font-family: var(--font-mono, ui-monospace); font-size: 0.9em;
-      background: var(--col-bg-inset, var(--swatch-ui-1a1a1a));
-      border-radius: var(--radius-sm, 3px); padding: 0.1em 0.3em;
+      font-family: var(--font-mono, ui-monospace); font-size: 0.9em /* token: art */;
+      background: var(--col-bg-inset, var(--swatch-grey-2, #121212));
+      border-radius: var(--radius-sm, 3px); padding: 0.1em 0.3em /* token: art */;
     }
     .bp2d-body .md-table {
-      border-collapse: collapse; margin: 0.5rem 0; width: 100%;
-      font-size: 0.92em;
+      border-collapse: collapse; margin: var(--space-2, 0.5rem) 0; width: 100%;
+      font-size: 0.92em /* token: art */;
     }
     .bp2d-body .md-table th, .bp2d-body .md-table td {
-      border: 1px solid var(--col-border-subtle, #222);
-      padding: 0.3em 0.6em; text-align: left;
+      border: var(--border-thin, 1px) solid var(--col-border-subtle, #222);
+      padding: 0.3em 0.6em /* token: art */; text-align: left;
     }
     .bp2d-body .md-table th {
       color: var(--col-fg, var(--swatch-page-text)); font-weight: var(--weight-semibold, 600);
-      background: var(--col-bg-inset, var(--swatch-ui-1a1a1a));
+      background: var(--col-bg-inset, var(--swatch-grey-2, #121212));
     }
     .bp2d-gems {
-      border-top: 1px solid var(--col-border-subtle, #222);
-      padding-top: 0.75rem;
-      margin-top: 0.25rem;
+      border-top: var(--border-thin, 1px) solid var(--col-border-subtle, #222);
+      padding-top: var(--space-3, 0.75rem);
+      margin-top: var(--space-1, 0.25rem);
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -1248,26 +1248,26 @@ window.HexJourney = window.HexJourney || (function () {
       font-size: var(--text-subu, 7px);
       letter-spacing: var(--tracking-loose, 3px);
       text-transform: uppercase;
-      color: var(--col-fg-dim, var(--swatch-ui-4a6060));
-      margin-bottom: 0.5rem;
+      color: var(--col-fg-dim, var(--swatch-grey-5, #565656));
+      margin-bottom: var(--space-2, 0.5rem);
     }
     .bp2d-gem-row {
       display: grid;
       grid-template-columns: minmax(110px, max-content) 1fr;
-      gap: 0.25rem 0.75rem;
-      padding: 0.2rem 0;
-      border-bottom: 1px solid transparent;
+      gap: var(--space-1, 0.25rem) var(--space-3, 0.75rem);
+      padding: var(--space-1, 0.2rem) 0;
+      border-bottom: var(--border-thin, 1px) solid transparent;
     }
-    .bp2d-gem-row:hover { background: var(--col-bg-inset, var(--swatch-ui-1a1a1a)); border-radius: var(--radius-sm, 4px); }
+    .bp2d-gem-row:hover { background: var(--col-bg-inset, var(--swatch-grey-2, #121212)); border-radius: var(--radius-sm, 4px); }
     .bp2d-gem-key {
       font-family: var(--font-mono-vf, ui-monospace);
       font-size: var(--text-xs, 11px);
-      letter-spacing: 0.04em;
-      padding-top: 0.1rem;
+      letter-spacing: var(--tracking-wide, 0.04em);
+      padding-top: var(--space-0-5, 0.1rem);
       flex-shrink: 0;
       align-self: start;
     }
-    .bp2d-gem-subkey { color: var(--col-fg-dim, var(--swatch-ui-4a6060)); }
+    .bp2d-gem-subkey { color: var(--col-fg-dim, var(--swatch-grey-5, #565656)); }
     .bp2d-gem-val {
       font-family: var(--font-mono, ui-monospace);
       font-size: var(--text-xs, 11px);
@@ -1278,15 +1278,15 @@ window.HexJourney = window.HexJourney || (function () {
     .bp2d-gem-obj {
       display: flex;
       flex-direction: column;
-      gap: 0.1rem;
+      gap: var(--space-0-5, 0.1rem);
     }
     .bp2d-gem-obj-row {
       display: grid;
       grid-template-columns: 100px 1fr;
-      gap: 0.25rem 0.5rem;
+      gap: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
     }
     .bp2d-gem-obj-key {
-      color: var(--col-fg-faint, var(--swatch-ui-6e7a72));
+      color: var(--col-fg-faint, var(--swatch-grey-6, #707070));
       font-size: var(--text-xs, 11px);
     }
     .bp2d-gem-obj-val {
@@ -1295,34 +1295,34 @@ window.HexJourney = window.HexJourney || (function () {
     }
     .bp2d-arr-item {
       display: block;
-      padding: 0.05rem 0;
+      padding: var(--space-px, 0.05rem) 0;
       color: var(--col-fg-muted, #888);
     }
-    .bp2d-uuid-val { color: var(--col-fg-dim, var(--swatch-ui-4a6060)); }
+    .bp2d-uuid-val { color: var(--col-fg-dim, var(--swatch-grey-5, #565656)); }
     .bp2d-foot {
-      border-top: 1px solid var(--col-border-subtle, #222);
-      margin-top: 1rem;
-      padding-top: 0.5rem;
+      border-top: var(--border-thin, 1px) solid var(--col-border-subtle, #222);
+      margin-top: var(--space-4, 1rem);
+      padding-top: var(--space-2, 0.5rem);
     }
     .bp2d-full-uuid {
       font-family: var(--font-mono, ui-monospace);
       font-size: var(--text-subu, 7px);
-      color: var(--col-fg-dim, var(--swatch-ui-4a6060));
-      letter-spacing: 0.06em;
+      color: var(--col-fg-dim, var(--swatch-grey-5, #565656));
+      letter-spacing: var(--tracking-wide, 0.06em);
       word-break: break-all;
     }
     /* ── Forge 2D tabs: Thing / Gems ── */
     .bp2d-tabs {
       display: flex;
-      gap: 0.25rem;
-      margin-bottom: 0.75rem;
-      border-bottom: 1px solid var(--col-border-subtle, #222);
-      padding-bottom: 0.5rem;
+      gap: var(--space-1, 0.25rem);
+      margin-bottom: var(--space-3, 0.75rem);
+      border-bottom: var(--border-thin, 1px) solid var(--col-border-subtle, #222);
+      padding-bottom: var(--space-2, 0.5rem);
     }
     .bp2d-tab {
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
+      gap: var(--space-1, 0.3rem);
       background: none;
       border: none;
       cursor: pointer;
@@ -1330,21 +1330,21 @@ window.HexJourney = window.HexJourney || (function () {
       font-size: var(--text-xs, 11px);
       letter-spacing: var(--tracking-label, 1px);
       text-transform: uppercase;
-      color: var(--col-fg-dim, var(--swatch-ui-4a6060));
-      padding: 0.2rem 0.5rem;
+      color: var(--col-fg-dim, var(--swatch-grey-5, #565656));
+      padding: var(--space-1, 0.2rem) var(--space-2, 0.5rem);
       border-radius: var(--radius-sm, 4px);
-      transition: color 0.15s, background 0.15s;
+      transition: color var(--duration-fast, 0.15s), background var(--duration-fast, 0.15s);
     }
-    .bp2d-tab:hover { color: var(--col-fg-muted, #888); background: var(--col-bg-inset, var(--swatch-ui-1a1a1a)); }
+    .bp2d-tab:hover { color: var(--col-fg-muted, #888); background: var(--col-bg-inset, var(--swatch-grey-2, #121212)); }
     .bp2d-tab-active {
       color: var(--col-accent, var(--swatch-page-accent)) !important;
-      background: var(--col-bg-inset, var(--swatch-ui-1a1a1a)) !important;
+      background: var(--col-bg-inset, var(--swatch-grey-2, #121212)) !important;
     }
-    .bp2d-tab i { font-size: 0.9rem; line-height: 1; }
+    .bp2d-tab i { font-size: var(--font-size-label, 0.9rem); line-height: 1; }
     .bp2d-pane { display: none; }
     .bp2d-pane-active { display: block; }
     .bp2d-on-gems .bp2d-head { display: none; }
-    .bp2d-media { display: block; max-width: 100%; max-height: 60vh; border-radius: var(--radius-lg, 8px); margin-bottom: 8px; background: #000; }
+    .bp2d-media { display: block; max-width: 100%; max-height: 60vh; border-radius: var(--radius-lg, 8px); margin-bottom: var(--space-2, 8px); background: var(--swatch-grey-0, #000); }
   `;
   document.head.appendChild(style);
 
@@ -1591,7 +1591,15 @@ window.HexJourney = window.HexJourney || (function () {
   // Cluster size (a subu can hold a ~30s window of events) — show ×N when >1.
   function interactionCount(t) {
     var c = (t && t.gem_values && t.gem_values.ruby && t.gem_values.ruby.count) || 0;
-    return c > 1 ? '<span class="bp-rel-count" style="font-size:9px;opacity:.65;margin-left:1px">×' + c + '</span>' : '';
+    return c > 1 ? '<span class="bp-rel-count" style="font-size:var(--font-size-xs, 9px);opacity:.65;margin-left:var(--space-px, 1px)">×' + c + '</span>' : '';
+  }
+  // How much a visitor did (Day 00557): /api/capture counts each flush onto the public
+  // arrival's Data.interactions — a number only; the interactions themselves stay private.
+  function arrivalActions(t) {
+    var c = (t && t.gem_values && t.gem_values.topaz && t.gem_values.topaz.interactions) || 0;
+    return c > 0
+      ? '<span class="bp-rel-count bp-arrival-actions" title="' + c + ' action' + (c === 1 ? '' : 's') + '" style="display:block;font-size:var(--font-size-xs, 9px);opacity:.75"><i class="ph-fill ph-cursor-click"></i> ' + c + '</span>'
+      : '';
   }
   function relIcon(kind) {
     var dir = (kind === 'like-in' || kind === 'arrival' || kind === 'interaction') ? '▼' : '▲';
@@ -1693,6 +1701,7 @@ window.HexJourney = window.HexJourney || (function () {
       + '<span class="bp-stamp-icon">' + relIcon(kind) + '</span>'
       + (dayNum ? '<span class="bp-item-day">' + dayNum + '</span>' : '')
       + (clock ? '<span class="bp-item-clock">' + esc(clock) + '</span>' : '')
+      + (kind === 'arrival' ? arrivalActions(t) : '')
       + '</span>';
     var bedded = (kind === 'like-in' || kind === 'like-out')
       ? '<div class="bp-item-content"><div class="bp-heart"><i class="ph-fill ph-heart"></i></div></div>'
@@ -1977,16 +1986,16 @@ window.HexJourney = window.HexJourney || (function () {
   // ─── Forge 2D — full Thing detail ────────────────────────────────────
   const GEM_ORDER_2D = ['sapphire','onyx','pearl','ruby','diamond','citrine','topaz','emerald','amethyst','obsidian'];
   const GEM_COLORS_2D = {
-    sapphire: swatch('ui-5b9cf6'),  // sapphire blue
+    sapphire: swatch('grey-8'),  // sapphire blue
     onyx:     '#888',     // dark slate
-    pearl:    swatch('ui-d4c8b0'),  // warm cream
-    ruby:     swatch('ui-f55f74'),  // ruby red
-    diamond:  swatch('ui-a0d8ef'),  // ice / diamond
-    citrine:  swatch('ui-f5c842'),  // citrine yellow
+    pearl:    swatch('grey-9'),  // warm cream
+    ruby:     swatch('grey-8'),  // ruby red
+    diamond:  swatch('grey-9'),  // ice / diamond
+    citrine:  swatch('grey-9'),  // citrine yellow
     topaz:    swatch('page-accent'),  // topaz amber
-    emerald:  swatch('ui-50c878'),  // emerald green
-    amethyst: swatch('ui-c77dff'),  // amethyst purple
-    obsidian: swatch('ui-9e9e9e'),  // legacy — renamed to diamond
+    emerald:  swatch('grey-8'),  // emerald green
+    amethyst: swatch('grey-8'),  // amethyst purple
+    obsidian: swatch('grey-8'),  // legacy — renamed to diamond
   };
 
   function renderGemVal2D(raw) {
@@ -2091,7 +2100,7 @@ window.HexJourney = window.HexJourney || (function () {
       const isRich = type === 'scroll' || type === 'segment' || body.includes('\n\n');
       thingPane += '<div class="bp2d-body">' + (isRich ? mdToHtml(body) : esc(body).replace(/\n/g, '<br>')) + '</div>';
     }
-    if (!thingPane) thingPane = '<div class="bp2d-body" style="color:var(--col-fg-dim,var(--swatch-ui-4a6060))">—</div>';
+    if (!thingPane) thingPane = '<div class="bp2d-body" style="color:var(--col-fg-dim,var(--swatch-grey-5, #565656))">—</div>';
     html += '<div class="bp2d-pane' + (thingActive ? ' bp2d-pane-active' : '') + '" data-2d-pane="thing">' + thingPane + '</div>';
 
     // ── Gems pane: flat gem.subkey: val rows, pearl.cid injected, canonical colors ──
@@ -2129,7 +2138,7 @@ window.HexJourney = window.HexJourney || (function () {
     if (flatRows.length > 0) {
       gemsPane += '<div class="bp2d-gems"><div class="bp2d-gems-label">gems</div>';
       for (const row of flatRows) {
-        const col = GEM_COLORS_2D[row.gem] || 'var(--col-fg-dim,var(--swatch-ui-4a6060))';
+        const col = GEM_COLORS_2D[row.gem] || 'var(--col-fg-dim,var(--swatch-grey-5, #565656))';
         const keyHtml = '<span style="color:' + col + '">' + esc(row.gem) + '</span>'
           + (row.sub ? '<span class="bp2d-gem-subkey">.' + esc(row.sub) + '</span>' : '');
         gemsPane += '<div class="bp2d-gem-row">'

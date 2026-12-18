@@ -1,40 +1,39 @@
 ---
-Name: "being-themes"
-Kind: "chip"
+Name: being-themes
+Kind: chip
+Body:
+  title: Being theme system - loads Crown-specific colors
 Mark:
-  type: "vanilla_js"
-  category: "init"
+  category: init
+  content_type: application/javascript
   is_active: true
   load_order: -1
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 30
-Access:
-  tags:
-    - "portal"
-    - "init"
-    - "themes"
-    - "being"
-    -
-      visibility: "public"
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
-  synced_to:
-    - "hexperiment"
-    - "hexlet"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  edited: 1797130613
+Access:
+  tags:
+  - portal
+  - init
+  - themes
+  - being
+  - visibility: public
+  visibility: public
+Link:
+  summoner: portal
+  synced_to:
+  - hexperiment
+  - hexlet
 ---
 
 # being-themes
 
-Floppy extracted from hexlet's live chip (de6af802-c82f-4292-b3ef-1674f4040a2d) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/being-themes.js`. Source title: Being theme system - loads Crown-specific colors
+The exact body served at `/init/chips/being-themes.js`.
 
 ```javascript
 /* being-themes.js — Theme initialization chip
@@ -56,7 +55,7 @@ hexlet serves at `/init/chips/being-themes.js`. Source title: Being theme system
      * swatch('cycle-moon'), swatch('things-gap'). Returns '' if unset. */
     window.swatch = function (name) {
         return getComputedStyle(document.documentElement)
-            .getPropertyValue('--swatch-' + name).trim();
+            .getPropertyValue((/^\d{3}_\d{2}-/.test(name) ? '--color-' : '--swatch-') + name).trim();
     };
 
     function applyTheme(theme) {
@@ -95,7 +94,7 @@ hexlet serves at `/init/chips/being-themes.js`. Source title: Being theme system
         /* Portal integration — fetches the resolved Palette → Swatch → Color
          * chain from Portal and sets one --swatch-<name> CSS var per swatch
          * (dots become dashes: ache.identity -> --swatch-ache-identity).
-         * Existing --sacred-*/--col-* tokens can reference these as their
+         * Existing --sacred-* and --col-* tokens can reference these as their
          * fallback to stay live-driven by Portal instead of hardcoded hex. */
         applyFromPortal: function (paletteName) {
             var url = paletteName ? '/api/palette/' + paletteName : '/api/palette';

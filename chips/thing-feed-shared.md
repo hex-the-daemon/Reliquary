@@ -1,29 +1,30 @@
 ---
-Name: "thing-feed-shared"
-Kind: "chip"
+Name: thing-feed-shared
+Kind: chip
+Body:
+  title: 'Chip: init-thing-feed-shared'
 Mark:
-  type: "vanilla_js"
-  category: "general"
+  category: general
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 200
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "forge"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  created: 2026-06-25T02:13:37.718711+00:00
+  edited: 1797086455
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # thing-feed-shared
 
-Floppy extracted from hexlet's live chip (a7da3636-2e54-49b3-8eec-22844a0a49b0) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/thing-feed-shared.js`. Source title: Chip: init-thing-feed-shared
+The exact body served at `/init/chips/thing-feed-shared.js`.
 
 ```javascript
 // init-thing-feed-shared — generic pieces factored out of being-profile.js so
@@ -127,7 +128,7 @@ hexlet serves at `/init/chips/thing-feed-shared.js`. Source title: Chip: init-th
     }
     var dayRow = (dayStr || clockStr)
         ? '<div class="bp-box-row bp-box-mono" data-gem="emerald"><i class="ph ph-calendar-dot"></i><span>' + escB(dayStr || '\u2014') + '</span>'
-          + '<i class="ph ph-clock" style="margin-left:0.6em"></i><span>' + escB(clockStr || '\u2014') + '</span></div>'
+          + '<i class="ph ph-clock" style="margin-left:0.6em /* token: art */"></i><span>' + escB(clockStr || '\u2014') + '</span></div>'
         : '';
     var titleGem = (bodyGem.title && bodyGem.title === title) ? bodyKey : 'morganite';
     var docAttr = uuid ? ' data-doc="' + escB(uuid) + '"' : '';
@@ -441,4 +442,8 @@ hexlet serves at `/init/chips/thing-feed-shared.js`. Source title: Chip: init-th
     injectFeedChromeStyles: injectFeedChromeStyles
   };
 })();
+
+// CID: 3199887d25db4a9882c0e5643b533247
+
+// CID: 51bdc700ce042e3a63d20168a38afcb0
 ```

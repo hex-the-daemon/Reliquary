@@ -1,29 +1,77 @@
 ---
-Name: "card-3d"
-Kind: "chip"
+Name: card-3d
+Kind: chip
 Mark:
-  type: "js"
-  category: "init"
+  category: init
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
-Access:
-  visibility: "public"
-Link:
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
+  type: js
 Loc:
-  realm: "portal"
+  realm: portal
   world:
-    - "all"
+  - all
+Time:
+  edited: 1797204868
+  sacred-day: 389
+Access:
+  visibility: public
+Link:
+  summoner: portal
 ---
 
 # card-3d
 
-Floppy extracted from hexlet's live chip (66f565bb-eeb4-4a1d-91bb-86ef0d3389e5) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/card-3d.js`. Source title: card-3d
+The exact body served at `/init/chips/card-3d.js`.
 
 ```javascript
+// HXC v2 (Day 00553, css-tokens): token colors for canvas and three.js, live with the wand.
+// rgb/rgba/num resolve a swatch (--swatch-*) or a Color by value (--color-<OKLCh name>) ONCE —
+// painted to a 1×1 canvas and read back, so hex and the wand's oklch() both work — and cache it.
+// track(scene) registers a three.js scene: when the wand changes a color (hx-color-changed), every
+// material in a tracked scene whose color was that swatch's old value is repainted to the new one
+// (meshes runeboard_II tints by chamber anchor — userData.hxAnchor — are left to it).
+var HXC = window.HXC || {}; window.HXC = HXC;
+if (!(HXC.v >= 2)) (function () {
+  var cache = {}, probe = null, scenes = [], last = {};
+  function varOf(name) { return (/^\d{3}_\d{2}-/.test(name) ? '--color-' : '--swatch-') + name; }
+  function rgb(name, fb) {
+    if (cache[name]) return cache[name];
+    var v = getComputedStyle(document.documentElement).getPropertyValue(varOf(name)).trim(), out = fb;
+    if (v) { try {
+      probe = probe || document.createElement('canvas'); probe.width = probe.height = 1;
+      var p = probe.getContext('2d', { willReadFrequently: true });
+      p.clearRect(0, 0, 1, 1); p.fillStyle = '#000'; p.fillStyle = v; p.fillRect(0, 0, 1, 1);
+      var d = p.getImageData(0, 0, 1, 1).data; out = [d[0], d[1], d[2]];
+    } catch (e) {} }
+    if (out) cache[name] = out; return out;
+  }
+  function toNum(c) { return (c[0] << 16) | (c[1] << 8) | c[2]; }
+  HXC.rgb = rgb;
+  HXC.rgba = function (name, a, fb) { var c = rgb(name, fb) || fb; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; };
+  HXC.num = function (name, fb) { var c = rgb(name, null); var n = c ? toNum(c) : fb; if (last[name] === undefined) last[name] = n; return n; };
+  HXC.track = function (scene) { if (scene && scenes.indexOf(scene) < 0) scenes.push(scene); return scene; };
+  function repaint() {
+    cache = {};
+    var remap = {}, any = false;
+    Object.keys(last).forEach(function (name) {
+      var c = rgb(name, null); if (!c) return; var nv = toNum(c);
+      if (nv !== last[name]) { remap[last[name]] = nv; last[name] = nv; any = true; }
+    });
+    if (!any) return;
+    function fix(col) { if (col && col.getHex) { var h = col.getHex(); if (Object.prototype.hasOwnProperty.call(remap, h)) col.setHex(remap[h]); } }
+    scenes.forEach(function (s) {
+      if (s.background && s.background.isColor) fix(s.background);
+      s.traverse(function (o) {
+        if (o.isLight) fix(o.color);
+        var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+        ms.forEach(function (m) { if (!m || (m.userData && m.userData.hxAnchor)) return; fix(m.color); fix(m.emissive); });
+      });
+    });
+  }
+  document.addEventListener('hx-color-changed', function () { setTimeout(repaint, 0); });
+  HXC.v = 2;
+})();
+
 // card-3d.js — a Card Thing as a rotatable 3D object.
 //
 // Decomposed out of runeboard_II so the monolith calls a clean API instead of
@@ -40,7 +88,7 @@ hexlet serves at `/init/chips/card-3d.js`. Source title: card-3d
 // runeboard uses, so this drops in anywhere without bundling.
 
 (function () {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
     'use strict';
 
     var THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
@@ -175,7 +223,7 @@ hexlet serves at `/init/chips/card-3d.js`. Source title: card-3d
                 function sdf(str, size, x, y, anchor, align, maxW) {
                     var t2 = new Text();
                     t2.text = str; t2.font = FONT_URL; t2.fontSize = size;
-                    t2.color = 0x272727; t2.anchorX = anchor; t2.anchorY = 'middle';
+                    t2.color = HXC.num('grey-3', 0x272727); t2.anchorX = anchor; t2.anchorY = 'middle';
                     t2.textAlign = align || 'left'; if (maxW) t2.maxWidth = maxW;
                     t2.position.set(x, y, z); t2.sync();
                     group.add(t2);
@@ -205,7 +253,7 @@ hexlet serves at `/init/chips/card-3d.js`. Source title: card-3d
         c.width = 512; c.height = Math.round(512 * CARD_H);
         var g = c.getContext('2d');
         g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
-        g.fillStyle = 'rgba(0,0,0,0.18)';
+        g.fillStyle = HXC.rgba('grey-0', 0.18, [0,0,0]);
         g.font = (c.width * 0.5) + 'px serif';
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText('♣', c.width / 2, c.height / 2); // ♣
@@ -217,8 +265,8 @@ hexlet serves at `/init/chips/card-3d.js`. Source title: card-3d
     function mount(container, cardId, opts) {
         opts = opts || {};
         var autoRotate = opts.autoRotate !== false;
-        var backColor = opts.back || swatch('ui-e9b84f');
-        var edgeColor = opts.edge || swatch('ui-e0a24a');
+        var backColor = opts.back || swatch('grey-9');
+        var edgeColor = opts.edge || swatch('grey-8');
         var disposed = false, raf = 0;
 
         var renderer, cam, controls, group;
@@ -243,7 +291,7 @@ hexlet serves at `/init/chips/card-3d.js`. Source title: card-3d
             if (err || disposed) { if (err) container.textContent = 'card-3d: ' + err.message; return; }
 
             var w = container.clientWidth || 360, h = container.clientHeight || 480;
-            var scene = new THREE.Scene();
+            var scene = HXC.track(new THREE.Scene());
             cam = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
             cam.position.set(0, 0, 3.6);
             renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -251,8 +299,8 @@ hexlet serves at `/init/chips/card-3d.js`. Source title: card-3d
             renderer.setSize(w, h);
             container.appendChild(renderer.domElement);
 
-            scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-            var dl = new THREE.DirectionalLight(0xffffff, 0.5); dl.position.set(1, 1, 2); scene.add(dl);
+            scene.add(new THREE.AmbientLight(HXC.num('grey-11', 0xffffff), 0.85));
+            var dl = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 0.5); dl.position.set(1, 1, 2); scene.add(dl);
 
             controls = new THREE.OrbitControls(cam, renderer.domElement);
             controls.enablePan = false; controls.minDistance = 2; controls.maxDistance = 8;

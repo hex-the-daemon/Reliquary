@@ -1,12 +1,16 @@
 ---
 Name: hx-bridge
 Kind: chip
+Body:
+  title: init-hx-bridge
 Mark:
   category: init
   content_type: application/javascript
   injection_target: head
   is_active: true
   type: vanilla_js
+Time:
+  edited: 1796176056
 Access:
   tags:
   - portal
@@ -14,35 +18,25 @@ Access:
   - hx
   - websocket
   visibility: public
-Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
 ---
 
 # hx-bridge
 
-The `hx://` WebSocket transport, standalone. Same wire protocol as
-`init-terminal.js`'s `connect()`/`sendHxCommand()`, with every terminal/UI
-concern stripped out: no xterm, no DOM rendering, no runeboard drawer
-state. Exposes `window.HXBridge.run(cmd) -> Promise<string>` so a bare page
-(e.g. `/init/hx`) can prove the transport works before any database,
-terminal UI, or runeboard chrome exists.
-
-## Protocol
-
-Matches `init-terminal.js` exactly — do not diverge.
-
-- **send:** `{id, cmd, context: {token, client_host, client_user}}`
-- **receive:** `{type: "start"|"out"|"err"|"json"|"end"|"set_cookie", id, content: {data}}`
-
-## Served content
-
-Only the fenced block below is what actually ships to the browser — this
-prose never leaves the server (extracted at impress time by
-`parse_frontmatter_file`, which prefers a fenced block matching
-`ruby.content_type` over the whole remainder when one exists).
+The exact body served at `/init/chips/hx-bridge.js`.
 
 ```javascript
+
+/* init-hx-bridge.js — the hx:// WebSocket transport, standalone.
+ * Same wire protocol as init-terminal.js's connect()/sendHxCommand(), with
+ * every terminal/UI concern stripped out: no xterm, no DOM rendering, no
+ * runeboard drawer state. Exposes window.HXBridge.run(cmd) -> Promise<string>
+ * so a bare page (e.g. /init/hx) can prove the transport works before any
+ * database, terminal UI, or runeboard chrome exists.
+ *
+ * Protocol (matches init-terminal.js exactly — do not diverge):
+ *   send:    {id, cmd, context: {token, client_host, client_user}}
+ *   receive: {type: "start"|"out"|"err"|"json"|"end"|"set_cookie", id, content: {data}}
+ */
 (function () {
     "use strict";
 

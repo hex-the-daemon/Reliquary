@@ -1,29 +1,29 @@
 ---
-Name: "cycle-daw"
-Kind: "chip"
+Name: cycle-daw
+Kind: chip
+Body:
+  title: init-cycle-daw
 Mark:
-  type: "vanilla_js"
-  category: "general"
+  category: general
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 201
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "forge"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  edited: 1797130614
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # cycle-daw
 
-Floppy extracted from hexlet's live chip (a0fd6320-24d8-482b-a777-5279500b4a0b) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/cycle-daw.js`. Source title: init-cycle-daw
+The exact body served at `/init/chips/cycle-daw.js`.
 
 ```javascript
 /* init-cycle-daw — Planetary Cycle Timeline (SubuGlass-reactive)
@@ -40,7 +40,7 @@ hexlet serves at `/init/chips/cycle-daw.js`. Source title: init-cycle-daw
   // Self-contained swatch resolver — uses window.swatch if present, else reads the
   // server-emitted --swatch-<name> :root var directly. No load-order dependency.
   var swatch = window.swatch || function (n) {
-    return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim();
+    return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim();
   };
 
   // Planet order: Saturn (foundation / 10K scale) → Moon → Mercury → Venus → Mars → Jupiter
@@ -132,19 +132,19 @@ hexlet serves at `/init/chips/cycle-daw.js`. Source title: init-cycle-daw
 
         if (isCurrent) {
           s.push('background:' + rgba(pc, 0.22));
-          s.push('border:1px solid ' + pc);
-          s.push('box-shadow:0 0 8px ' + rgba(pc, 0.40));
+          s.push('border:var(--border-thin, 1px) solid ' + pc);
+          s.push('box-shadow:0 0 8px /* token: art */ ' + rgba(pc, 0.40));
           var prog = document.createElement('div');
           prog.style.cssText = 'position:absolute;bottom:0;left:0;height:2px;width:' +
             (c.progress * 100).toFixed(1) + '%;background:' + pc + ';';
           block.appendChild(prog);
         } else if (isPast) {
           s.push('background:' + rgba(pc, 0.07));
-          s.push('border:1px solid ' + rgba(pc, 0.18));
+          s.push('border:var(--border-thin, 1px) solid ' + rgba(pc, 0.18));
           s.push('opacity:0.55');
         } else {
           s.push('background:transparent');
-          s.push('border:1px dashed ' + rgba(pc, 0.18));
+          s.push('border:var(--border-thin, 1px) dashed ' + rgba(pc, 0.18));
           s.push('opacity:0.35');
         }
 
@@ -163,10 +163,10 @@ hexlet serves at `/init/chips/cycle-daw.js`. Source title: init-cycle-daw
       info.style.cssText = [
         'position:absolute', 'right:0.4rem',
         'top:50%', 'transform:translateY(-50%)',
-        'font-size:0.52rem',
+        'font-size:var(--font-size-2xs, 0.52rem)',
         'color:' + rgba(pc, 0.55),
         'pointer-events:none', 'z-index:3',
-        'font-family:monospace', 'white-space:nowrap',
+        'font-family:var(--font-family-system-mono, monospace)', 'white-space:nowrap',
       ].join(';');
       info.textContent = c.current_cycle + ' / ' + c.total_cycles;
       track.appendChild(info);

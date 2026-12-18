@@ -1,29 +1,30 @@
 ---
-Name: "bp-anchor"
-Kind: "chip"
+Name: bp-anchor
+Kind: chip
+Body:
+  title: 'Chip: init-bp-anchor'
 Mark:
-  type: "vanilla_js"
-  category: "general"
+  category: general
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 200
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "forge"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  created: 2026-06-21T18:26:26.819997982+00:00
+  edited: 1797130613
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # bp-anchor
 
-Floppy extracted from hexlet's live chip (fc8a6d1c-12e3-4940-94d2-37a365a09ef4) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/bp-anchor.js`. Source title: Chip: init-bp-anchor
+The exact body served at `/init/chips/bp-anchor.js`.
 
 ```javascript
 // init-bp-anchor — decoupled anchor-tag chip: button (icon, no-icon), button-image, image-button.
@@ -36,13 +37,13 @@ hexlet serves at `/init/chips/bp-anchor.js`. Source title: Chip: init-bp-anchor
     var style = document.createElement('style');
     style.id = 'bp-anchor-style';
     style.textContent =
-      '.bp-anchor{display:inline-flex;align-items:center;gap:0.3rem;color:var(--link);' +
-      'text-decoration:none;font-size:0.8rem;padding:0.35rem 0.85rem;border:1px solid var(--swatch-ui-3a1a1a);' +
-      'border-radius: var(--radius-sm, 4px);transition:all 0.2s;background:rgba(167,167,167,0.04);}' +
-      '.bp-anchor:hover{border-color:var(--link);background:rgba(167,167,167,0.1);}' +
-      '.bp-anchor-icon{margin-right:0.1rem;}' +
-      '.bp-anchor--button-image{background-size:cover;background-position:center;color:#fff;' +
-      'text-shadow:0 1px 3px rgba(0,0,0,0.6);border:none;padding:0.6rem 1rem;}' +
+      '.bp-anchor{display:inline-flex;align-items:center;gap:var(--space-1, 0.3rem);color:var(--link);' +
+      'text-decoration:none;font-size:var(--font-size-sm, 0.8rem);padding:var(--space-1-5, 0.35rem) var(--space-3-5, 0.85rem);border:var(--border-thin, 1px) solid var(--swatch-grey-3, #272727);' +
+      'border-radius: var(--radius-sm, 4px);transition:all var(--duration-normal, 0.2s);background:color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 4%, transparent);}' +
+      '.bp-anchor:hover{border-color:var(--link);background:color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 10%, transparent);}' +
+      '.bp-anchor-icon{margin-right:var(--space-0-5, 0.1rem);}' +
+      '.bp-anchor--button-image{background-size:cover;background-position:center;color:var(--swatch-grey-11, #fff);' +
+      'text-shadow:0 1px 3px rgba(0,0,0,0.6);border:none;padding:var(--space-2-5, 0.6rem) var(--space-4, 1rem);}' +
       '.bp-anchor--image-button{display:inline-block;padding:0;border:none;border-radius: var(--radius-md, 6px);' +
       'overflow:hidden;background:none;}' +
       '.bp-anchor--image-button img{display:block;width:100%;height:100%;}';

@@ -1,35 +1,88 @@
 ---
 Name: state
 Kind: chip
+Body:
+  title: Portal shared state, constants, and utility functions
 Mark:
   category: init
+  complexity_level: module
   content_type: application/javascript
-  injection_target: head
+  injection_target: body
   is_active: true
+  load_order: 0
   type: vanilla_js
 Data:
   load_order: 100
+Loc:
+  world:
+  - all
+Time:
+  edited: 1797204876
 Access:
   tags:
   - portal
   - init
   - state
+  - core
+  - visibility: public
   visibility: public
 Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
-Loc:
-  world:
-  - all
+  summoner: portal
 ---
 
 # state
 
-Extracted from hexlet, load_order 100 (loads first, per the scaffold
-chip's own header comment). Real runtime dependency of the runeboard
-chip chain.
+The exact body served at `/init/chips/state.js`.
 
 ```javascript
+// HXC v2 (Day 00553, css-tokens): token colors for canvas and three.js, live with the wand.
+// rgb/rgba/num resolve a swatch (--swatch-*) or a Color by value (--color-<OKLCh name>) ONCE —
+// painted to a 1×1 canvas and read back, so hex and the wand's oklch() both work — and cache it.
+// track(scene) registers a three.js scene: when the wand changes a color (hx-color-changed), every
+// material in a tracked scene whose color was that swatch's old value is repainted to the new one
+// (meshes runeboard_II tints by chamber anchor — userData.hxAnchor — are left to it).
+var HXC = window.HXC || {}; window.HXC = HXC;
+if (!(HXC.v >= 2)) (function () {
+  var cache = {}, probe = null, scenes = [], last = {};
+  function varOf(name) { return (/^\d{3}_\d{2}-/.test(name) ? '--color-' : '--swatch-') + name; }
+  function rgb(name, fb) {
+    if (cache[name]) return cache[name];
+    var v = getComputedStyle(document.documentElement).getPropertyValue(varOf(name)).trim(), out = fb;
+    if (v) { try {
+      probe = probe || document.createElement('canvas'); probe.width = probe.height = 1;
+      var p = probe.getContext('2d', { willReadFrequently: true });
+      p.clearRect(0, 0, 1, 1); p.fillStyle = '#000'; p.fillStyle = v; p.fillRect(0, 0, 1, 1);
+      var d = p.getImageData(0, 0, 1, 1).data; out = [d[0], d[1], d[2]];
+    } catch (e) {} }
+    if (out) cache[name] = out; return out;
+  }
+  function toNum(c) { return (c[0] << 16) | (c[1] << 8) | c[2]; }
+  HXC.rgb = rgb;
+  HXC.rgba = function (name, a, fb) { var c = rgb(name, fb) || fb; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; };
+  HXC.num = function (name, fb) { var c = rgb(name, null); var n = c ? toNum(c) : fb; if (last[name] === undefined) last[name] = n; return n; };
+  HXC.track = function (scene) { if (scene && scenes.indexOf(scene) < 0) scenes.push(scene); return scene; };
+  function repaint() {
+    cache = {};
+    var remap = {}, any = false;
+    Object.keys(last).forEach(function (name) {
+      var c = rgb(name, null); if (!c) return; var nv = toNum(c);
+      if (nv !== last[name]) { remap[last[name]] = nv; last[name] = nv; any = true; }
+    });
+    if (!any) return;
+    function fix(col) { if (col && col.getHex) { var h = col.getHex(); if (Object.prototype.hasOwnProperty.call(remap, h)) col.setHex(remap[h]); } }
+    scenes.forEach(function (s) {
+      if (s.background && s.background.isColor) fix(s.background);
+      s.traverse(function (o) {
+        if (o.isLight) fix(o.color);
+        var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+        ms.forEach(function (m) { if (!m || (m.userData && m.userData.hxAnchor)) return; fix(m.color); fix(m.emissive); });
+      });
+    });
+  }
+  document.addEventListener('hx-color-changed', function () { setTimeout(repaint, 0); });
+  HXC.v = 2;
+})();
+
  /* init-state.js - Portal shared state and constants
   * Extracted from init-shell monolith - Day 00192
   * All global state accessed by init-world.js, init-runeboard.js, init-terminal.js
@@ -545,9 +598,9 @@ chip chain.
 
  // Highlight materials - three distinct visual states
  var HIGHLIGHT_COLORS = {
-     hover: 0xE1E1E1,      // Cyan - mouse hover (temporary)
-     selected: 0xFFFFFF,   // Yellow - click select (prominent)
-     position: 0xA7A7A7    // Orange - current position in lattice (persistent, subtle)
+     hover: HXC.num('grey-10', 0xE1E1E1),      // Cyan - mouse hover (temporary)
+     selected: HXC.num('grey-11', 0xFFFFFF),   // Yellow - click select (prominent)
+     position: HXC.num('grey-8', 0xA7A7A7)    // Orange - current position in lattice (persistent, subtle)
  };
 
  // =============================================
@@ -642,9 +695,4 @@ chip chain.
  }
 
  console.log("🜃 init-state.js loaded");
-
-
-
-
-
 ```

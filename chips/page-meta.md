@@ -1,29 +1,30 @@
 ---
-Name: "page-meta"
-Kind: "chip"
+Name: page-meta
+Kind: chip
+Body:
+  title: 'Chip: init-page-meta'
 Mark:
-  type: "vanilla_js"
-  category: "general"
+  category: general
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 200
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "forge"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  created: 2026-06-21T23:33:17.004632079+00:00
+  edited: 1796176236
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # page-meta
 
-Floppy extracted from hexlet's live chip (beeac65e-8d52-4300-99d5-43ac12868a73) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/page-meta.js`. Source title: Chip: init-page-meta
+The exact body served at `/init/chips/page-meta.js`.
 
 ```javascript
 // init-page-meta — decoupled page glyph/title chip.

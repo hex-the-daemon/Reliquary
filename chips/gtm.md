@@ -1,38 +1,30 @@
 ---
-Name: "gtm"
-Kind: "chip"
+Name: gtm
+Kind: chip
+Body:
+  title: gtm
 Mark:
-  type: "chip"
-  content_type: "application/javascript"
+  content_type: application/javascript
+  type: chip
 Data:
   load_order: 10
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
-  synced_to:
-    - "hexperiment"
-    - "hexlet"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  edited: 1796250968
+Access:
+  visibility: public
+Link:
+  summoner: portal
+  synced_to:
+  - hexperiment
+  - hexlet
 ---
 
 # gtm
 
-Floppy extracted from hexlet's live chip (d2b1e5e3-3702-4990-810a-841f344d3e1b) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/gtm.js`. Source title: gtm
-
-Day 00542: container ID moved from the gtm-config Thing's Body to its Mark
-(`ruby.container_id`), read via `/api/things?sapphire=config` (the old
-`/api/chips/name/gtm-config` path dropped). Needs gtm-config `visibility: public`
-so anonymous visitors can see it — the ID ships in every page anyway.
-The chip itself is `visibility: public` too (was `authenticated`): it loads on
-every anonymous page, and the `/api/things` list hides non-public Things from
-anonymous callers even where the public amulet lets `/init/chips` serve them.
+The exact body served at `/init/chips/gtm.js`.
 
 ```javascript
 // Sacred GTM Chip - init-gtm.js

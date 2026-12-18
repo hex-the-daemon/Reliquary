@@ -1,26 +1,29 @@
 ---
 Name: gateway-shell
 Kind: chip
+Body:
+  title: Self-aware gateway HTML for domain routing
 Mark:
   category: gateway
   content_type: text/html
   injection_target: body
   type: raw_html
+Loc:
+  realm: portal
+Time:
+  edited: 1797460349
 Access:
   visibility: public
 Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
-Loc:
-  realm: "portal"
+  summoner: portal
+  synced_to:
+  - hexperiment
+  - hexlet
 ---
 
 # gateway-shell
 
-Self-aware HTML shell served at `/mesh/gateway`. Pulled from hexlet
-(`7be7166a-9870-4098-96ad-88be7f6de69b`, the newer of two identical
-duplicate rows found there — same duplication pattern already seen on
-`init-runeboard`, worth a real gap, not fixed here).
+The exact body served at `/init/chips/gateway-shell.html`.
 
 ```html
 <!DOCTYPE html>
@@ -38,40 +41,46 @@ duplicate rows found there — same duplication pattern already seen on
   <script src="/init/chips/page-meta.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* ct-012 (Day 00551): the home page scrolls. styles.css pins html/body to one screen
+       (100dvh + overflow:hidden) for the app-shell views; this page is a document, so it
+       grows with its content. <html> keeps no overflow of its own — only <body> clips
+       sideways — or phones can't swipe it. */
+    html { height: auto !important; }
+    body { height: auto !important; overflow-x: clip !important; overflow-y: visible !important; }
     body {
-      font-family: 'hanken-grotesk', sans-serif;
-      background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
-      color: #fff;
+      font-family: var(--font-family-body, 'hanken-grotesk', sans-serif);
+      background: linear-gradient(135deg, var(--swatch-grey-2, #0a0a0a), var(--color-022_84-0_038-282_9, #1a1a2e));
+      color: var(--swatch-grey-11, #fff);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       text-align: center;
-      padding: 3rem 1rem;
+      padding: var(--space-12, 3rem) var(--space-4, 1rem);
     }
     .container { width: 100%; max-width: 700px; }
-    .glyph { font-size: 3rem; margin-bottom: 1rem; animation: pulse 2s infinite; color: #e94560; }
+    .glyph { font-size: var(--font-size-4xl, 3rem); margin-bottom: var(--space-4, 1rem); animation: pulse 2s infinite /* token: art */; color: var(--swatch-accent-rose, #e94560); }
     @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-    h1 { font-family: 'dazzle-unicase', sans-serif; font-size: 2rem; color: #e94560; margin-bottom: 0.5rem; }
-    .page-desc { color: #888; font-size: 0.9rem; margin-bottom: 2rem; line-height: 1.6; max-width: 500px; margin-left: auto; margin-right: auto; }
+    h1 { font-family: var(--font-family-display, 'dazzle-unicase', sans-serif); font-size: var(--font-size-2xl, 2rem); color: var(--swatch-accent-rose, #e94560); margin-bottom: var(--space-2, 0.5rem); }
+    .page-desc { color: var(--swatch-grey-7, #888); font-size: var(--font-size-label, 0.9rem); margin-bottom: var(--space-8, 2rem); line-height: 1.6; max-width: 500px; margin-left: auto; margin-right: auto; }
     .enter-btn {
-      background: #e94560;
-      color: #fff;
+      background: var(--swatch-accent-rose, #e94560);
+      color: var(--swatch-grey-11, #fff);
       border: none;
-      padding: 0.75rem 2rem;
-      font-family: 'hanken-grotesk', sans-serif;
-      font-size: 1rem;
-      border-radius: 4px;
+      padding: var(--space-3, 0.75rem) var(--space-8, 2rem);
+      font-family: var(--font-family-body, 'hanken-grotesk', sans-serif);
+      font-size: var(--font-size-md, 1rem);
+      border-radius: var(--radius-sm, 4px);
       cursor: pointer;
-      transition: all 0.3s;
+      transition: all var(--duration-slow, 0.3s);
       text-decoration: none;
       display: inline-block;
-      margin-bottom: 2rem;
+      margin-bottom: var(--space-8, 2rem);
     }
-    .enter-btn:hover { background: #ff6b8a; transform: scale(1.05); }
-    .redirect-notice { font-size: 0.8rem; color: #e94560; margin-top: 0.5rem; opacity: 0.7; }
-    .domain-info { font-size: 0.75rem; color: #333; margin-top: 3rem; }
+    .enter-btn:hover { background: var(--color-071_83-0_181-010_0, #ff6b8a); transform: scale(1.05); }
+    .redirect-notice { font-size: var(--font-size-sm, 0.8rem); color: var(--swatch-accent-rose, #e94560); margin-top: var(--space-2, 0.5rem); opacity: 0.7; }
+    .domain-info { font-size: var(--font-size-caption, 0.75rem); color: var(--swatch-grey-4, #333); margin-top: var(--space-12, 3rem); }
   </style>
 </head>
 <body>
@@ -165,6 +174,7 @@ duplicate rows found there — same duplication pattern already seen on
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="/init/chips/runeboard_II.js"></script>
+  <script src="/init/chips/capture.js" defer></script>
 <script src="/init/chips/cosmoscale.js"></script>
   <script>
   (function() {
@@ -198,7 +208,4 @@ duplicate rows found there — same duplication pattern already seen on
   </script>
 </body>
 </html>
-
-
-
 ```

@@ -1,30 +1,30 @@
 ---
 Name: world-feed
 Kind: chip
+Body:
+  title: 'Chip: init-world-feed'
 Mark:
-  category: init
+  category: general
   content_type: application/javascript
-  injection_target: head
   is_active: true
   type: vanilla_js
-Access:
-  tags:
-  - portal
-  - init
-  - world
-  - feed
-  visibility: public
-Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
+Data:
+  load_order: 200
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  created: 2026-06-21T20:50:20.307809538+00:00
+  edited: 1797126169
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # world-feed
 
-Real implementation for World Feed pages (closes wf-003). Renders a global (not being-scoped) feed of Things by sapphire type, through the same generic `/api/things` endpoint every other feed uses — no bespoke per-world endpoints.
+The exact body served at `/init/chips/world-feed.js`.
 
 ```javascript
 // init-world-feed — real implementation for World Feed pages (closes wf-003).
@@ -45,9 +45,9 @@ Real implementation for World Feed pages (closes wf-003). Renders a global (not 
   // apply here too. Only page-specific bits (ring tabs) stay local.
   (function injectScopedStyles() {
     var css = ''
-      + '#wf-rings { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }'
-      + '.wf-ring-tab { border: 1px solid var(--border); border-radius: var(--radius-pill, 999px); padding: 0.3rem 0.8rem; font-size: 0.72rem; cursor: pointer; background: transparent; color: var(--text); }'
-      + '.wf-ring-tab.wf-ring-tab--active { background: var(--accent); color: #000; border-color: var(--accent); }';
+      + '#wf-rings { display: flex; flex-wrap: wrap; gap: var(--space-1-5, 0.4rem); margin-bottom: var(--space-5, 1.25rem); }'
+      + '.wf-ring-tab { border: var(--border-thin, 1px) solid var(--border); border-radius: var(--radius-pill, 999px); padding: var(--space-1, 0.3rem) var(--space-3, 0.8rem); font-size: var(--font-size-caption, 0.72rem); cursor: pointer; background: transparent; color: var(--text); }'
+      + '.wf-ring-tab.wf-ring-tab--active { background: var(--accent); color: var(--swatch-grey-0, #000); border-color: var(--accent); }';
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
@@ -445,4 +445,8 @@ Real implementation for World Feed pages (closes wf-003). Renders a global (not 
     boot();
   }
 })();
+
+// CID: 129ba40c8068361ba832252680202c17
+
+// CID: 097ed515cfa80a7556eb79b637d05afe
 ```

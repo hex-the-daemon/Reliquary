@@ -2,32 +2,26 @@
 Name: cosmoscale
 Kind: chip
 Mark:
-  category: init
+  category: general
   content_type: application/javascript
-  injection_target: head
   is_active: true
   type: vanilla_js
 Data:
   load_order: 210
-Access:
-  tags:
-  - portal
-  - init
-  - cosmoscale
-  visibility: public
-Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
 Loc:
   world:
   - all
+Time:
+  edited: 1796176215
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # cosmoscale
 
-Extracted from hexlet, load_order 210, world "all" — real runtime
-dependency of `runeboard_II.js`. Pulled to unblock the runeboard-only
-test page.
+The exact body served at `/init/chips/cosmoscale.js`.
 
 ```javascript
 // init-cosmoscale.js — the mesh-descriptor generator + realizer, adjacent
@@ -207,5 +201,4 @@ test page.
         buildAllPulseCyclesTotem: buildAllPulseCyclesTotem
     };
 })();
-
 ```

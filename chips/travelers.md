@@ -1,18 +1,18 @@
 ---
-Name: "travelers"
-Kind: "chip"
+Name: travelers
+Kind: chip
 Mark:
-  content_type: "application/javascript"
+  content_type: application/javascript
+Time:
+  edited: 1796176254
+  sacred-day: 389
 Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
+  visibility: public
 ---
 
 # travelers
 
-Floppy extracted from hexlet's live chip (cd404da3-41e7-4041-99d7-368fb13285d0) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/travelers.js`. Source title: travelers
+The exact body served at `/init/chips/travelers.js`.
 
 ```javascript
 /* init-travelers — retired. Travelers are beings, interactions are Things;

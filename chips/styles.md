@@ -1,37 +1,37 @@
 ---
-Name: "styles"
-Kind: "chip"
+Name: styles
+Kind: chip
+Body:
+  title: Portal CSS styles with Being-customizable variables
 Mark:
-  type: "css"
-  category: "init"
+  category: init
+  content_type: text/css
   is_active: true
   load_order: -2
-  content_type: "text/css"
+  type: css
 Data:
   load_order: 20
+Loc:
+  realm: portal
+  world:
+  - all
+Time:
+  edited: 1797185216
 Access:
   tags:
-    - "portal"
-    - "init"
-    - "styles"
-    - "css"
-    -
-      visibility: "public"
-  visibility: "public"
+  - portal
+  - init
+  - styles
+  - css
+  - visibility: public
+  visibility: public
 Link:
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
-Loc:
-  realm: "portal"
-  world:
-    - "all"
+  summoner: portal
 ---
 
 # styles
 
-Floppy extracted from hexlet's live chip (310899bf-f717-467f-ad38-164dc0eb711b) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with Being-customizable variables
+The exact body served at `/init/chips/styles.css`.
 
 ```css
  /* init-styles.css - Portal styles chip
@@ -68,51 +68,51 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
  /* === 2D LMNL — Color tokens (dark default) === */
  :root {
      --col-bg:            var(--being-bg-dark, #0a0a0a);
-     --col-bg-panel:      var(--swatch-ui-111111);
+     --col-bg-panel:      var(--swatch-grey-2, #121212);
      --col-bg-surface:    var(--swatch-page-surface);
-     --col-bg-deep:       var(--swatch-ui-0d0d0d);
-     --col-bg-inset:      var(--swatch-ui-1a1a1a);
-     --col-bg-mylar:      var(--swatch-ui-0f0f0f);
+     --col-bg-deep:       var(--swatch-grey-2, #121212);
+     --col-bg-inset:      var(--swatch-grey-2, #121212);
+     --col-bg-mylar:      var(--swatch-grey-2, #121212);
 
      --col-fg:            var(--swatch-page-text);
-     --col-fg-dim:        var(--swatch-ui-4a6060);
+     --col-fg-dim:        var(--swatch-grey-5, #565656);
      --col-fg-muted:      var(--swatch-page-muted);
-     --col-fg-faint:      var(--swatch-ui-6e7a72);
+     --col-fg-faint:      var(--swatch-grey-6, #707070);
      --col-fg-on-accent:  var(--swatch-terminal-cursor);
 
      --col-border:        var(--swatch-chrome-border);
-     --col-border-subtle: var(--swatch-ui-222222);
-     --col-border-key:    var(--swatch-ui-3a4a42);
+     --col-border-subtle: var(--swatch-grey-3, #272727);
+     --col-border-key:    var(--swatch-grey-4, #3e3e3e);
 
      --col-accent:        var(--swatch-page-accent);
-     --col-accent-gold:   var(--swatch-ui-ffaa00);
+     --col-accent-gold:   var(--swatch-grey-9, #c3c3c3);
      --col-link:          var(--swatch-page-link);
-     --col-danger:        var(--swatch-ui-c62828);
+     --col-danger:        var(--swatch-grey-6, #707070);
 
-     --col-led-on:        var(--swatch-ui-d4c84c);
-     --col-led-off:       var(--swatch-ui-8844bb);
-     --col-led-portal:    var(--swatch-ui-1e2d3f);
-     --col-led-cosmo:     var(--swatch-ui-3a1c0c);
+     --col-led-on:        var(--swatch-grey-9, #c3c3c3);
+     --col-led-off:       var(--swatch-grey-6, #707070);
+     --col-led-portal:    var(--swatch-grey-3, #272727);
+     --col-led-cosmo:     var(--swatch-grey-3, #272727);
      --col-led-active:    var(--swatch-terminal-cursor);
 
-     --col-fire:          var(--swatch-ui-ff4444);
+     --col-fire:          var(--swatch-grey-7, #8b8b8b);
      --col-air:           var(--swatch-terminal-cursor);
-     --col-earth:         var(--swatch-ui-6495ed);
-     --col-void:          var(--swatch-ui-44ff44);
-     --col-fire-warm:     var(--swatch-ui-ff8844);
+     --col-earth:         var(--swatch-grey-7, #8b8b8b);
+     --col-void:          var(--swatch-grey-10, #e1e1e1);
+     --col-fire-warm:     var(--swatch-grey-8, #a7a7a7);
 
      --col-tl-past:       var(--swatch-chrome-success);
-     --col-tl-today:      var(--swatch-ui-ffd54f);
+     --col-tl-today:      var(--swatch-grey-10, #e1e1e1);
      --col-tl-future:     var(--swatch-page-border);
 
-     --col-display:       var(--swatch-ui-2e8b57);
-     --col-display-label: var(--swatch-ui-5a6a8e);
-     --col-display-track: var(--swatch-ui-0e1530);
+     --col-display:       var(--swatch-grey-6, #707070);
+     --col-display-label: var(--swatch-grey-6, #707070);
+     --col-display-track: var(--swatch-grey-2, #121212);
 
-     --col-noise-1:       var(--swatch-ui-4ab8cf);
-     --col-noise-2:       var(--swatch-ui-7ab87a);
-     --col-noise-3:       var(--swatch-ui-9977cc);
-     --col-noise-4:       var(--swatch-ui-e5734a);
+     --col-noise-1:       var(--swatch-grey-8, #a7a7a7);
+     --col-noise-2:       var(--swatch-grey-8, #a7a7a7);
+     --col-noise-3:       var(--swatch-grey-7, #8b8b8b);
+     --col-noise-4:       var(--swatch-grey-7, #8b8b8b);
  }
 
  /* === 2D LMNL — Typography, size, spacing, radius, elevation === */
@@ -165,27 +165,27 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
      --col-bg:            var(--being-bg-light, #f8f8f8);
      --col-bg-panel:      var(--swatch-terminal-cursor);
      --col-bg-surface:    var(--swatch-terminal-cursor);
-     --col-bg-deep:       var(--swatch-ui-f0f0f0);
-     --col-bg-inset:      var(--swatch-ui-f2f2f2);
-     --col-bg-mylar:      var(--swatch-ui-fafafa);
+     --col-bg-deep:       var(--swatch-grey-11, #ffffff);
+     --col-bg-inset:      var(--swatch-grey-11, #ffffff);
+     --col-bg-mylar:      var(--swatch-grey-11, #ffffff);
 
-     --col-fg:            var(--swatch-ui-1a1a1a);
-     --col-fg-dim:        var(--swatch-ui-555555);
-     --col-fg-muted:      var(--swatch-ui-666666);
-     --col-fg-faint:      var(--swatch-ui-999999);
+     --col-fg:            var(--swatch-grey-2, #121212);
+     --col-fg-dim:        var(--swatch-grey-5, #565656);
+     --col-fg-muted:      var(--swatch-grey-6, #707070);
+     --col-fg-faint:      var(--swatch-grey-8, #a7a7a7);
 
-     --col-border:        var(--swatch-ui-d4cfc8);
-     --col-border-subtle: var(--swatch-ui-e0dbd4);
-     --col-border-key:    var(--swatch-ui-cacaca);
+     --col-border:        var(--swatch-grey-9, #c3c3c3);
+     --col-border-subtle: var(--swatch-grey-10, #e1e1e1);
+     --col-border-key:    var(--swatch-grey-9, #c3c3c3);
 
-     --col-accent:        var(--swatch-ui-e5734a);
-     --col-link:          var(--swatch-ui-b05a2a);
+     --col-accent:        var(--swatch-grey-7, #8b8b8b);
+     --col-link:          var(--swatch-grey-6, #707070);
 
-     --col-led-portal:    var(--swatch-ui-b8d4ec);
-     --col-led-cosmo:     var(--swatch-ui-ecc8a0);
-     --col-led-active:    var(--swatch-ui-1a1a1a);
+     --col-led-portal:    var(--swatch-grey-9, #c3c3c3);
+     --col-led-cosmo:     var(--swatch-grey-9, #c3c3c3);
+     --col-led-active:    var(--swatch-grey-2, #121212);
 
-     --col-display-track: var(--swatch-ui-e8edf5);
+     --col-display-track: var(--swatch-grey-10, #e1e1e1);
 
      --shadow-low:  0 2px 8px rgba(0,0,0,.08);
      --shadow-mid:  0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
@@ -198,13 +198,13 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
  html.bp-palette-light {
      --bg-dark:      var(--being-bg-light, #f8f8f8);
      --bg-panel:     var(--swatch-terminal-cursor);
-     --border-subtle:var(--swatch-ui-ddd8d0);
+     --border-subtle:var(--swatch-grey-10, #e1e1e1);
      --surface:      var(--swatch-terminal-cursor);
-     --text:         var(--swatch-ui-1a1a1a);
-     --muted:        var(--swatch-ui-666666);
-     --link:         var(--swatch-ui-b05a2a);
-     --accent:       var(--swatch-ui-e5734a);
-     --border:       var(--swatch-ui-d4cfc8);
+     --text:         var(--swatch-grey-2, #121212);
+     --muted:        var(--swatch-grey-6, #707070);
+     --link:         var(--swatch-grey-6, #707070);
+     --accent:       var(--swatch-grey-7, #8b8b8b);
+     --border:       var(--swatch-grey-9, #c3c3c3);
  }
  html.bp-palette-light body { color: var(--text); }
 
@@ -213,7 +213,7 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
  html { height: 100%; height: 100dvh; background: var(--bg-dark, #333); }
  body { height: 100%; height: 100dvh;
      background: var(--bg-dark);
-     font-family: ui-monospace, monospace;
+     font-family: var(--font-family-system-mono, ui-monospace, monospace);
      overflow: hidden;
  }
 
@@ -269,7 +269,7 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          #terminal-container {
              position: absolute;
              top: 0; left: 0; right: 0; bottom: 0;
-             padding: 4px;
+             padding: var(--space-1, 4px);
              /* Allow text selection but prevent focus/input capture */
              user-select: text;
              -webkit-user-select: text;
@@ -284,10 +284,10 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              left: 16px; top: 16px;
              width: 340px;
              background: var(--bg-panel);
-             border: 1px solid var(--border-subtle);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-lg, 8px);
-             box-shadow: 0 4px 24px rgba(0,0,0,0.6);
-             z-index: 100;
+             box-shadow: var(--shadow-2, 0 4px 24px rgba(0,0,0,0.6));
+             z-index: var(--z-sticky, 100);
          }
          .runeboard.collapsed .runeboard-body { display: none; }
 
@@ -295,35 +295,35 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              display: flex;
              align-items: center;
              justify-content: space-between;
-             padding: 8px 10px;
+             padding: var(--space-2, 8px) var(--space-2-5, 10px);
              background: var(--bg-dark);
-             border-bottom: 1px solid var(--border-subtle);
-             border-radius: 8px 8px 0 0;
+             border-bottom: var(--border-thin, 1px) solid var(--border-subtle);
+             border-radius: var(--radius-lg, 8px) var(--radius-lg, 8px) 0 0;
              cursor: move;
          }
 
          /* Header Segments - Portal title + glyphs */
          .header-segments {
              display: flex;
-             gap: 6px;
+             gap: var(--space-1-5, 6px);
              align-items: center;
          }
          .runeboard-title {
-             color: #fff;
-             font-family: 'dazzle-unicase', sans-serif;
-             font-weight: 700;
-             font-size: 14px;
-             letter-spacing: 1.5px;
+             color: var(--swatch-grey-11, #fff);
+             font-family: var(--font-family-display, 'dazzle-unicase', sans-serif);
+             font-weight: var(--font-weight-bold, 700);
+             font-size: var(--font-size-label, 14px);
+             letter-spacing: var(--tracking-wider, 1.5px);
          }
          .header-glyph {
-             font-size: 18px;
-             padding: 6px 10px;
+             font-size: var(--font-size-lg, 18px);
+             padding: var(--space-1-5, 6px) var(--space-2-5, 10px);
              border-radius: var(--radius-sm, 4px);
              cursor: pointer;
              position: relative;
-             transition: all 0.2s;
-             border: 1px solid transparent;
-             color: #888;
+             transition: all var(--duration-normal, 0.2s);
+             border: var(--border-thin, 1px) solid transparent;
+             color: var(--swatch-grey-7, #888);
          }
          .header-glyph.ghost,
          .header-glyph.void,
@@ -331,8 +331,8 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .header-glyph.presence {
              text-shadow: 0 0 6px currentColor;
          }
-         .header-glyph:hover { background: rgba(255,255,255,0.1); }
-         .header-glyph.active { border-color: currentColor; background: rgba(255,255,255,0.1); }
+         .header-glyph:hover { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent); }
+         .header-glyph.active { border-color: currentColor; background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent); }
          .header-glyph.ghost { color: var(--sacred-red); }
          .header-glyph.void { color: var(--sacred-green); }
          .header-glyph.threshold { color: var(--sacred-orange); }
@@ -352,27 +352,27 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              top: 100%;
              left: 50%;
              transform: translateX(-50%);
-             margin-top: 6px;
-             background: var(--swatch-ui-1a1a1a);
-             border: 1px solid var(--border-subtle);
-             padding: 4px 8px;
+             margin-top: var(--space-1-5, 6px);
+             background: var(--swatch-grey-2, #121212);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
+             padding: var(--space-1, 4px) var(--space-2, 8px);
              border-radius: var(--radius-sm, 4px);
-             font-size: 10px;
+             font-size: var(--font-size-xs, 10px);
              white-space: nowrap;
              opacity: 0;
              pointer-events: none;
-             transition: opacity 0.2s;
-             color: #888;
-             z-index: 100;
+             transition: opacity var(--duration-normal, 0.2s);
+             color: var(--swatch-grey-7, #888);
+             z-index: var(--z-sticky, 100);
          }
          .header-glyph:hover::after { opacity: 1; }
          .runeboard-toggle {
              background: transparent;
              border: none;
-             color: #666;
-             font-size: 14px;
+             color: var(--swatch-grey-6, #666);
+             font-size: var(--font-size-label, 14px);
              cursor: pointer;
-             padding: 4px 8px;
+             padding: var(--space-1, 4px) var(--space-2, 8px);
          }
 
          .runeboard-body { padding: 0; }
@@ -380,10 +380,10 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          /* Dual Grid Layout */
          .dual-grid-row {
              display: flex;
-             gap: 6px;
-             padding: 6px;
+             gap: var(--space-1-5, 6px);
+             padding: var(--space-1-5, 6px);
              border-radius: var(--radius-md, 6px);
-             transition: background-color 0.3s ease, box-shadow 0.3s ease;
+             transition: background-color var(--duration-slow, 0.3s) ease, box-shadow var(--duration-slow, 0.3s) ease;
          }
          .dual-grid-row.swapped { flex-direction: row-reverse; }
 
@@ -391,13 +391,13 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .rb-plate { display: none; }
 
          .dual-grid-row.rb-state-air {
-             background: rgba(255, 255, 255, 0.1);
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent);
          }
          .dual-grid-row.rb-state-earth {
-             background: rgba(139,139,139,0.2);
+             background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 20%, transparent);
          }
          .dual-grid-row.rb-state-fire {
-             background: rgba(167,167,167,0.2);
+             background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 20%, transparent);
          }
 
          .wand-grid {
@@ -405,11 +405,11 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              display: grid;
              grid-template-columns: repeat(3, 1fr);
              grid-template-rows: repeat(3, 1fr);
-             gap: 3px;
-             padding: 4px;
+             gap: var(--space-0-5, 3px);
+             padding: var(--space-1, 4px);
              border-radius: var(--radius-lg, 8px);
              background: var(--bg-dark);
-             transition: all 0.15s ease;
+             transition: all var(--duration-fast, 0.15s) ease;
              user-select: none;
              -webkit-user-select: none;
              position: relative;
@@ -420,7 +420,7 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              flex: 1;
              aspect-ratio: 1;
              border-radius: var(--radius-lg, 8px);
-             transition: opacity 0.15s ease, box-shadow 0.15s ease;
+             transition: opacity var(--duration-fast, 0.15s) ease, box-shadow var(--duration-fast, 0.15s) ease;
              user-select: none;
              -webkit-user-select: none;
              overflow: hidden;
@@ -439,8 +439,8 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              display: grid;
              grid-template-columns: repeat(3, 1fr);
              grid-template-rows: repeat(3, 1fr);
-             gap: 3px;
-             padding: 4px;
+             gap: var(--space-0-5, 3px);
+             padding: var(--space-1, 4px);
              width: 100%;
              height: 100%;
              box-sizing: border-box;
@@ -455,30 +455,30 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              display: grid;
              grid-template-columns: repeat(9, 1fr);
              grid-template-rows: repeat(9, 1fr);
-             gap: 2px;
-             padding: 2px;
+             gap: var(--space-0-5, 2px);
+             padding: var(--space-0-5, 2px);
              will-change: transform;
              transform: translate3d(
                  calc((var(--u) + 1) * -33.333%),
                  calc((1 - var(--v)) * -33.333%),
                  0
              );
-             transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+             transition: transform var(--duration-normal, 0.25s) cubic-bezier(0.4, 0, 0.2, 1);
          }
          .rune-cell {
              display: flex;
              align-items: center;
              justify-content: center;
              background: var(--bg-dark);
-             border: 1px solid var(--border-subtle);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-sm, 4px);
              cursor: pointer;
-             color: #ccc;
-             font-size: 16px;
-             transition: all 0.12s;
+             color: var(--swatch-grey-9, #ccc);
+             font-size: var(--font-size-md, 16px);
+             transition: all var(--duration-fast, 0.12s);
          }
-         .rune-cell:hover { border-color: var(--sacred-gold); background: rgba(195,195,195,0.15); }
-         .rune-cell.active { border-color: var(--sacred-gold); background: rgba(195,195,195,0.25); box-shadow: 0 0 8px rgba(195,195,195,0.4); }
+         .rune-cell:hover { border-color: var(--sacred-gold); background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 15%, transparent); }
+         .rune-cell.active { border-color: var(--sacred-gold); background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 25%, transparent); box-shadow: 0 0 8px rgba(195,195,195,0.4) /* token: art */; }
          .rune-cell.disabled { opacity: 0.3; cursor: default; }
          .rune-cell.disabled:hover { border-color: var(--border-subtle); background: var(--bg-dark); }
 
@@ -495,7 +495,7 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .rune-cube.focused {
              filter: brightness(1);
              background: transparent;
-             box-shadow: inset 0 0 12px rgba(195,195,195,0.2);
+             box-shadow: inset 0 0 12px rgba(195,195,195,0.2) /* token: art */;
          }
          /* Hover = full brightness, no background so plate shows in gaps */
          .wand-grid:hover {
@@ -505,7 +505,7 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .rune-cube:hover {
              filter: brightness(1);
              background: transparent;
-             box-shadow: inset 0 0 20px rgba(195,195,195,0.35);
+             box-shadow: inset 0 0 20px rgba(195,195,195,0.35) /* token: art */;
          }
          /* Hexcube mega-grid: 3x3 of 3x3s, slides to reveal current section */
          #rune-viewport {
@@ -519,15 +519,15 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              display: grid;
              grid-template-columns: repeat(3, 1fr);
              grid-template-rows: repeat(3, 1fr);
-             transition: transform 0.25s ease-out;
+             transition: transform var(--duration-normal, 0.25s) ease-out;
              background: transparent;
          }
          .hexcube-section {
              display: grid;
              grid-template-columns: repeat(3, 1fr);
              grid-template-rows: repeat(3, 1fr);
-             gap: 3px;
-             padding: 4px;
+             gap: var(--space-0-5, 3px);
+             padding: var(--space-1, 4px);
              box-sizing: border-box;
              background: transparent;
          }
@@ -551,26 +551,26 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
             Border color matches path state: Earth=blue, Air=white, Fire=orange */
          .surface-indicator {
              display: block;
-             padding: 8px;
-             font-size: 12px;
-             color: #888;
-             font-family: monospace;
+             padding: var(--space-2, 8px);
+             font-size: var(--font-size-caption, 12px);
+             color: var(--swatch-grey-7, #888);
+             font-family: var(--font-family-system-mono, monospace);
              min-height: 28px;
              background: var(--bg-dark);
-             border: 2px solid var(--surface-state-color, #FFFFFF);
+             border: var(--border-thick, 2px) solid var(--surface-state-color, #FFFFFF);
              border-radius: var(--radius-md, 6px);
-             margin: 0 0 4px 0;
+             margin: 0 0 var(--space-1, 4px) 0;
          }
 
          /* Placement mode - unified path + input zone */
          .compose-area.placement-active {
-             border: 2px solid var(--accent-red, #E74C3C);
+             border: var(--border-thick, 2px) solid var(--accent-red, #E74C3C);
              border-radius: var(--radius-lg, 8px);
-             background: rgba(139,139,139,0.05);
+             background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 5%, transparent);
          }
          .compose-area.placement-active .surface-indicator {
-             background: rgba(139,139,139,0.08);
-             border-radius: 6px 6px 0 0;
+             background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 8%, transparent);
+             border-radius: var(--radius-md, 6px) var(--radius-md, 6px) 0 0;
          }
          .surface-indicator .addr-grid {
              display: grid;
@@ -582,7 +582,7 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              display: flex;
              flex-direction: column;
              align-items: center;
-             gap: 1px;
+             gap: var(--space-px, 1px);
              min-width: 28px;
          }
          .surface-indicator .addr-path {
@@ -591,7 +591,7 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          }
          .surface-indicator .addr-label {
              white-space: nowrap;
-             font-size: 8px;
+             font-size: var(--font-size-2xs, 8px);
              opacity: 0.6;
          }
 
@@ -599,9 +599,9 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .surface-indicator .state-path-stacked {
              display: flex;
              flex-direction: column;
-             gap: 2px;
-             font-family: monospace;
-             font-size: 13px;
+             gap: var(--space-0-5, 2px);
+             font-family: var(--font-family-system-mono, monospace);
+             font-size: var(--font-size-sm, 13px);
          }
          .surface-indicator .state-path-row {
              display: flex;
@@ -609,35 +609,35 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              white-space: pre;  /* Preserve indentation spaces */
          }
          .surface-indicator .state-path-state {
-             font-weight: bold;
+             font-weight: var(--font-weight-bold, bold);
          }
-         .surface-indicator .state-path-row.state-earth .state-path-state { color: var(--swatch-ui-6495ed); }
+         .surface-indicator .state-path-row.state-earth .state-path-state { color: var(--swatch-grey-7, #8b8b8b); }
          .surface-indicator .state-path-row.state-air .state-path-state { color: var(--swatch-terminal-cursor); }
-         .surface-indicator .state-path-row.state-fire .state-path-state { color: var(--swatch-ui-ff8c00); }
+         .surface-indicator .state-path-row.state-fire .state-path-state { color: var(--swatch-grey-8, #a7a7a7); }
          .surface-indicator .state-path-path {
-             color: #AAA;
+             color: var(--swatch-grey-8, #AAA);
          }
 
          /* Arcana dropdown trigger */
          .arcana-selector {
              display: flex;
              align-items: center;
-             gap: 4px;
+             gap: var(--space-1, 4px);
              background: var(--bg-dark);
-             border: 1px solid var(--border-subtle);
-             border-radius: 5px;
-             padding: 5px 10px;
+             border: var(--border-thin, 1px) solid var(--border-subtle);
+             border-radius: var(--radius-md, 5px);
+             padding: var(--space-1, 5px) var(--space-2-5, 10px);
              cursor: pointer;
-             color: #ccc;
-             font-size: 11px;
-             transition: all 0.12s;
+             color: var(--swatch-grey-9, #ccc);
+             font-size: var(--font-size-caption, 11px);
+             transition: all var(--duration-fast, 0.12s);
              position: relative;
          }
          .arcana-selector:hover { border-color: var(--sacred-gold); }
-         .arcana-selector.open { border-color: var(--sacred-gold); background: rgba(195,195,195,0.08); }
-         .arcana-selector .glyph { font-size: 14px; }
+         .arcana-selector.open { border-color: var(--sacred-gold); background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 8%, transparent); }
+         .arcana-selector .glyph { font-size: var(--font-size-label, 14px); }
          .arcana-selector .name { flex: 1; }
-         .arcana-selector .arrow { font-size: 8px; color: #666; transition: transform 0.2s; }
+         .arcana-selector .arrow { font-size: var(--font-size-2xs, 8px); color: var(--swatch-grey-6, #666); transition: transform var(--duration-normal, 0.2s); }
          .arcana-selector.open .arrow { transform: rotate(180deg); }
 
          /* Arcana dropdown menu */
@@ -645,9 +645,9 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              position: absolute;
              top: 100%;
              left: 0;
-             margin-top: 4px;
+             margin-top: var(--space-1, 4px);
              background: var(--bg-panel);
-             border: 1px solid var(--border-subtle);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-md, 6px);
              min-width: 160px;
              max-height: 300px;
@@ -655,8 +655,8 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              opacity: 0;
              pointer-events: none;
              transform: translateY(-8px);
-             transition: opacity 0.15s, transform 0.15s;
-             z-index: 200;
+             transition: opacity var(--duration-fast, 0.15s), transform var(--duration-fast, 0.15s);
+             z-index: var(--z-popover, 200);
              box-shadow: var(--shadow-1, 0 4px 16px rgba(0,0,0,0.5));
          }
          .arcana-dropdown.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
@@ -664,23 +664,23 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .arcana-dropdown-item {
              display: flex;
              align-items: center;
-             gap: 8px;
-             padding: 8px 12px;
+             gap: var(--space-2, 8px);
+             padding: var(--space-2, 8px) var(--space-3, 12px);
              cursor: pointer;
-             color: #aaa;
-             font-size: 11px;
-             border-bottom: 1px solid var(--border-subtle);
-             transition: all 0.1s;
+             color: var(--swatch-grey-8, #aaa);
+             font-size: var(--font-size-caption, 11px);
+             border-bottom: var(--border-thin, 1px) solid var(--border-subtle);
+             transition: all var(--duration-fast, 0.1s);
          }
          .arcana-dropdown-item:last-child { border-bottom: none; }
-         .arcana-dropdown-item:hover { background: rgba(195,195,195,0.1); color: #fff; }
-         .arcana-dropdown-item.active { background: rgba(195,195,195,0.15); color: var(--sacred-gold); }
-         .arcana-dropdown-item .glyph { font-size: 14px; }
+         .arcana-dropdown-item:hover { background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 10%, transparent); color: var(--swatch-grey-11, #fff); }
+         .arcana-dropdown-item.active { background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 15%, transparent); color: var(--sacred-gold); }
+         .arcana-dropdown-item .glyph { font-size: var(--font-size-label, 14px); }
          .arcana-dropdown-item .name { flex: 1; }
          .arcana-dropdown-item .rune-preview {
              display: flex;
-             gap: 2px;
-             font-size: 10px;
+             gap: var(--space-0-5, 2px);
+             font-size: var(--font-size-xs, 10px);
              opacity: 0.6;
          }
 
@@ -691,42 +691,42 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              justify-content: center;
              aspect-ratio: 1;
              background: var(--bg-dark);
-             border: 1px solid var(--border-subtle);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-md, 6px);
-             padding: 4px;
+             padding: var(--space-1, 4px);
              cursor: pointer;
-             color: #ccc;
-             transition: all 0.12s;
+             color: var(--swatch-grey-9, #ccc);
+             transition: all var(--duration-fast, 0.12s);
              position: relative;
          }
          .rune:hover {
              border-color: var(--sacred-gold);
-             background: var(--swatch-ui-141008);
+             background: var(--swatch-grey-2, #121212);
          }
          .rune:active { transform: scale(0.94); }
-         .rune.ready-to-activate { animation: rune-pulse 1.5s ease-in-out infinite; border-color: var(--sacred-green) !important; box-shadow: 0 0 12px var(--sacred-green); }
-         @keyframes rune-pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--sacred-green); } 50% { opacity: 0.85; box-shadow: 0 0 16px var(--sacred-green); } }
-         .rune .glyph { font-size: 18px; }
+         .rune.ready-to-activate { animation: rune-pulse 1.5s ease-in-out infinite /* token: art */; border-color: var(--sacred-green) !important; box-shadow: 0 0 12px var(--sacred-green) /* token: art */; }
+         @keyframes rune-pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--sacred-green) /* token: art */; } 50% { opacity: 0.85; box-shadow: 0 0 16px var(--sacred-green) /* token: art */; } }
+         .rune .glyph { font-size: var(--font-size-lg, 18px); }
 
          /* Rune type colors: Fire (immediate) vs Chip (input required) - solid backgrounds */
          .rune.rune-fire {
-             border-color: rgba(139,139,139,0.4);
+             border-color: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 40%, transparent);
              background: var(--bg-dark);
          }
          .rune.rune-fire:hover {
              border-color: var(--sacred-red);
-             background: var(--swatch-ui-1a0808);
-             box-shadow: 0 0 8px rgba(139,139,139,0.3);
+             background: var(--swatch-grey-2, #121212);
+             box-shadow: 0 0 8px rgba(139,139,139,0.3) /* token: art */;
          }
 
          .rune.rune-chip {
-             border-color: rgba(195,195,195,0.4);
+             border-color: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 40%, transparent);
              background: var(--bg-dark);
          }
          .rune.rune-chip:hover {
              border-color: var(--sacred-gold);
-             background: var(--swatch-ui-1a1408);
-             box-shadow: 0 0 8px rgba(195,195,195,0.3);
+             background: var(--swatch-grey-2, #121212);
+             box-shadow: 0 0 8px rgba(195,195,195,0.3) /* token: art */;
          }
 
          .rune.auth-required { opacity: 0.35; cursor: not-allowed; }
@@ -738,152 +738,152 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          /* Sacred runes (stem) - solid background so plate shows behind, not through */
          .rune.rune-sacred {
              background: var(--bg-dark);
-             border-color: rgba(255, 255, 255, 0.1);
+             border-color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent);
          }
          .rune.rune-sacred .glyph {
-             font-size: 20px;
-             color: #666;
+             font-size: var(--font-size-lg, 20px);
+             color: var(--swatch-grey-6, #666);
          }
          .rune.rune-sacred:hover {
-             background: rgba(255, 255, 255, 0.05);
-             border-color: #444;
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 5%, transparent);
+             border-color: var(--swatch-grey-4, #444);
          }
-         .rune.rune-sacred:hover .glyph { color: #fff; }
-         .rune.rune-sacred.primed { animation: double-tap-pulse 0.4s ease-in-out infinite; }
-         .rune.rune-sacred.triple-primed { animation: triple-tap-pulse 0.3s ease-in-out infinite; }
+         .rune.rune-sacred:hover .glyph { color: var(--swatch-grey-11, #fff); }
+         .rune.rune-sacred.primed { animation: double-tap-pulse var(--duration-slow, 0.4s) ease-in-out infinite; }
+         .rune.rune-sacred.triple-primed { animation: triple-tap-pulse var(--duration-slow, 0.3s) ease-in-out infinite; }
 
          /* State button colors - elemental mapping, persistent LED glow */
          .rune.rune-sacred.state-sealed,
          .rune.rune-sacred.state-sealed:hover {
-             border-color: rgba(139,139,139,0.6) !important;
-             background: rgba(139,139,139,0.2) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 60%, transparent) !important;
+             background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 20%, transparent) !important;
          }
-         .rune.rune-sacred.state-sealed .glyph { color: var(--swatch-ui-6495ed) !important; }
+         .rune.rune-sacred.state-sealed .glyph { color: var(--swatch-grey-7, #8b8b8b) !important; }
          .rune.rune-sacred.state-sealed:hover {
-             background: rgba(139,139,139,0.3) !important;
-             border-color: var(--swatch-ui-6495ed) !important;
+             background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 30%, transparent) !important;
+             border-color: var(--swatch-grey-7, #8b8b8b) !important;
          }
 
          .rune.rune-sacred.state-active,
          .rune.rune-sacred.state-active:hover {
-             border-color: rgba(255, 255, 255, 0.35) !important;
-             background: rgba(255, 255, 255, 0.1) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 35%, transparent) !important;
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent) !important;
          }
          .rune.rune-sacred.state-active .glyph { color: var(--swatch-terminal-cursor) !important; }
          .rune.rune-sacred.state-active:hover {
-             background: rgba(255, 255, 255, 0.18) !important;
-             border-color: rgba(255, 255, 255, 0.6) !important;
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 18%, transparent) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 60%, transparent) !important;
          }
 
          .rune.rune-sacred.state-potential,
          .rune.rune-sacred.state-potential:hover {
-             border-color: rgba(167,167,167,0.6) !important;
-             background: rgba(167,167,167,0.2) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 60%, transparent) !important;
+             background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 20%, transparent) !important;
          }
-         .rune.rune-sacred.state-potential .glyph { color: var(--swatch-ui-ff8c00) !important; }
+         .rune.rune-sacred.state-potential .glyph { color: var(--swatch-grey-8, #a7a7a7) !important; }
          .rune.rune-sacred.state-potential:hover {
-             background: rgba(167,167,167,0.3) !important;
-             border-color: var(--swatch-ui-ff8c00) !important;
+             background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 30%, transparent) !important;
+             border-color: var(--swatch-grey-8, #a7a7a7) !important;
          }
 
          /* Board Mode button colors - match plate colors, persist on rollout */
          .rune.rune-sacred.mode-earth,
          .rune.rune-sacred.mode-earth:hover {
-             border-color: rgba(139,139,139,0.6) !important;
-             background: rgba(139,139,139,0.2) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 60%, transparent) !important;
+             background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 20%, transparent) !important;
          }
-         .rune.rune-sacred.mode-earth .glyph { color: var(--swatch-ui-6495ed) !important; }
+         .rune.rune-sacred.mode-earth .glyph { color: var(--swatch-grey-7, #8b8b8b) !important; }
          .rune.rune-sacred.mode-earth:hover {
-             background: rgba(139,139,139,0.3) !important;
-             border-color: var(--swatch-ui-6495ed) !important;
+             background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 30%, transparent) !important;
+             border-color: var(--swatch-grey-7, #8b8b8b) !important;
          }
 
          .rune.rune-sacred.mode-air,
          .rune.rune-sacred.mode-air:hover {
-             border-color: rgba(255, 255, 255, 0.35) !important;
-             background: rgba(255, 255, 255, 0.1) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 35%, transparent) !important;
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent) !important;
          }
          .rune.rune-sacred.mode-air .glyph { color: var(--swatch-terminal-cursor) !important; }
          .rune.rune-sacred.mode-air:hover {
-             background: rgba(255, 255, 255, 0.18) !important;
-             border-color: rgba(255, 255, 255, 0.6) !important;
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 18%, transparent) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 60%, transparent) !important;
          }
 
          .rune.rune-sacred.mode-fire,
          .rune.rune-sacred.mode-fire:hover {
-             border-color: rgba(167,167,167,0.6) !important;
-             background: rgba(167,167,167,0.2) !important;
+             border-color: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 60%, transparent) !important;
+             background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 20%, transparent) !important;
          }
-         .rune.rune-sacred.mode-fire .glyph { color: var(--swatch-ui-ff8c00) !important; }
+         .rune.rune-sacred.mode-fire .glyph { color: var(--swatch-grey-8, #a7a7a7) !important; }
          .rune.rune-sacred.mode-fire:hover {
-             background: rgba(167,167,167,0.3) !important;
-             border-color: var(--swatch-ui-ff8c00) !important;
+             background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 30%, transparent) !important;
+             border-color: var(--swatch-grey-8, #a7a7a7) !important;
          }
 
-         @keyframes air-pulse { 0%, 100% { background: rgba(255, 255, 255, 0.05); } 50% { background: rgba(255, 255, 255, 0.15); } }
-         @keyframes double-tap-pulse { 0%, 100% { background: rgba(167,167,167,0.1); } 50% { background: rgba(167,167,167,0.3); } }
-         @keyframes triple-tap-pulse { 0%, 100% { background: rgba(167,167,167,0.2); } 50% { background: rgba(167,167,167,0.5); } }
+         @keyframes air-pulse { 0%, 100% { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 5%, transparent); } 50% { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 15%, transparent); } }
+         @keyframes double-tap-pulse { 0%, 100% { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 10%, transparent); } 50% { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 30%, transparent); } }
+         @keyframes triple-tap-pulse { 0%, 100% { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 20%, transparent); } 50% { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 50%, transparent); } }
 
          /* Navigation runes (arrows in hexcube) - deprecated, nav removed from cube */
          .rune.rune-nav {
              background: var(--bg-dark);
-             border-color: rgba(167,167,167,0.3);
+             border-color: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 30%, transparent);
          }
          .rune.rune-nav .glyph {
-             font-size: 18px;
-             color: #668;
+             font-size: var(--font-size-lg, 18px);
+             color: var(--color-052_35-0_053-284_4, #668);
          }
          .rune.rune-nav:hover {
-             background: var(--swatch-ui-0d1018);
-             border-color: rgba(167,167,167,0.6);
+             background: var(--swatch-grey-2, #121212);
+             border-color: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 60%, transparent);
          }
-         .rune.rune-nav:hover .glyph { color: #aaf; }
+         .rune.rune-nav:hover .glyph { color: var(--color-077_08-0_121-283_2, #aaf); }
          .rune.rune-nav .addr {
              display: block;
-             font-size: 10px;
-             color: #446;
-             margin-top: 2px;
+             font-size: var(--font-size-xs, 10px);
+             color: var(--color-040_17-0_057-283_5, #446);
+             margin-top: var(--space-0-5, 2px);
          }
-         .rune.rune-nav:hover .addr { color: #88a; }
+         .rune.rune-nav:hover .addr { color: var(--color-063_89-0_051-284_9, #88a); }
          .rune.rune-selected {
-             background: rgba(195,195,195,0.15) !important;
+             background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 15%, transparent) !important;
              border-color: var(--sacred-gold) !important;
          }
          .rune.rune-selected .glyph { color: var(--sacred-gold) !important; }
-         .rune.rune-selected .addr { color: #aa8 !important; }
+         .rune.rune-selected .addr { color: var(--color-072_90-0_047-107_5, #aa8) !important; }
 
          /* Day 00189 Navigation Colors - button color = level you're navigating INTO - solid backgrounds */
-         .rune.rune-nav .nav-glyph { font-size: 16px; font-weight: bold; }
+         .rune.rune-nav .nav-glyph { font-size: var(--font-size-md, 16px); font-weight: var(--font-weight-bold, bold); }
 
-         /* HexCube = purple (var(--swatch-ui-9b59b6)) */
-         .rune.nav-hexcube { border-color: rgba(112,112,112,0.4); }
-         .rune.nav-hexcube .nav-glyph { color: var(--swatch-ui-9b59b6); }
-         .rune.nav-hexcube:hover { background: var(--swatch-ui-1a0f1c); border-color: var(--swatch-ui-9b59b6); }
+         /* HexCube = purple (var(--swatch-grey-6, #707070)) */
+         .rune.nav-hexcube { border-color: color-mix(in srgb, var(--swatch-grey-6, #707070) 40%, transparent); }
+         .rune.nav-hexcube .nav-glyph { color: var(--swatch-grey-6, #707070); }
+         .rune.nav-hexcube:hover { background: var(--swatch-grey-2, #121212); border-color: var(--swatch-grey-6, #707070); }
 
-         /* Cube = green (var(--swatch-ui-27ae60)) */
-         .rune.nav-cube { border-color: rgba(139,139,139,0.4); }
-         .rune.nav-cube .nav-glyph { color: var(--swatch-ui-27ae60); }
-         .rune.nav-cube:hover { background: var(--swatch-ui-0f1a12); border-color: var(--swatch-ui-27ae60); }
+         /* Cube = green (var(--swatch-grey-7, #8b8b8b)) */
+         .rune.nav-cube { border-color: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 40%, transparent); }
+         .rune.nav-cube .nav-glyph { color: var(--swatch-grey-7, #8b8b8b); }
+         .rune.nav-cube:hover { background: var(--swatch-grey-2, #121212); border-color: var(--swatch-grey-7, #8b8b8b); }
 
          /* Cluster = orange (var(--swatch-ache-identity)) */
-         .rune.nav-cluster { border-color: rgba(167,167,167,0.4); }
+         .rune.nav-cluster { border-color: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 40%, transparent); }
          .rune.nav-cluster .nav-glyph { color: var(--swatch-ache-identity); }
-         .rune.nav-cluster:hover { background: var(--swatch-ui-1e150d); border-color: var(--swatch-ache-identity); }
+         .rune.nav-cluster:hover { background: var(--swatch-grey-2, #121212); border-color: var(--swatch-ache-identity); }
 
-         /* Set = red (var(--swatch-ui-e74c3c)) */
-         .rune.nav-set { border-color: rgba(139,139,139,0.4); }
-         .rune.nav-set .nav-glyph { color: var(--swatch-ui-e74c3c); }
-         .rune.nav-set:hover { background: var(--swatch-ui-1e0f0c); border-color: var(--swatch-ui-e74c3c); }
+         /* Set = red (var(--swatch-grey-7, #8b8b8b)) */
+         .rune.nav-set { border-color: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 40%, transparent); }
+         .rune.nav-set .nav-glyph { color: var(--swatch-grey-7, #8b8b8b); }
+         .rune.nav-set:hover { background: var(--swatch-grey-2, #121212); border-color: var(--swatch-grey-7, #8b8b8b); }
 
-         /* Node = light blue (var(--swatch-ui-3498db)) */
-         .rune.nav-node { border-color: rgba(139,139,139,0.4); }
-         .rune.nav-node .nav-glyph { color: var(--swatch-ui-3498db); }
-         .rune.nav-node:hover { background: var(--swatch-ui-10181f); border-color: var(--swatch-ui-3498db); }
+         /* Node = light blue (var(--swatch-grey-7, #8b8b8b)) */
+         .rune.nav-node { border-color: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 40%, transparent); }
+         .rune.nav-node .nav-glyph { color: var(--swatch-grey-7, #8b8b8b); }
+         .rune.nav-node:hover { background: var(--swatch-grey-2, #121212); border-color: var(--swatch-grey-7, #8b8b8b); }
 
          /* Array = white (var(--swatch-terminal-cursor)) */
-         .rune.nav-array { border-color: rgba(255, 255, 255, 0.4); }
+         .rune.nav-array { border-color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 40%, transparent); }
          .rune.nav-array .nav-glyph { color: var(--swatch-terminal-cursor); }
-         .rune.nav-array:hover { background: var(--swatch-ui-1a1a1a); border-color: var(--swatch-terminal-cursor); }
+         .rune.nav-array:hover { background: var(--swatch-grey-2, #121212); border-color: var(--swatch-terminal-cursor); }
 
          /* Disabled runes */
          .rune.rune-disabled {
@@ -897,55 +897,55 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
 
          /* Action runes (state toggle etc) */
          .rune.rune-action {
-             border-color: rgba(255, 255, 255, 0.2);
+             border-color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 20%, transparent);
          }
          .rune.rune-action:hover {
-             border-color: #fff;
-             background: rgba(255, 255, 255, 0.1);
+             border-color: var(--swatch-grey-11, #fff);
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent);
          }
          .rune.rune-action.active {
-             border-color: #fff;
-             background: rgba(255, 255, 255, 0.15);
+             border-color: var(--swatch-grey-11, #fff);
+             background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 15%, transparent);
          }
-         .rune.rune-action.active .glyph { color: #fff; }
+         .rune.rune-action.active .glyph { color: var(--swatch-grey-11, #fff); }
 
 
-         .compose-area { padding: 6px; }
+         .compose-area { padding: var(--space-1-5, 6px); }
          .compose-input {
              width: 100%;
-             background: #000;
-             border: 1px solid var(--border-subtle);
+             background: var(--swatch-grey-0, #000);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-sm, 4px);
-             color: #fff;
+             color: var(--swatch-grey-11, #fff);
              font-family: inherit;
-             font-size: 13px;
-             padding: 8px 10px;
+             font-size: var(--font-size-sm, 13px);
+             padding: var(--space-2, 8px) var(--space-2-5, 10px);
              resize: none;
              min-height: 80px;
              max-height: 150px;
              outline: none;
          }
          .compose-input:focus { border-color: var(--sacred-red); }
-         .compose-input::placeholder { color: #444; transition: opacity 0.4s ease; }
+         .compose-input::placeholder { color: var(--swatch-grey-4, #444); transition: opacity var(--duration-slow, 0.4s) ease; }
          .compose-input.placeholder-fade::placeholder { opacity: 0; }
 
          /* Message center */
          .compose-wrapper {
              position: relative;
              width: 100%;
-             background: #000;
-             border: 1px solid var(--border-subtle);
+             background: var(--swatch-grey-0, #000);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-md, 6px);
-             padding: 10px;
+             padding: var(--space-2-5, 10px);
              display: flex;
              flex-direction: column;
-             gap: 8px;
+             gap: var(--space-2, 8px);
          }
          .compose-wrapper:focus-within { border-color: var(--sacred-red); }
          .compose-input-row {
              display: flex;
              align-items: flex-start;
-             gap: 4px;
+             gap: var(--space-1, 4px);
              min-height: 70px;
          }
          .compose-wrapper .compose-input {
@@ -959,54 +959,54 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              resize: none;
          }
          .compose-wrapper .compose-input:focus { border-color: transparent; outline: none; }
-         .compose-wrapper.command-mode .compose-input { color: #fff; caret-color: var(--sacred-gold); }
+         .compose-wrapper.command-mode .compose-input { color: var(--swatch-grey-11, #fff); caret-color: var(--sacred-gold); }
          .compose-prefix {
-             color: #666;
-             font-size: 13px;
+             color: var(--swatch-grey-6, #666);
+             font-size: var(--font-size-sm, 13px);
              white-space: nowrap;
-             padding-top: 2px;
+             padding-top: var(--space-0-5, 2px);
          }
          .compose-prefix:empty { display: none; }
          .compose-prefix .cmd { color: var(--sacred-red); }
          .compose-prefix .chip {
              display: inline-block;
-             background: rgba(195,195,195,0.2);
-             border: 1px solid var(--sacred-gold);
+             background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 20%, transparent);
+             border: var(--border-thin, 1px) solid var(--sacred-gold);
              border-radius: var(--radius-sm, 3px);
-             padding: 1px 6px;
-             margin: 0 2px;
+             padding: var(--space-px, 1px) var(--space-1-5, 6px);
+             margin: 0 var(--space-0-5, 2px);
              color: var(--sacred-gold);
-             font-size: 11px;
+             font-size: var(--font-size-caption, 11px);
              cursor: pointer;
          }
-         .compose-prefix .chip:hover { background: rgba(195,195,195,0.35); }
-         .compose-prefix .chip.filled { background: var(--sacred-gold); color: #000; }
+         .compose-prefix .chip:hover { background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 35%, transparent); }
+         .compose-prefix .chip.filled { background: var(--sacred-gold); color: var(--swatch-grey-0, #000); }
          .compose-actions {
              display: flex;
              justify-content: flex-end;
-             gap: 8px;
+             gap: var(--space-2, 8px);
          }
 
          .input-chip {
              display: inline-flex;
              align-items: center;
-             background: rgba(195,195,195,0.15);
-             border: 1px solid var(--sacred-gold);
+             background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 15%, transparent);
+             border: var(--border-thin, 1px) solid var(--sacred-gold);
              border-radius: var(--radius-sm, 4px);
-             padding: 2px 8px;
-             font-size: 12px;
+             padding: var(--space-0-5, 2px) var(--space-2, 8px);
+             font-size: var(--font-size-caption, 12px);
              color: var(--sacred-gold);
              cursor: pointer;
-             transition: all 0.15s;
+             transition: all var(--duration-fast, 0.15s);
          }
          .input-chip:hover {
-             background: rgba(195,195,195,0.25);
+             background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 25%, transparent);
          }
          .input-chip.active {
              background: var(--sacred-gold);
-             color: #000;
+             color: var(--swatch-grey-0, #000);
          }
-         .input-chip .chip-label { margin-right: 4px; opacity: 0.7; font-size: 10px; }
+         .input-chip .chip-label { margin-right: var(--space-1, 4px); opacity: 0.7; font-size: var(--font-size-xs, 10px); }
          .input-chip .chip-value { font-family: inherit; }
          .input-chip .chip-placeholder { opacity: 0.6; font-style: italic; }
 
@@ -1019,26 +1019,26 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .compose-send {
              background: var(--sacred-red);
              border: none;
-             color: #fff;
-             padding: 6px 14px;
+             color: var(--swatch-grey-11, #fff);
+             padding: var(--space-1-5, 6px) var(--space-3-5, 14px);
              border-radius: var(--radius-sm, 4px);
              font-family: inherit;
-             font-size: 12px;
+             font-size: var(--font-size-caption, 12px);
              cursor: pointer;
          }
-         .compose-send:hover { background: var(--swatch-ui-ff5555); }
-         .compose-send:disabled { background: #333; color: #666; cursor: not-allowed; }
+         .compose-send:hover { background: var(--swatch-grey-8, #a7a7a7); }
+         .compose-send:disabled { background: var(--swatch-grey-4, #333); color: var(--swatch-grey-6, #666); cursor: not-allowed; }
          .compose-clear {
              background: transparent;
-             border: 1px solid var(--border-subtle);
-             color: #666;
-             padding: 6px 12px;
+             border: var(--border-thin, 1px) solid var(--border-subtle);
+             color: var(--swatch-grey-6, #666);
+             padding: var(--space-1-5, 6px) var(--space-3, 12px);
              border-radius: var(--radius-sm, 4px);
              font-family: inherit;
-             font-size: 12px;
+             font-size: var(--font-size-caption, 12px);
              cursor: pointer;
          }
-         .compose-clear:hover { border-color: #444; color: #999; }
+         .compose-clear:hover { border-color: var(--swatch-grey-4, #444); color: var(--swatch-grey-8, #999); }
 
          /* Elemental Wand - D-pad for glyph input */
          .wand {
@@ -1049,58 +1049,58 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
                  "bang  earth slash";
              grid-template-columns: 32px 32px 32px;
              grid-template-rows: 32px 32px 32px;
-             gap: 2px;
-             padding: 4px;
-             background: rgba(20, 20, 20, 0.8);
+             gap: var(--space-0-5, 2px);
+             padding: var(--space-1, 4px);
+             background: color-mix(in srgb, var(--swatch-grey-2, #141414) 80%, transparent);
              border-radius: var(--radius-md, 6px);
              flex-shrink: 0;
          }
          .wand-btn {
              width: 32px;
              height: 32px;
-             border: 1px solid #333;
+             border: var(--border-thin, 1px) solid var(--swatch-grey-4, #333);
              border-radius: var(--radius-sm, 4px);
-             background: var(--swatch-ui-1a1a1a);
-             color: #888;
-             font-size: 16px;
+             background: var(--swatch-grey-2, #121212);
+             color: var(--swatch-grey-7, #888);
+             font-size: var(--font-size-md, 16px);
              cursor: pointer;
              display: flex;
              align-items: center;
              justify-content: center;
-             transition: all 0.15s ease;
+             transition: all var(--duration-fast, 0.15s) ease;
          }
          .wand-btn:hover {
-             border-color: #555;
-             color: #fff;
+             border-color: var(--swatch-grey-5, #555);
+             color: var(--swatch-grey-11, #fff);
          }
          .wand-btn:active {
-             background: #333;
+             background: var(--swatch-grey-4, #333);
              transform: scale(0.95);
          }
-         .wand-btn.fire { grid-area: fire; color: #f84; }
-         .wand-btn.air { grid-area: air; color: #fff; }
-         .wand-btn.earth { grid-area: earth; color: #8a4; }
-         .wand-btn.zero { grid-area: zero; color: #666; }
-         .wand-btn.one { grid-area: one; color: #fff; }
+         .wand-btn.fire { grid-area: fire; color: var(--color-074_75-0_165-047_9, #f84); }
+         .wand-btn.air { grid-area: air; color: var(--swatch-grey-11, #fff); }
+         .wand-btn.earth { grid-area: earth; color: var(--color-069_12-0_135-125_3, #8a4); }
+         .wand-btn.zero { grid-area: zero; color: var(--swatch-grey-6, #666); }
+         .wand-btn.one { grid-area: one; color: var(--swatch-grey-11, #fff); }
          .wand-btn.bang { grid-area: bang; color: var(--sacred-gold); }
          .wand-btn.slash { grid-area: slash; color: var(--sacred-gold); }
-         .wand-btn.state { grid-area: state; color: #888; }
-         .wand-btn.state.active { color: #fff; background: rgba(255, 255, 255, 0.15); }
-         .wand-btn.rsv { grid-area: rsv; color: #333; cursor: default; }
-         .wand-btn.fire:hover { background: rgba(167,167,167,0.2); }
-         .wand-btn.air:hover { background: rgba(255, 255, 255, 0.1); }
-         .wand-btn.air.primed { animation: air-pulse 0.5s ease-in-out infinite; }
-         @keyframes air-pulse { 0%, 100% { background: rgba(255, 255, 255, 0.1); } 50% { background: rgba(255, 255, 255, 0.25); } }
-         .wand-btn.earth:hover { background: rgba(167,167,167,0.2); }
-         .wand-btn.bang:hover, .wand-btn.slash:hover { background: rgba(195,195,195,0.2); }
-         .wand-btn.state:hover { background: rgba(255, 255, 255, 0.1); }
-         .wand-btn.disabled { color: #333; cursor: default; }
+         .wand-btn.state { grid-area: state; color: var(--swatch-grey-7, #888); }
+         .wand-btn.state.active { color: var(--swatch-grey-11, #fff); background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 15%, transparent); }
+         .wand-btn.rsv { grid-area: rsv; color: var(--swatch-grey-4, #333); cursor: default; }
+         .wand-btn.fire:hover { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 20%, transparent); }
+         .wand-btn.air:hover { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent); }
+         .wand-btn.air.primed { animation: air-pulse 0.5s ease-in-out infinite /* token: art */; }
+         @keyframes air-pulse { 0%, 100% { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent); } 50% { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 25%, transparent); } }
+         .wand-btn.earth:hover { background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 20%, transparent); }
+         .wand-btn.bang:hover, .wand-btn.slash:hover { background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 20%, transparent); }
+         .wand-btn.state:hover { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent); }
+         .wand-btn.disabled { color: var(--swatch-grey-4, #333); cursor: default; }
          .wand-btn.disabled:hover { background: transparent; }
          /* Non-sacred runes (emoji) on surfaces */
-         .wand-btn.rune-fire { border-color: rgba(139,139,139,0.4); background: rgba(139,139,139,0.08); }
-         .wand-btn.rune-fire:hover { border-color: var(--sacred-red); background: rgba(139,139,139,0.2); }
-         .wand-btn.rune-chip { border-color: rgba(195,195,195,0.4); background: rgba(195,195,195,0.08); }
-         .wand-btn.rune-chip:hover { border-color: var(--sacred-gold); background: rgba(195,195,195,0.2); }
+         .wand-btn.rune-fire { border-color: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 40%, transparent); background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 8%, transparent); }
+         .wand-btn.rune-fire:hover { border-color: var(--sacred-red); background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 20%, transparent); }
+         .wand-btn.rune-chip { border-color: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 40%, transparent); background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 8%, transparent); }
+         .wand-btn.rune-chip:hover { border-color: var(--sacred-gold); background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 20%, transparent); }
 
          @media (max-width: 768px) {
              .runeboard { width: 300px; top: 20px; left: 50%; transform: translateX(-50%); }
@@ -1110,26 +1110,26 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
          .runeboard-drawer {
              position: absolute;
              left: 0; right: 0;
-             background: rgba(10, 10, 10, 0.98);
-             border: 1px solid var(--border-subtle);
+             background: color-mix(in srgb, var(--swatch-grey-2, #0a0a0a) 98%, transparent);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-lg, 8px);
              max-height: 300px;
              overflow-y: auto;
              opacity: 0;
              pointer-events: none;
-             transition: transform 0.2s ease, opacity 0.2s ease;
-             z-index: 99;
+             transition: transform var(--duration-normal, 0.2s) ease, opacity var(--duration-normal, 0.2s) ease;
+             z-index: calc(var(--z-sticky, 100) - 1);
          }
          .runeboard-drawer.open { opacity: 1; pointer-events: auto; }
          .runeboard-drawer.from-top {
              bottom: 100%;
-             margin-bottom: 8px;
+             margin-bottom: var(--space-2, 8px);
              transform: translateY(10px);
          }
          .runeboard-drawer.from-top.open { transform: translateY(0); }
          .runeboard-drawer.from-bottom {
              top: 100%;
-             margin-top: 8px;
+             margin-top: var(--space-2, 8px);
              transform: translateY(-10px);
          }
          .runeboard-drawer.from-bottom.open { transform: translateY(0); }
@@ -1138,85 +1138,85 @@ hexlet serves at `/init/chips/styles.css`. Source title: Portal CSS styles with 
              display: flex;
              justify-content: space-between;
              align-items: center;
-             padding: 10px 12px;
-             border-bottom: 1px solid var(--border-subtle);
+             padding: var(--space-2-5, 10px) var(--space-3, 12px);
+             border-bottom: var(--border-thin, 1px) solid var(--border-subtle);
              position: sticky;
              top: 0;
-             background: rgba(10, 10, 10, 0.98);
+             background: color-mix(in srgb, var(--swatch-grey-2, #0a0a0a) 98%, transparent);
          }
          .drawer-title {
-             font-size: 12px;
+             font-size: var(--font-size-caption, 12px);
              color: var(--sacred-gold);
              text-transform: uppercase;
-             letter-spacing: 1px;
+             letter-spacing: var(--tracking-wider, 1px);
          }
          .drawer-close {
              background: none;
              border: none;
-             color: #666;
-             font-size: 16px;
+             color: var(--swatch-grey-6, #666);
+             font-size: var(--font-size-md, 16px);
              cursor: pointer;
-             padding: 0 4px;
+             padding: 0 var(--space-1, 4px);
          }
-         .drawer-close:hover { color: #fff; }
+         .drawer-close:hover { color: var(--swatch-grey-11, #fff); }
 
-         .drawer-content { padding: 10px 12px; }
+         .drawer-content { padding: var(--space-2-5, 10px) var(--space-3, 12px); }
 
-         .drawer-section { margin-bottom: 12px; }
+         .drawer-section { margin-bottom: var(--space-3, 12px); }
          .drawer-section:last-child { margin-bottom: 0; }
          .drawer-section-title {
-             font-size: 10px;
-             color: #666;
+             font-size: var(--font-size-xs, 10px);
+             color: var(--swatch-grey-6, #666);
              text-transform: uppercase;
-             letter-spacing: 1px;
-             margin-bottom: 6px;
+             letter-spacing: var(--tracking-wider, 1px);
+             margin-bottom: var(--space-1-5, 6px);
          }
 
          .drawer-item {
              display: flex;
              align-items: center;
-             gap: 8px;
-             padding: 8px 10px;
+             gap: var(--space-2, 8px);
+             padding: var(--space-2, 8px) var(--space-2-5, 10px);
              background: var(--bg-dark);
-             border: 1px solid var(--border-subtle);
+             border: var(--border-thin, 1px) solid var(--border-subtle);
              border-radius: var(--radius-sm, 4px);
-             margin-bottom: 6px;
-             color: #ccc;
-             font-size: 12px;
+             margin-bottom: var(--space-1-5, 6px);
+             color: var(--swatch-grey-9, #ccc);
+             font-size: var(--font-size-caption, 12px);
              text-decoration: none;
-             transition: all 0.1s;
+             transition: all var(--duration-fast, 0.1s);
          }
          .drawer-item:hover {
              border-color: var(--sacred-gold);
-             background: rgba(195,195,195,0.08);
-             color: #fff;
+             background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 8%, transparent);
+             color: var(--swatch-grey-11, #fff);
          }
-         .drawer-item .glyph { font-size: 14px; }
+         .drawer-item .glyph { font-size: var(--font-size-label, 14px); }
          .drawer-item .label { flex: 1; }
-         .drawer-item .meta { color: #555; font-size: 10px; }
+         .drawer-item .meta { color: var(--swatch-grey-5, #555); font-size: var(--font-size-xs, 10px); }
 
          .drawer-token {
-             font-family: monospace;
-             font-size: 11px;
-             background: #000;
-             padding: 6px 8px;
+             font-family: var(--font-family-system-mono, monospace);
+             font-size: var(--font-size-caption, 11px);
+             background: var(--swatch-grey-0, #000);
+             padding: var(--space-1-5, 6px) var(--space-2, 8px);
              border-radius: var(--radius-sm, 4px);
              word-break: break-all;
-             color: #888;
-             margin-bottom: 8px;
+             color: var(--swatch-grey-7, #888);
+             margin-bottom: var(--space-2, 8px);
          }
          .drawer-btn {
              background: var(--bg-dark);
-             border: 1px solid var(--border-subtle);
-             color: #888;
-             padding: 6px 12px;
+             border: var(--border-thin, 1px) solid var(--border-subtle);
+             color: var(--swatch-grey-7, #888);
+             padding: var(--space-1-5, 6px) var(--space-3, 12px);
              border-radius: var(--radius-sm, 4px);
              font-family: inherit;
-             font-size: 11px;
+             font-size: var(--font-size-caption, 11px);
              cursor: pointer;
-             margin-right: 6px;
+             margin-right: var(--space-1-5, 6px);
          }
-         .drawer-btn:hover { border-color: #444; color: #ccc; }
+         .drawer-btn:hover { border-color: var(--swatch-grey-4, #444); color: var(--swatch-grey-9, #ccc); }
          .drawer-btn.danger:hover { border-color: var(--sacred-red); color: var(--sacred-red); }
 
 

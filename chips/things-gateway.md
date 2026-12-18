@@ -1,27 +1,27 @@
 ---
-Name: "things-gateway"
-Kind: "chip"
+Name: things-gateway
+Kind: chip
 Mark:
-  type: "js"
-  category: "init"
+  category: init
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
-Access:
-  visibility: "public"
-Link:
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
+  type: js
 Loc:
-  realm: "portal"
+  realm: portal
   world:
-    - "all"
+  - all
+Time:
+  edited: 1796176253
+  sacred-day: 389
+Access:
+  visibility: public
+Link:
+  summoner: portal
 ---
 
 # things-gateway
 
-Floppy extracted from hexlet's live chip (30912d36-c47a-4ea3-9b29-c48949930a10) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/things-gateway.js`. Source title: things-gateway
+The exact body served at `/init/chips/things-gateway.js`.
 
 ```javascript
 (function() {

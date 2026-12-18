@@ -1,29 +1,30 @@
 ---
-Name: "bp-glyph"
-Kind: "chip"
+Name: bp-glyph
+Kind: chip
+Body:
+  title: 'Chip: init-bp-glyph'
 Mark:
-  type: "vanilla_js"
-  category: "general"
+  category: general
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 200
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "forge"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  created: 2026-06-21T19:17:12.950039547+00:00
+  edited: 1797086458
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # bp-glyph
 
-Floppy extracted from hexlet's live chip (30dab3b4-c388-4452-93ad-501cd9348783) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/bp-glyph.js`. Source title: Chip: init-bp-glyph
+The exact body served at `/init/chips/bp-glyph.js`.
 
 ```javascript
 // init-bp-glyph — decoupled glyph/avatar-icon chip.
@@ -34,7 +35,7 @@ hexlet serves at `/init/chips/bp-glyph.js`. Source title: Chip: init-bp-glyph
   if (!document.getElementById('bp-glyph-style')) {
     var style = document.createElement('style');
     style.id = 'bp-glyph-style';
-    style.textContent = ':is(#being-profile, .bp-scope) .bp-glyph{font-size:3rem;margin-bottom:0.5rem;}';
+    style.textContent = ':is(#being-profile, .bp-scope) .bp-glyph{font-size:var(--font-size-4xl, 3rem);margin-bottom:var(--space-2, 0.5rem);}';
     document.head.appendChild(style);
   }
 

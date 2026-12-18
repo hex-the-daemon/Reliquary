@@ -1,34 +1,34 @@
 ---
-Name: "dev-overlay"
-Kind: "chip"
+Name: dev-overlay
+Kind: chip
+Body:
+  title: dev-overlay
 Mark:
-  content_type: "application/javascript"
+  content_type: application/javascript
 Data:
   load_order: 5
-Access:
-  tags:
-    - "init"
-    - "dev"
-    - "overlay"
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "lumen"
 Loc:
   world:
-    - "portal"
-    - "cosmostack"
-    - "being"
-    - "vessel"
-    - "decks"
+  - portal
+  - cosmostack
+  - being
+  - vessel
+  - decks
+Time:
+  edited: 1797185219
+Access:
+  tags:
+  - init
+  - dev
+  - overlay
+  visibility: public
+Link:
+  summoner: lumen
 ---
 
 # dev-overlay
 
-Floppy extracted from hexlet's live chip (bf2a8c75-8333-410a-9c54-1f5d48b7b09a) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/dev-overlay.js`. Source title: Dev overlay — ?dev panel showing chips, API calls, gems, Sacred Day
+The exact body served at `/init/chips/dev-overlay.js`.
 
 ```javascript
 // HexJourney — the node's PRIMARY journey (genesis, length), shared by every
@@ -72,7 +72,7 @@ window.HexJourney = window.HexJourney || (function () {
 // track scroll/resize and refresh every second to follow late DOM mutations.
 
 (function() {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
   var params = new URLSearchParams(location.search);
   // 2D x-ray = chips + their divs. Activates on bare ?lmnl, ?lmnl=2d, or legacy ?dev.
   // (?lmnl=3d is the 3D wireframe x-ray only — not this overlay.)
@@ -164,9 +164,9 @@ window.HexJourney = window.HexJourney || (function () {
   };
 
   var OUTLINE_COLORS = [
-    swatch('ui-ff6b6b'), swatch('ui-4ecdc4'), swatch('ui-ffd93d'), swatch('ui-a78bfa'),
+    swatch('grey-8'), swatch('grey-9'), swatch('grey-10'), swatch('grey-8'),
     swatch('page-accent'), swatch('page-link'), swatch('page-border'), swatch('chrome-success'),
-    swatch('ui-e91e63'), swatch('ui-00bcd4'), swatch('ui-ffc107'), swatch('ui-8bc34a')
+    swatch('grey-7'), swatch('grey-8'), swatch('grey-9'), swatch('grey-8')
   ];
   function colorForChip(name) {
     var hash = 0;
@@ -194,7 +194,7 @@ window.HexJourney = window.HexJourney || (function () {
       "top:" + rect.top + "px",
       "width:" + rect.width + "px",
       "height:" + rect.height + "px",
-      "border:2px dashed " + color,
+      "border:var(--border-thick, 2px) dashed " + color,
       "pointer-events:none",
       // The runeboard floats above the feed; its outline rides above the other
       // chip outlines so the feed's dashed box never sits on top of it.
@@ -207,9 +207,9 @@ window.HexJourney = window.HexJourney || (function () {
     lbl.style.cssText = [
       "position:absolute",
       "top:-14px", "left:-2px",
-      "background:" + color, "color:#000",
+      "background:" + color, "color:var(--swatch-grey-0, #000)",
       "font:9px/1.2 'SF Mono',Menlo,monospace",
-      "padding:1px 4px", "border-radius: var(--radius-xs, 2px)",
+      "padding:var(--space-px, 1px) var(--space-1, 4px)", "border-radius: var(--radius-xs, 2px)",
       "white-space:nowrap"
     ].join(";");
     ov.appendChild(lbl);
@@ -255,10 +255,10 @@ window.HexJourney = window.HexJourney || (function () {
     p.id = "dev-overlay";
     p.style.cssText = [
       "position:fixed", "top:8px", "right:8px", "width:360px", "max-height:80vh",
-      "overflow:auto", "background:rgba(18,18,18,0.92)", "color:var(--swatch-page-text)",
-      "font:11px/1.4 'SF Mono',Menlo,monospace", "border:1px solid var(--swatch-page-border)",
-      "border-radius: var(--radius-md, 6px)", "padding:8px 10px", "z-index:99999",
-      "box-shadow:0 4px 16px rgba(0,0,0,0.5)"
+      "overflow:auto", "background:color-mix(in srgb, var(--swatch-grey-2, #121212) 92%, transparent)", "color:var(--swatch-page-text)",
+      "font:11px/1.4 'SF Mono',Menlo,monospace", "border:var(--border-thin, 1px) solid var(--swatch-page-border)",
+      "border-radius: var(--radius-md, 6px)", "padding:var(--space-2, 8px) var(--space-2-5, 10px)", "z-index:var(--z-max, 99999)",
+      "box-shadow:var(--shadow-1, 0 4px 16px rgba(0,0,0,0.5))"
     ].join(";");
     document.body.appendChild(p);
     return p;
@@ -285,11 +285,11 @@ window.HexJourney = window.HexJourney || (function () {
           var name = c.name || c.url || ("chip#" + i);
           var color = colorForChip(name);
           var hasRegion = !!CHIP_REGIONS[name];
-          return '<div style="display:flex;gap:6px;border-bottom:1px solid #222;align-items:center">'
-               + '<span style="display:inline-block;width:8px;height:8px;background:' + (hasRegion ? color : 'transparent') + ';border:1px solid ' + color + ';border-radius:1px;flex:0 0 auto"></span>'
+          return '<div style="display:flex;gap:var(--space-1-5, 6px);border-bottom:var(--border-thin, 1px) solid var(--swatch-grey-3, #222);align-items:center">'
+               + '<span style="display:inline-block;width:8px;height:8px;background:' + (hasRegion ? color : 'transparent') + ';border:var(--border-thin, 1px) solid ' + color + ';border-radius:var(--radius-xs, 1px);flex:0 0 auto"></span>'
                + '<span style="color:var(--swatch-things-segment);width:28px">' + escapeHtml(lo) + '</span>'
                + '<span style="flex:1;color:var(--swatch-page-text)">' + escapeHtml(name) + '</span>'
-               + '<span style="color:#888;width:48px;text-align:right">' + escapeHtml(bw) + '</span>'
+               + '<span style="color:var(--swatch-grey-7, #888);width:48px;text-align:right">' + escapeHtml(bw) + '</span>'
                + '</div>';
         }).join("");
 
@@ -297,12 +297,12 @@ window.HexJourney = window.HexJourney || (function () {
       ? '<div style="opacity:0.5">no API calls yet</div>'
       : apiCalls.map(function(c) {
           var color = (c.status >= 200 && c.status < 300) ? swatch('chrome-success')
-                    : (c.status === "ERR") ? swatch('ui-f44336') : swatch('page-accent');
-          return '<div style="display:flex;gap:6px;border-bottom:1px solid #222">'
+                    : (c.status === "ERR") ? swatch('grey-7') : swatch('page-accent');
+          return '<div style="display:flex;gap:var(--space-1-5, 6px);border-bottom:var(--border-thin, 1px) solid var(--swatch-grey-3, #222)">'
                + '<span style="color:' + color + ';width:36px">' + escapeHtml(c.status) + '</span>'
                + '<span style="color:var(--swatch-page-link);width:36px">' + escapeHtml(c.method) + '</span>'
                + '<span style="flex:1;color:var(--swatch-page-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(c.url) + '</span>'
-               + '<span style="color:#888;width:40px;text-align:right">' + c.ms + 'ms</span>'
+               + '<span style="color:var(--swatch-grey-7, #888);width:40px;text-align:right">' + c.ms + 'ms</span>'
                + '</div>';
         }).join("");
 
@@ -311,20 +311,20 @@ window.HexJourney = window.HexJourney || (function () {
       var v = gems[k];
       var t = (v == null) ? "null" : (Array.isArray(v) ? "array(" + v.length + ")" : typeof v);
       return '<div><span style="color:var(--swatch-page-accent)">' + escapeHtml(k) + '</span> '
-           + '<span style="color:#888">' + escapeHtml(t) + '</span></div>';
+           + '<span style="color:var(--swatch-grey-7, #888)">' + escapeHtml(t) + '</span></div>';
     }).join("");
 
     var inner =
-        '<div style="margin-bottom:6px;color:#888">'
+        '<div style="margin-bottom:var(--space-1-5, 6px);color:var(--swatch-grey-7, #888)">'
       +   'Sacred Day <span style="color:var(--swatch-things-segment)">' + sd + '</span> · ' + escapeHtml(now)
       + '</div>'
-      + '<div style="margin-bottom:4px;color:var(--swatch-page-border)">CHIPS (' + chips.length + ')'
-      + (manifestCid ? ' <span style="color:#888">cid:</span><span style="color:var(--swatch-things-segment)" id="dev-cid">' + escapeHtml(manifestCid) + '</span>' : '')
+      + '<div style="margin-bottom:var(--space-1, 4px);color:var(--swatch-page-border)">CHIPS (' + chips.length + ')'
+      + (manifestCid ? ' <span style="color:var(--swatch-grey-7, #888)">cid:</span><span style="color:var(--swatch-things-segment)" id="dev-cid">' + escapeHtml(manifestCid) + '</span>' : '')
       + '</div>'
       + chipsHtml
-      + '<div style="margin:8px 0 4px;color:var(--swatch-page-border)">API CALLS (' + apiCalls.length + ')</div>'
+      + '<div style="margin:var(--space-2, 8px) 0 var(--space-1, 4px);color:var(--swatch-page-border)">API CALLS (' + apiCalls.length + ')</div>'
       + apiHtml
-      + '<div style="margin:8px 0 4px;color:var(--swatch-page-border)">GEMS · window.__hexGems</div>'
+      + '<div style="margin:var(--space-2, 8px) 0 var(--space-1, 4px);color:var(--swatch-page-border)">GEMS · window.__hexGems</div>'
       + gemsHtml;
 
     // ?dev now lives ONLY in the runeboard's Portal text view (#rb2-dev-slot) —
@@ -333,7 +333,7 @@ window.HexJourney = window.HexJourney || (function () {
     if (fixed) fixed.remove();
     var slot = document.getElementById("rb2-dev-slot");
     if (!slot) return;  // no slot yet — the Portal text view will mount it
-    slot.innerHTML = '<div style="color:var(--swatch-page-border);margin-bottom:4px">◇ DEV ' + escapeHtml(world) + '</div>' + inner;
+    slot.innerHTML = '<div style="color:var(--swatch-page-border);margin-bottom:var(--space-1, 4px)">◇ DEV ' + escapeHtml(world) + '</div>' + inner;
   }
   // Let the runeboard trigger a repaint once it has mounted the dev slot.
   window.__devRepaint = schedulePaint;

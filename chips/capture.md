@@ -1,22 +1,22 @@
 ---
-Name: "capture"
-Kind: "chip"
+Name: capture
+Kind: chip
 Mark:
-  content_type: "application/javascript"
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
+  content_type: application/javascript
 Loc:
-  realm: "portal"
+  realm: portal
   world:
-    - "all"
+  - all
+Time:
+  edited: 1796176212
+  sacred-day: 389
+Access:
+  visibility: public
 ---
 
 # capture
 
-Floppy extracted from hexlet's live chip (8ec9d8b0-abe8-415b-aecb-4788bbdf2efa) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/capture.js`. Source title: capture
+The exact body served at `/init/chips/capture.js`.
 
 ```javascript
 /* init-capture — sovereign interaction capture.

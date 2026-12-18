@@ -1,20 +1,19 @@
 ---
-Name: "thing-detail"
-Kind: "chip"
+Name: thing-detail
+Kind: chip
+Body:
+  title: Thing detail card for being-profile pages
 Mark:
-  content_type: "application/javascript"
+  content_type: application/javascript
+Time:
+  edited: 1797130620
 Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
+  visibility: public
 ---
 
 # thing-detail
 
-Floppy extracted from hexlet's live chip (50146cbb-0b5f-421b-947e-54cf0f8aa02c) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/thing-detail.js`. Source title: Thing detail card for being-profile pages
+The exact body served at `/init/chips/thing-detail.js`.
 
 ```javascript
 /* init-thing-detail — Thing deep-dive card for being-profile pages
@@ -22,7 +21,7 @@ hexlet serves at `/init/chips/thing-detail.js`. Source title: Thing detail card 
  * and injects a detail card between the profile header and the feed.
  */
 (function () {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
   'use strict';
 
   var CHIP_ID = 'thing-detail';
@@ -42,89 +41,89 @@ hexlet serves at `/init/chips/thing-detail.js`. Source title: Thing detail card 
   style.textContent = [
     '.td-card {',
     '  background: var(--surface);',
-    '  border: 1px solid var(--border);',
+    '  border: var(--border-thin, 1px) solid var(--border);',
     '  border-radius: var(--radius-xl, 12px);',
-    '  padding: 2rem 2.5rem;',
-    '  margin: 1.5rem 0;',
-    '  box-shadow: 0 0 24px rgba(112,112,112,0.18);',
+    '  padding: var(--space-8, 2rem) var(--space-10, 2.5rem);',
+    '  margin: var(--space-6, 1.5rem) 0;',
+    '  box-shadow: 0 0 24px rgba(112,112,112,0.18) /* token: art */;',
     '}',
     '.td-kind {',
-    '  font-size: 0.7rem;',
+    '  font-size: var(--font-size-caption, 0.7rem);',
     '  text-transform: uppercase;',
-    '  letter-spacing: 0.12em;',
+    '  letter-spacing: var(--tracking-wider, 0.12em);',
     '  color: var(--muted, #888);',
-    '  margin-bottom: 0.6rem;',
+    '  margin-bottom: var(--space-2-5, 0.6rem);',
     '}',
     '.td-title {',
-    '  font-family: "dazzle-unicase", sans-serif;',
-    '  font-size: 1.35rem;',
+    '  font-family: var(--font-family-display, "dazzle-unicase", sans-serif);',
+    '  font-size: var(--font-size-lg, 1.35rem);',
     '  color: var(--accent);',
-    '  margin-bottom: 1rem;',
+    '  margin-bottom: var(--space-4, 1rem);',
     '  line-height: 1.3;',
     '}',
     '.td-body {',
     '  color: var(--text);',
-    '  font-size: 0.92rem;',
+    '  font-size: var(--font-size-label, 0.92rem);',
     '  line-height: 1.65;',
     '  white-space: pre-wrap;',
-    '  margin-bottom: 1.2rem;',
+    '  margin-bottom: var(--space-5, 1.2rem);',
     '}',
     '.td-meta {',
     '  display: flex;',
     '  flex-wrap: wrap;',
-    '  gap: 0.5rem 1rem;',
-    '  margin-top: 1rem;',
-    '  padding-top: 0.75rem;',
-    '  border-top: 1px solid rgba(112,112,112,0.25);',
+    '  gap: var(--space-2, 0.5rem) var(--space-4, 1rem);',
+    '  margin-top: var(--space-4, 1rem);',
+    '  padding-top: var(--space-3, 0.75rem);',
+    '  border-top: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-6, #707070) 25%, transparent);',
     '}',
     '.td-meta-item {',
-    '  font-size: 0.75rem;',
+    '  font-size: var(--font-size-caption, 0.75rem);',
     '  color: var(--muted, #888);',
     '}',
     '.td-meta-item span { color: var(--link); }',
-    '.td-cycles { margin-top: 1rem; }',
+    '.td-cycles { margin-top: var(--space-4, 1rem); }',
     '.td-cycles-title {',
-    '  font-size: 0.7rem;',
+    '  font-size: var(--font-size-caption, 0.7rem);',
     '  text-transform: uppercase;',
-    '  letter-spacing: 0.1em;',
+    '  letter-spacing: var(--tracking-wider, 0.1em);',
     '  color: var(--muted, #888);',
-    '  margin-bottom: 0.5rem;',
+    '  margin-bottom: var(--space-2, 0.5rem);',
     '}',
     '.td-cycle-row {',
     '  display: flex;',
     '  align-items: center;',
-    '  gap: 0.5rem;',
-    '  margin-bottom: 0.3rem;',
-    '  font-size: 0.8rem;',
+    '  gap: var(--space-2, 0.5rem);',
+    '  margin-bottom: var(--space-1, 0.3rem);',
+    '  font-size: var(--font-size-sm, 0.8rem);',
     '}',
-    '.td-cycle-sym { width: 1.4rem; text-align: center; font-size: 1rem; }',
+    '.td-cycle-sym { width: 1.4rem; text-align: center; font-size: var(--font-size-md, 1rem); }',
     '.td-cycle-name { width: 5.5rem; color: var(--muted, #888); }',
     '.td-cycle-arc { width: 3.5rem; color: var(--text); }',
     '.td-cycle-bar-wrap {',
     '  flex: 1;',
     '  height: 6px;',
-    '  background: var(--swatch-ui-1a1a30);',
+    '  background: var(--swatch-grey-3, #272727);',
     '  border-radius: var(--radius-sm, 3px);',
     '  overflow: hidden;',
     '}',
     '.td-cycle-bar {',
     '  height: 100%;',
     '  border-radius: var(--radius-sm, 3px);',
-    '  transition: width 0.4s ease;',
+    '  transition: width var(--duration-slow, 0.4s) ease;',
     '}',
-    '.td-cycle-days { width: 5rem; text-align: right; color: var(--muted, #888); font-size: 0.72rem; }',
+    '.td-cycle-days { width: 5rem; text-align: right; color: var(--muted, #888); font-size: var(--font-size-caption, 0.72rem); }',
     '.td-error {',
     '  color: var(--muted, #888);',
-    '  font-size: 0.85rem;',
+    '  font-size: var(--font-size-label, 0.85rem);',
     '  font-style: italic;',
-    '  padding: 1rem 0;',
+    '  padding: var(--space-4, 1rem) 0;',
     '}',
     '.td-back-link {',
     '  display: inline-block;',
-    '  font-size: 0.78rem;',
+    '  font-size: var(--font-size-sm, 0.78rem);',
     '  color: var(--link);',
     '  text-decoration: none;',
-    '  margin-bottom: 0.5rem;',
+    '  margin-bottom: var(--space-2, 0.5rem);',
     '}',
     '.td-back-link:hover { text-decoration: underline; }',
   ].join('\n');
@@ -159,7 +158,7 @@ hexlet serves at `/init/chips/thing-detail.js`. Source title: Thing detail card 
   }
 
   var PLANET_COLORS = {
-    Saturn:  swatch('ui-9944cc'),
+    Saturn:  swatch('grey-6'),
     Moon:    swatch('cycle-moon'),
     Mercury: swatch('terminal-cyan'),
     Venus:   swatch('cycle-venus'),
@@ -281,7 +280,7 @@ hexlet serves at `/init/chips/thing-detail.js`. Source title: Thing detail card 
       metaItems.push('remaining <span>' + esc(String(state.days_remaining)) + 'd</span>');
     var dayThings = Array.isArray(window.PULSE_THINGS) ? window.PULSE_THINGS : [];
     if (dayThings.length) {
-      html.push('<div class="td-cycles" style="margin-top:1.5rem">');
+      html.push('<div class="td-cycles" style="margin-top:var(--space-6, 1.5rem)">');
       html.push('<div class="td-cycles-title">Day ' + esc(String(day)) + ' Things</div>');
       dayThings.forEach(function(t) {
         var gv = t.gem_values || {};
@@ -289,21 +288,21 @@ hexlet serves at `/init/chips/thing-detail.js`. Source title: Thing detail card 
         var sap = gv.sapphire || '';
         var _b = gv.turquoise || gv.pearl;
         var title = (_b && _b.title) ? _b.title : onyx;
-        html.push('<div class="td-cycle-row" style="margin-bottom:0.5rem;flex-wrap:wrap">',
+        html.push('<div class="td-cycle-row" style="margin-bottom:var(--space-2, 0.5rem);flex-wrap:wrap">',
           '<span class="td-cycle-sym">·</span>',
           '<span class="td-cycle-name">' + esc(sap) + '</span>',
-          '<span style="flex:1;color:var(--text);font-size:0.8rem">' + esc(title) + '</span>',
+          '<span style="flex:1;color:var(--text);font-size:var(--font-size-sm, 0.8rem)">' + esc(title) + '</span>',
           '</div>');
       });
       html.push('</div>');
     }
     inject('<div class="td-card">' + html.join('') + '</div>');
     if (metaItems.length) {
-      var metaHtml = '<div class="td-meta" style="margin-top:0.3rem;padding-top:0;border-top:none;justify-content:center;text-align:center">'
+      var metaHtml = '<div class="td-meta" style="margin-top:var(--space-1, 0.3rem);padding-top:0;border-top:none;justify-content:center;text-align:center">'
         + '<i class="ph ph-dna" style="opacity:0.7"></i>'
-        + '<span style="margin:0 0.3em;opacity:0.4">&rarr;</span>'
+        + '<span style="margin:0 0.3em /* token: art */;opacity:0.4">&rarr;</span>'
         + '<i class="ph ph-database" style="opacity:0.7"></i>'
-        + '<span style="margin:0 0.5em;opacity:0.25">&middot;</span>'
+        + '<span style="margin:0 0.5em /* token: art */;opacity:0.25">&middot;</span>'
         + metaItems.map(function(m) { return '<div class="td-meta-item">' + m + '</div>'; }).join('')
         + '</div>';
       injectMetaIntoDayHeader(metaHtml);

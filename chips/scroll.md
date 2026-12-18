@@ -1,30 +1,31 @@
 ---
-Name: "scroll"
-Kind: "chip"
+Name: scroll
+Kind: chip
+Body:
+  title: Runeboard scroll track for terminal output
 Mark:
-  type: "vanilla_js"
-  content_type: "application/javascript"
+  content_type: application/javascript
+  type: vanilla_js
 Data:
   load_order: 140
-Access:
-  tags:
-    - "init"
-    - "system"
-  visibility: "public"
-Link:
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
 Loc:
   world:
-    - "portal"
-    - "cosmostack"
+  - portal
+  - cosmostack
+Time:
+  edited: 1797130619
+Access:
+  tags:
+  - init
+  - system
+  visibility: public
+Link:
+  summoner: portal
 ---
 
 # scroll
 
-Floppy extracted from hexlet's live chip (0863ccc0-9623-4f58-bf2c-0753371af197) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/scroll.js`. Source title: Runeboard scroll track for terminal output
+The exact body served at `/init/chips/scroll.js`.
 
 ```javascript
 /* init-scroll.js - Runeboard-integrated terminal scroll track
@@ -34,30 +35,30 @@ hexlet serves at `/init/chips/scroll.js`. Source title: Runeboard scroll track f
  */
 
 (function() {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
     // Mode color mapping: boardMode -> thumb color
     var MODE_COLORS = {
-        '1':  { color: swatch('ui-ff8c00'), glow: 'rgba(167,167,167,0.6)' },   // Fire
+        '1':  { color: swatch('grey-8'), glow: 'rgba(167,167,167,0.6)' },   // Fire
         '0':  { color: swatch('terminal-cursor'), glow: 'rgba(255,255,255,0.4)' },  // Air
-        '-1': { color: swatch('ui-6495ed'), glow: 'rgba(139,139,139,0.6)' }   // Earth
+        '-1': { color: swatch('grey-7'), glow: 'rgba(139,139,139,0.6)' }   // Earth
     };
 
     var track = document.getElementById('scroll-track');
     if (!track) return;
 
     // Style the track container
-    track.style.cssText = 'width:6px;align-self:stretch;background:rgba(255,255,255,0.05);border-radius: var(--radius-sm, 3px);position:relative;cursor:pointer;margin:0 4px;flex-shrink:0;';
+    track.style.cssText = 'width:6px;align-self:stretch;background:color-mix(in srgb, var(--swatch-grey-11, #ffffff) 5%, transparent);border-radius: var(--radius-sm, 3px);position:relative;cursor:pointer;margin:0 var(--space-1, 4px);flex-shrink:0;';
 
     // Create thumb
     var thumb = document.createElement('div');
     thumb.id = 'scroll-thumb';
-    thumb.style.cssText = 'position:absolute;left:0;width:100%;border-radius: var(--radius-sm, 3px);min-height:8px;transition:top 0.05s linear,height 0.05s linear,background 0.3s,box-shadow 0.3s;cursor:grab;';
+    thumb.style.cssText = 'position:absolute;left:0;width:100%;border-radius: var(--radius-sm, 3px);min-height:8px;transition:top 0.05s linear,height 0.05s linear,background 0.3s,box-shadow 0.3s /* token: art */;cursor:grab;';
     track.appendChild(thumb);
 
     // New-content indicator (pulses at bottom of track)
     var indicator = document.createElement('div');
     indicator.id = 'scroll-new-indicator';
-    indicator.style.cssText = 'position:absolute;bottom:0;left:0;width:100%;height:6px;border-radius:0 0 3px 3px;opacity:0;transition:opacity 0.3s;';
+    indicator.style.cssText = 'position:absolute;bottom:0;left:0;width:100%;height:6px;border-radius:0 0 var(--radius-sm, 3px) var(--radius-sm, 3px);opacity:0;transition:opacity var(--duration-slow, 0.3s);';
     track.appendChild(indicator);
 
     var isDragging = false;

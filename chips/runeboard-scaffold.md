@@ -1,31 +1,31 @@
 ---
 Name: runeboard-scaffold
 Kind: chip
+Body:
+  title: Runeboard DOM scaffold for standalone worlds
 Mark:
-  category: init
   content_type: application/javascript
-  injection_target: head
-  is_active: true
-  type: vanilla_js
-Access:
-  tags:
-  - portal
-  - init
-  - runeboard
-  - scaffold
-  visibility: public
-Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
+Data:
+  load_order: 110
 Loc:
   world:
-    - "portal"
-    - "cosmostack"
+  - portal
+  - cosmostack
+Time:
+  edited: 1796176062
+Access:
+  tags:
+  - system
+  - init
+  - runeboard
+  visibility: public
+Link:
+  summoner: portal
 ---
 
 # runeboard-scaffold
 
-DOM scaffold for the runeboard — creates the container elements `init-runeboard.js`/`init-runeboard_II.js` populate. Load order: after `init-state` (100), before `init-runeboard` (120).
+The exact body served at `/init/chips/runeboard-scaffold.js`.
 
 ```javascript
 // init-runeboard-scaffold.js — DOM scaffold for runeboard
@@ -73,8 +73,4 @@ DOM scaffold for the runeboard — creates the container elements `init-runeboar
   document.body.appendChild(rb);
   console.log('\u25C7 Runeboard scaffold injected');
 })();
-
-
-
-
 ```

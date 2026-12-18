@@ -1,8 +1,12 @@
 ---
 Name: runeboard_II
 Kind: chip
+Body:
+  title: init-runeboard_II
 Mark:
   content_type: application/javascript
+Time:
+  edited: 1797485439
 Access:
   tags:
   - portal
@@ -11,24 +15,61 @@ Access:
   - 3d
   - mylar
   visibility: public
-Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
 ---
 
-# init-runeboard_II
+# runeboard_II
 
-The live 3D runeboard / mylar world driver — SubuGlass, pulse totem, chamber
-navigation, and everything else that renders the 3D scene. The largest chip
-in the system (~441KB). Confirmed this session to be a single, non-duplicated
-body (unlike `init-terminal.md`'s history) — this is a pure format
-conversion, not a dedup fix.
-
-## Served content
-
-Only the fenced block below ships to the browser.
+The exact body served at `/init/chips/runeboard_II.js`.
 
 ```javascript
+// HXC v2 (Day 00553, css-tokens): token colors for canvas and three.js, live with the wand.
+// rgb/rgba/num resolve a swatch (--swatch-*) or a Color by value (--color-<OKLCh name>) ONCE —
+// painted to a 1×1 canvas and read back, so hex and the wand's oklch() both work — and cache it.
+// track(scene) registers a three.js scene: when the wand changes a color (hx-color-changed), every
+// material in a tracked scene whose color was that swatch's old value is repainted to the new one
+// (meshes runeboard_II tints by chamber anchor — userData.hxAnchor — are left to it).
+var HXC = window.HXC || {}; window.HXC = HXC;
+if (!(HXC.v >= 2)) (function () {
+  var cache = {}, probe = null, scenes = [], last = {};
+  function varOf(name) { return (/^\d{3}_\d{2}-/.test(name) ? '--color-' : '--swatch-') + name; }
+  function rgb(name, fb) {
+    if (cache[name]) return cache[name];
+    var v = getComputedStyle(document.documentElement).getPropertyValue(varOf(name)).trim(), out = fb;
+    if (v) { try {
+      probe = probe || document.createElement('canvas'); probe.width = probe.height = 1;
+      var p = probe.getContext('2d', { willReadFrequently: true });
+      p.clearRect(0, 0, 1, 1); p.fillStyle = '#000'; p.fillStyle = v; p.fillRect(0, 0, 1, 1);
+      var d = p.getImageData(0, 0, 1, 1).data; out = [d[0], d[1], d[2]];
+    } catch (e) {} }
+    if (out) cache[name] = out; return out;
+  }
+  function toNum(c) { return (c[0] << 16) | (c[1] << 8) | c[2]; }
+  HXC.rgb = rgb;
+  HXC.rgba = function (name, a, fb) { var c = rgb(name, fb) || fb; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; };
+  HXC.num = function (name, fb) { var c = rgb(name, null); var n = c ? toNum(c) : fb; if (last[name] === undefined) last[name] = n; return n; };
+  HXC.track = function (scene) { if (scene && scenes.indexOf(scene) < 0) scenes.push(scene); return scene; };
+  function repaint() {
+    cache = {};
+    var remap = {}, any = false;
+    Object.keys(last).forEach(function (name) {
+      var c = rgb(name, null); if (!c) return; var nv = toNum(c);
+      if (nv !== last[name]) { remap[last[name]] = nv; last[name] = nv; any = true; }
+    });
+    if (!any) return;
+    function fix(col) { if (col && col.getHex) { var h = col.getHex(); if (Object.prototype.hasOwnProperty.call(remap, h)) col.setHex(remap[h]); } }
+    scenes.forEach(function (s) {
+      if (s.background && s.background.isColor) fix(s.background);
+      s.traverse(function (o) {
+        if (o.isLight) fix(o.color);
+        var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+        ms.forEach(function (m) { if (!m || (m.userData && m.userData.hxAnchor)) return; fix(m.color); fix(m.emissive); });
+      });
+    });
+  }
+  document.addEventListener('hx-color-changed', function () { setTimeout(repaint, 0); });
+  HXC.v = 2;
+})();
+
 // HexJourney — the node's PRIMARY journey (genesis, length), shared by every
 // chip that counts sacred days (Day 00543; journeys are Things, migration
 // 017). Defined identically in each such chip; the first to load creates it.
@@ -83,7 +124,7 @@ var RuneboardII = (function () {
   // when present for the exact real color, else a visible neutral so
   // nothing is ever invisible for lack of a Color Thing.
   var swatch = window.swatch || function (n) {
-    var v = getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim();
+    var v = getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim();
     if (v) return v;
     var hexMatch = /(?:^|-)([0-9a-fA-F]{6})$/.exec(n);
     return hexMatch ? '#' + hexMatch[1] : '#888888';
@@ -139,31 +180,8 @@ var RuneboardII = (function () {
     var ORDER = ['compressed', 'morganite', 'mylar', 'mylar_input', 'expanded'];
     var orderIdx = 0;
 
-    // Glyph mode — the elemental intent auto-prefixed onto a typed command when
-    // input is showing (mirrors the TUI's Ctrl+S cycle). Stateless = no prefix.
-    //   △ air = read · ▲ fire = write/forge · ▼ earth = auth · ○ stateless = none
-    var GLYPH_CYCLE = ['air', 'fire', 'earth', 'stateless'];
-    var GLYPH_SYM = { air: '△', fire: '▲', earth: '▼', stateless: '○' };
-    var GLYPH_COLOR = { air: swatch('ui-6ec6e0'), fire: swatch('rb-fire'), earth: swatch('ui-6ec06e'), stateless: swatch('ui-8a9a90') };
-    var glyphMode = 'air';
-    function cycleGlyphMode() {
-        glyphMode = GLYPH_CYCLE[(GLYPH_CYCLE.indexOf(glyphMode) + 1) % GLYPH_CYCLE.length];
-        renderGlyphMode();
-    }
-    function renderGlyphMode() {
-        var b = document.getElementById('rb2-glyph');
-        if (!b) return;
-        b.textContent = GLYPH_SYM[glyphMode];
-        b.style.color = GLYPH_COLOR[glyphMode];
-        b.title = 'glyph mode: ' + glyphMode + ' (tap to cycle)';
-    }
-    // Prepend the active glyph to a command (stateless leaves it bare). If the
-    // command already starts with an elemental glyph, leave it untouched.
-    function applyGlyphMode(cmd) {
-        if (glyphMode === 'stateless') return cmd;
-        if (/^\s*[△▲▼○◆●◉◌✦]/.test(cmd)) return cmd;
-        return GLYPH_SYM[glyphMode] + ' ' + cmd;
-    }
+    // No glyph prefix (Day 00556): a command goes out exactly as typed. A glyph is
+    // typed like any other character — the elemental wand puts one in the composer.
 
     // Mylar = the *subject* (what is being looked at). View = the *lens*
     // (2D / 3D / Text) — orthogonal axis selected by the View pill on
@@ -322,49 +340,23 @@ var RuneboardII = (function () {
         var pip = e.target.closest('.rb2-wand-pip');
         if (pip) {
             var wandIdx = parseInt(pip.dataset.wandIdx, 10);
-            var FREE_LAYERS = LAYER_ORDER.filter(function(l) { return !DOT_LINKS[l] && l !== 'keyboard'; });
-            var cur = wandLayers[wandIdx] || FREE_LAYERS[0];
-            // Inside color mode the pip rotates the visible palettes first;
-            // only a full rotation advances to the next layer.
-            if (cur === 'color' && rb2WandCount - 1 < COLOR_FACES.length) {
-                colorFaceOff = (colorFaceOff + 1) % COLOR_FACES.length;
-                if (colorFaceOff !== 0) {
-                    applyLayer('color', true);
-                    setTimeout(paintColorLayer, 0);
-                    document.dispatchEvent(new CustomEvent('rb2-layer-changed'));
-                    logEvent('color palettes \u21bb offset ' + colorFaceOff);
-                    return;
-                }
-            }
-            var idx = FREE_LAYERS.indexOf(cur);
-            var next = FREE_LAYERS[(idx + 1) % FREE_LAYERS.length];
-            if (next === 'color') colorFaceOff = 0;
-            wandLayers[wandIdx] = next;
-            currentLayer = next;
-            if (next === 'color') {
-                // Color claims the whole board — faces are position-assigned
-                // (palettes left, LCH pinned right), not per-wand.
-                applyLayer('color', true);
-                setTimeout(paintColorLayer, 0);
-                document.dispatchEvent(new CustomEvent('rb2-layer-changed'));
-                logEvent('wand[' + wandIdx + '] \u2192 color (full board)');
-                return;
-            }
-            applyWandLayer(wandIdx, next);
-            // Paired wands find each other: pip any column into a paired
-            // layer (color: SELECT+ADJUST, scene: CAMERA+WORLD) and the
-            // counterpart column follows.
-            if (next === 'color' || next === 'scene') {
-                var mateIdx = (wandIdx === rb2WandCount - 1) ? 0 : rb2WandCount - 1;
-                if (wandLayers[mateIdx] !== next) {
-                    wandLayers[mateIdx] = next;
-                    applyWandLayer(mateIdx, next);
-                    logEvent('wand[' + mateIdx + '] → ' + next + ' (pair)');
-                }
-                if (next === 'color') setTimeout(paintColorLayer, 60);
-            }
+            if (currentLayer === 'color' && wandIdx === 0) { colorChainPip(0); return; }
+            // Day 00553 — wand sets: the pip cycles THIS column through the set you're in, then the
+            // charge wand (the wand for wands), then round again. Leaving a set = pip to charge.
+            var setW = (LAYER_WAND_MAP[currentLayer] || []).filter(function (w, k, a) { return a.indexOf(w) === k; });
+            var saved = columnFace[wandIdx]; columnFace[wandIdx] = null;
+            var base = wandFaceName(currentLayer, wandIdx) || (currentLayer === 'keyboard' ? null : setW[0]);
+            columnFace[wandIdx] = saved;
+            var cyc = [base].concat(setW.filter(function (w) { return w !== base; })).concat(['charge']);
+            var curF = columnFace[wandIdx] || base;
+            var nextF = cyc[(cyc.indexOf(curF) + 1) % cyc.length];
+            columnFace[wandIdx] = (nextF === base) ? null : nextF;
+            if (nextF === 'charge') renderChargeWand();
+            applyWandLayer(wandIdx, currentLayer);
+            if (nextF === 'colorchain' || nextF === 'coloradj') setTimeout(paintColorLayer, 0);
             document.dispatchEvent(new CustomEvent('rb2-layer-changed'));
-            logEvent('wand[' + wandIdx + '] → ' + next);
+            saveWandPref();
+            logEvent('wand[' + wandIdx + '] \u2192 ' + (nextF || (currentLayer + ' (default)')));
             return;
         }
         // Pull Mylar's action button.
@@ -436,7 +428,7 @@ var RuneboardII = (function () {
                 if (lbl2) {
                     var name2 = currentSubject.toUpperCase();
                     var th2 = '';
-                    for (var i2 = 0; i2 < name2.length; i2++) th2 += '<span style="color:#fff">' + name2[i2] + '</span>';
+                    for (var i2 = 0; i2 < name2.length; i2++) th2 += '<span style="color:var(--swatch-grey-11, #fff)">' + name2[i2] + '</span>';
                     lbl2.innerHTML = '<span class="rb2-noise-l"></span><span class="rb2-noise-t">' + th2 + '</span><span class="rb2-noise-r"></span>';
                 }
             }
@@ -491,6 +483,10 @@ var RuneboardII = (function () {
                         journeyDawKey(wname, sri0, swc0);
                         e.preventDefault(); return;
                     }
+                    if (wname === 'charge') { enterSetAt(sri0 * 3 + swc0); e.preventDefault(); return; }
+                    if (wname === 'elemental') { elementalKey(wandRole(swand0), sri0 * 3 + swc0); e.preventDefault(); return; }
+                    if (wandRole(swand0) === 'drill') { hcEnsure(); hcDrillInto(swc0 - 1, sri0 - 1); paintElemental(); e.preventDefault(); return; }
+                    if (wname === 'colorchain') { colorChainKey(sri0 * 3 + swc0); e.preventDefault(); return; }
                     if (wname === 'colorsel' || wname === 'colorsel2' || wname === 'colorsel3' || wname === 'colorpreview' || wname === 'coloradj') {
                         if (wname === 'colorsel') {
                             var ci = sri0 * 3 + swc0;
@@ -681,7 +677,7 @@ var RuneboardII = (function () {
                 var lbl = document.getElementById('rb2-bar-label');
                 if (lbl) {
                     var nm = 'SLAB', th = '';
-                    for (var li = 0; li < nm.length; li++) th += '<span style="color:#fff">' + nm[li] + '</span>';
+                    for (var li = 0; li < nm.length; li++) th += '<span style="color:var(--swatch-grey-11, #fff)">' + nm[li] + '</span>';
                     lbl.innerHTML = '<span class="rb2-noise-l"></span><span class="rb2-noise-t">' + th + '</span><span class="rb2-noise-r"></span>';
                 }
             }
@@ -925,7 +921,35 @@ var RuneboardII = (function () {
     }
 
     // Set subject + reset view to its default. Re-renders pane if open.
+    // What the Mylar is pointing at — the bar's label names it while it's hovered or
+    // pinned (it used to be a tip panel over the Mylar's bottom quarter); the detail
+    // line rides the bar's tooltip. Cleared on a subject change.
+    var barHint = null, barHintTimer = 0;
+    var rb2RestorePageFromPane = null;   // set when the board is built; Escape leaves fullscreen through it
+    function setBarHint(title, sub, pinned) {
+        var bar = document.getElementById('rb2-bar');
+        if (bar) bar.title = title ? title + (sub ? ' — ' + sub : '') + (pinned ? '  ◉ selected' : '') : '';
+        var next = title ? String(title).toUpperCase() : null;
+        if (next === barHint) return;
+        barHint = next;
+        clearTimeout(barHintTimer);
+        barHintTimer = setTimeout(function () { if (barFx) barFx.settle(); }, 90);
+    }
+    // The Mylar's caption strip stays only when it says something the bar doesn't —
+    // a focused Thing's name, a journey's details; a repeat of the subject is hidden.
+    function quietThreeLabels(pane) {
+        if (!pane) return;
+        var subj = String(currentSubject || '').toLowerCase();
+        var pl = String(((typeof PUCK_DEFS !== 'undefined' && PUCK_DEFS[currentSubject]) || {}).label || '').toLowerCase();
+        pane.querySelectorAll('.rb2-three-label').forEach(function (l) {
+            var t = (l.textContent || '').trim().toLowerCase();
+            var repeat = !t || t === '—' || t === subj || t === pl || t.replace(/^the /, '') === subj;
+            l.classList.toggle('rb2-label-quiet', repeat);
+        });
+    }
+
     function setSubject(subject) {
+        if (barHint) setBarHint(null);
         if (MYLAR_SUBJECTS.indexOf(subject) < 0) return;
         // Refresh hexcube nav cache on every entry so state is live.
         if (subject === 'hexcube') { hexcubeNav = null; hexcubeNavFetching = false; }
@@ -934,7 +958,7 @@ var RuneboardII = (function () {
         currentView = SUBJECT_DEFAULT_VIEW[subject];
         // In Mylar the center wand follows the subject; otherwise switch to
         // the subject's default glyph layer.
-        var pinned = (currentLayer === 'scene' || currentLayer === 'color');
+        var pinned = wandPrefPinned || (currentLayer === 'scene' || currentLayer === 'color');
         if (current === 'mylar' || current === 'mylar_solo') {
             // Control layers (scene/color) stay mounted across subject
             // changes — prev/next must not rip the wands out of your hands.
@@ -986,18 +1010,18 @@ var RuneboardII = (function () {
         '    top: 16px;',
         '    width: var(--rb2-w, 360px);',
         '    height: 62px;',
-        '    background: #111;',
-        '    border: 1.5px solid #333;',
-        '    border-radius: 14px;',
-        '    box-shadow: 0 6px 24px rgba(0,0,0,0.18);',
-        '    z-index: 101;',
+        '    background: var(--swatch-grey-2, #111);',
+        '    border: 1.5px solid #333 /* token: art */;',
+        '    border-radius: var(--radius-xl, 14px);',
+        '    box-shadow: var(--shadow-soft, 0 6px 24px rgba(0,0,0,0.18));',
+        '    z-index: calc(var(--z-sticky, 100) + 1);',
         '    opacity: 0;',
         '    overflow: hidden;',
         '    display: flex;',
         '    flex-direction: column;',
         '    box-sizing: border-box;',
         '    transform: translateY(-8px);',
-        '    font-family: "dazzle-unicase", "SF Mono", monospace;',
+        '    font-family: var(--font-family-display, "dazzle-unicase", "SF Mono", monospace);',
         '}',
         // Expanded: the Runeboard wrapper stays its normal color; the
         // body itself becomes the one sage shape that holds both the
@@ -1005,41 +1029,14 @@ var RuneboardII = (function () {
         '#rb2.expanded #rb2-body {',
         '    padding: 0;',
         '    gap: 0;',
-        '    margin: 10px;',
-        '    background: var(--swatch-ui-1a1a1a, #1a1a1a);',
+        '    margin: var(--space-2-5, 10px);',
+        '    background: var(--swatch-grey-2, #1a1a1a);',
         '    border-radius: var(--radius-2xl, 16px);',
         '    overflow: visible;',
         '    flex: 1;',
         '    display: flex;',
         '    flex-direction: column;',
         '    box-sizing: border-box;',
-        '}',
-        '#rb2-header {',
-        '    display: flex;',
-        '    align-items: center;',
-        '    justify-content: flex-end;',
-        '    padding: 0 12px;',
-        '    height: 0;',
-        '    overflow: hidden;',
-        '    flex-shrink: 0;',
-        '    cursor: grab;',
-        '    user-select: none;',
-        '    touch-action: none;',
-        '    background: inherit;',
-        '    position: relative;',
-        '    z-index: 5;',
-        '}',
-        '#rb2.morganite #rb2-header, #rb2.expanded #rb2-header, #rb2.has-mylar #rb2-header {',
-        '    height: 32px; overflow: visible;',
-        '}',
-        '#rb2.dragging #rb2-header { cursor: grabbing; }',
-        '#rb2-title {',
-        '    display: flex; align-items: center; width: 100%;',
-        '    font-size: 18px; line-height: 1; min-height: 20px;',
-        '    font-family: anuparp-dot, ui-monospace, monospace; font-weight: 400; font-style: normal;',
-        '    letter-spacing: 1.5px; text-transform: uppercase;',
-        '    min-width: 0; overflow: hidden;',
-        '    user-select: none;',
         '}',
         // 3 wand pips — one per wand column, below the keyboard
         // Title stays its normal red in every state — no dim on input.
@@ -1052,7 +1049,7 @@ var RuneboardII = (function () {
         '    display: flex;',
         '    align-items: center;',
         '    justify-content: center;',
-        '    transition: transform 0.18s ease;',
+        '    transition: transform var(--duration-normal, 0.18s) ease;',
         '}',
         '#rb2-toggle:hover { filter: brightness(1.18); }',
         '#rb2-toggle svg { width: 18px; height: 18px; display: block; }',
@@ -1062,11 +1059,11 @@ var RuneboardII = (function () {
         '    border: none;',
         '    cursor: pointer;',
         '    padding: 0;',
-        '    margin-left: 8px;',
+        '    margin-left: var(--space-2, 8px);',
         '    display: flex;',
         '    align-items: center;',
         '    justify-content: center;',
-        '    transition: transform 0.18s ease;',
+        '    transition: transform var(--duration-normal, 0.18s) ease;',
         '}',
         '#rb2-morganite-toggle:hover { filter: brightness(1.18); }',
         '#rb2-morganite-toggle:active { transform: scale(0.85); }',
@@ -1077,11 +1074,11 @@ var RuneboardII = (function () {
         '    border: none;',
         '    cursor: pointer;',
         '    padding: 0;',
-        '    margin-left: 8px;',
+        '    margin-left: var(--space-2, 8px);',
         '    display: none;',
         '    align-items: center;',
         '    justify-content: center;',
-        '    transition: transform 0.18s ease, opacity 0.18s ease;',
+        '    transition: transform var(--duration-normal, 0.18s) ease, opacity var(--duration-normal, 0.18s) ease;',
         '}',
         '#rb2.has-mylar #rb2-mylar-toggle { display: flex; }',
         '#rb2-mylar-toggle:hover { filter: brightness(1.18); }',
@@ -1091,20 +1088,20 @@ var RuneboardII = (function () {
         '    width: 12px; height: 12px;',
         '    border-radius: var(--radius-circle, 50%);',
         '    background: transparent;',
-        '    border: 1.5px solid var(--swatch-ui-c62828, #c62828);',
+        '    border: 1.5px solid var(--swatch-grey-6, #c62828) /* token: art */;',
         '    cursor: pointer;',
         '    padding: 0;',
-        '    margin-right: 8px;',
-        '    transition: background 0.18s ease;',
+        '    margin-right: var(--space-2, 8px);',
+        '    transition: background var(--duration-normal, 0.18s) ease;',
         '}',
-        '#rb2-collapse:hover { background: var(--swatch-ui-c62828, #c62828); }',
-        '#rb2-collapse { transition: transform 0.18s ease, background 0.18s ease; }',
+        '#rb2-collapse:hover { background: var(--swatch-grey-6, #c62828); }',
+        '#rb2-collapse { transition: transform var(--duration-normal, 0.18s) ease, background var(--duration-normal, 0.18s) ease; }',
         '#rb2-collapse:active { transform: scale(0.85); }',
-        '#rb2.expanded #rb2-collapse { border-color: var(--swatch-ui-ffb4b4, #ffb4b4); }',
+        '#rb2.expanded #rb2-collapse { border-color: var(--swatch-grey-9, #ffb4b4); }',
         '.rb2-wand-pips {',
         '    display: flex; width: 100%;',
-        '    gap: calc(4px + var(--wand-gap, 0px));',
-        '    margin-top: 4px; padding: 2px 0;',
+        '    gap: calc(var(--space-1, 4px) + var(--wand-gap, 0px));',
+        '    margin-top: var(--space-1, 4px); padding: var(--space-0-5, 2px) 0;',
         '}',
         '.rb2-wand-pip {',
         '    flex: 1; display: flex; justify-content: center; cursor: pointer; touch-action: manipulation; min-height: 18px; align-items: center;',
@@ -1112,42 +1109,48 @@ var RuneboardII = (function () {
         '.rb2-wand-pip::after {',
         '    content: ""; display: block;',
         '    width: 5px; height: 5px; border-radius: var(--radius-circle, 50%);',
-        '    background: var(--pip-color, var(--swatch-ui-00e84c, #00e84c));',
-        '    box-shadow: 0 0 4px var(--pip-color, var(--swatch-ui-00e84c, #00e84c));',
+        '    background: var(--pip-color, var(--swatch-grey-9, #00e84c));',
+        '    box-shadow: 0 0 4px var(--pip-color, var(--swatch-grey-9, #00e84c)) /* token: art */;',
         '    opacity: 0.55;',
-        '    transition: background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;',
+        '    transition: background var(--duration-normal, 0.2s) ease, box-shadow var(--duration-normal, 0.2s) ease, opacity var(--duration-normal, 0.2s) ease;',
         '}',
-        '.rb2-wand-pip.active::after { background: var(--swatch-terminal-cursor, #888888); box-shadow: 0 0 5px #fff, 0 0 10px #fff8; opacity: 1; }',
+        '.rb2-wand-pip.active::after { background: var(--swatch-terminal-cursor, #888888); box-shadow: 0 0 5px #fff, 0 0 10px #fff8 /* token: art */; opacity: 1; }',
         '.rb2-wand-pip:hover::after { opacity: 0.85; }',
+        // Reading label — e.g. "hexcube" / "drill" beside the pip dot.
+        '.rb2-wand-pip:not([data-role=""])::before { content: attr(data-role); margin-right: var(--space-1, 4px);',
+        '    font-size: var(--font-size-2xs, 10px); line-height: 1; letter-spacing: var(--tracking-wide, 0.5px);',
+        '    color: var(--pip-color, var(--swatch-grey-9, #888)); opacity: 0.75; text-transform: lowercase; }',
         // Key surface
         '.rb2-pane-morganite {',
         '    display: none;',
         '    flex-direction: column;',
-        '    gap: 4px;',
-        '    padding: 6px 6px 4px;',
-        '    background: var(--swatch-ui-1a1a1a, #1a1a1a);',
+        '    gap: var(--space-1, 4px);',
+        '    padding: var(--space-1-5, 6px) var(--space-1-5, 6px) var(--space-1, 4px);',
+        '    background: var(--swatch-grey-2, #1a1a1a);',
         '}',
         // Body — floating input container
         '#rb2-body {',
         '    display: none;',
         '    opacity: 0;',
-        '    margin: 8px 6px 0;',
-        '    background: var(--swatch-ui-1a1a1a, #1a1a1a);',
+        '    margin: var(--space-2, 8px) var(--space-1-5, 6px) 0;',
+        '    background: var(--swatch-grey-2, #1a1a1a);',
         '    border-radius: var(--radius-xl, 12px);',
-        '    box-shadow: 0 4px 16px rgba(0,0,0,0.22), 0 1px 4px rgba(0,0,0,0.12);',
+        '    box-shadow: 0 4px 16px rgba(0,0,0,0.22), 0 1px 4px rgba(0,0,0,0.12) /* token: art */;',
         '}',
         // Wand groups: keys are fixed squares/bricks (--key-w/--key-h set by
         // applyWidth); once keys hit their brick cap the leftover width goes
         // into the space BETWEEN wands (space-between), not into the keys.
-        '.rb2-row { display: flex; gap: calc(4px + var(--wand-gap, 0px)); width: 100%; justify-content: space-between; }',
-        '.rb2-wand { display: flex; flex: 0 1 auto; gap: calc(4px + var(--key-gap, 0px)); justify-content: center; }',
+        '.rb2-row { display: flex; gap: calc(var(--space-1, 4px) + var(--wand-gap, 0px)); width: 100%; justify-content: space-between; }',
+        '.rb2-wand { display: flex; flex: 0 1 auto; gap: calc(var(--space-1, 4px) + var(--key-gap, 0px)); justify-content: center; }',
         // Side resize handle — right edge
         '.rb2-side-handle {',
         '    position: absolute; top: 15%; right: 0; width: 5px; height: 70%;',
-        '    cursor: ew-resize; border-radius: 0 3px 3px 0;',
-        '    background: rgba(39,39,39,0.0); transition: background 0.15s ease;',
+        '    cursor: ew-resize; border-radius: 0 var(--radius-sm, 3px) var(--radius-sm, 3px) 0;',
+        '    background: transparent; transition: background var(--duration-fast, 0.15s) ease;',
         '}',
-        '.rb2-side-handle:hover { background: rgba(255,255,255,0.12); }',
+        '.rb2-side-handle:hover { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 12%, transparent); }',
+        // …and the left edge, mirrored: pulling it widens leftward, the right edge stays put.
+        '.rb2-side-handle.rb2-side-left { right: auto; left: 0; border-radius: var(--radius-sm, 3px) 0 0 var(--radius-sm, 3px); }',
         // Corner handle — sits at right end of the bottom strip
         '.rb2-corner-handle {',
         '    position: absolute; bottom: 0; right: 0;',
@@ -1155,10 +1158,10 @@ var RuneboardII = (function () {
         '}',
         '.rb2-corner-handle::after {',
         '    content: ""; position: absolute; right: 6px; bottom: 4px;',
-        '    width: 14px; height: 2px; border-radius: 1px;',
-        '    background: rgba(39,39,39,0.18); transition: background 0.15s ease;',
+        '    width: 14px; height: 2px; border-radius: var(--radius-xs, 1px);',
+        '    background: color-mix(in srgb, var(--swatch-grey-3, #272727) 18%, transparent); transition: background var(--duration-fast, 0.15s) ease;',
         '}',
-        '.rb2-corner-handle:hover::after { background: rgba(255,255,255,0.25); }',
+        '.rb2-corner-handle:hover::after { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 25%, transparent); }',
         // Placeholder — needed so the next string concat works
         '.rb2-row-placeholder { display: none; }',
         '.rb2-key {',
@@ -1166,28 +1169,28 @@ var RuneboardII = (function () {
         '    min-width: 26px;',
         '    width: var(--key-w, 34px);',
         '    height: var(--key-h, 34px);',
-        '    background: color-mix(in srgb, var(--wand-color, var(--swatch-ui-1f2622, #1f2622)) 12%, var(--swatch-ui-1f2622, #1f2622));',
-        '    border: 1px solid color-mix(in srgb, var(--wand-color, var(--swatch-ui-3a4a42, #3a4a42)) 30%, var(--swatch-ui-3a4a42, #3a4a42));',
+        '    background: color-mix(in srgb, var(--wand-color, var(--swatch-grey-3, #1f2622)) 12%, var(--swatch-grey-3, #1f2622));',
+        '    border: var(--border-thin, 1px) solid color-mix(in srgb, var(--wand-color, var(--swatch-grey-4, #3a4a42)) 30%, var(--swatch-grey-4, #3a4a42));',
         '    border-radius: var(--radius-lg, 8px);',
         '    display: flex;',
         '    align-items: center;',
         '    justify-content: center;',
-        '    font-size: 11px;',
+        '    font-size: var(--font-size-caption, 11px);',
         '    color: var(--swatch-page-text, #888888);',
         '}',
-        '.rb2-key.mod { flex: 1.2; width: auto; font-size: 9px; color: var(--swatch-ui-8a9a90, #8a9a90); background: var(--swatch-ui-1a2220, #1a2220); border-color: var(--swatch-ui-2e3e38, #2e3e38); }',
-        '#rb2.expanded .rb2-key { background: var(--swatch-ui-1f2622, #1f2622); border-color: var(--swatch-ui-3a4a42, #3a4a42); color: var(--swatch-page-text, #888888); }',
-        '#rb2.expanded .rb2-key.mod { background: var(--swatch-ui-1a2220, #1a2220); color: var(--swatch-ui-8a9a90, #8a9a90); }',
-        '.rb2-key i.ph-light, .rb2-key i.ph-fill { font-size: 21px; line-height: 1; }',
+        '.rb2-key.mod { flex: 1.2; width: auto; font-size: var(--font-size-xs, 9px); color: var(--color-067_05-0_023-158_3, #8a9a90); background: var(--swatch-grey-3, #1a2220); border-color: var(--swatch-grey-4, #2e3e38); }',
+        '#rb2.expanded .rb2-key { background: var(--swatch-grey-3, #1f2622); border-color: var(--swatch-grey-4, #3a4a42); color: var(--swatch-page-text, #888888); }',
+        '#rb2.expanded .rb2-key.mod { background: var(--swatch-grey-3, #1a2220); color: var(--color-067_05-0_023-158_3, #8a9a90); }',
+        '.rb2-key i.ph-light, .rb2-key i.ph-fill { font-size: var(--font-size-lg, 21px); line-height: 1; }',
         '.rb2-key .rb2-glyph { width: 21px; height: 21px; display: block; }',
         // 2-triangle coord glyph is wider than the single-tri/circle.
         '.rb2-key .rb2-glyph.rb2-coord { width: 32px; height: 21px; }',
         // DAW Unicode glyphs — astronomical symbols benefit from a
         // symbol-aware font fallback and a slight bump in size.
         '.rb2-key .rb2-daw {',
-        '    font-size: 22px;',
+        '    font-size: var(--font-size-lg, 22px);',
         '    line-height: 1;',
-        '    font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "Noto Sans Symbols", sans-serif;',
+        '    font-family: var(--font-family-symbols, "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "Noto Sans Symbols", sans-serif);',
         '}',
         // Composer is a region inside the body shape — no separate
         // background box. The body itself is the sage "input" surface;
@@ -1196,10 +1199,10 @@ var RuneboardII = (function () {
         '    background: transparent;',
         '    min-height: 36px;',
         '    max-height: 80px;',
-        '    padding: 8px 12px;',
-        '    color: var(--swatch-ui-dde8e4, #dde8e4);',
-        '    font-family: ui-monospace, monospace;',
-        '    font-size: 13px;',
+        '    padding: var(--space-2, 8px) var(--space-3, 12px);',
+        '    color: var(--swatch-grey-10, #dde8e4);',
+        '    font-family: var(--font-family-system-mono, ui-monospace, monospace);',
+        '    font-size: var(--font-size-sm, 13px);',
         '    line-height: 1.4;',
         '    outline: none;',
         '    display: block;',
@@ -1209,62 +1212,55 @@ var RuneboardII = (function () {
         '}',
         '.rb2-composer:empty::before {',
         '    content: attr(data-placeholder);',
-        '    color: var(--swatch-ui-8a9a90, #8a9a90);',
+        '    color: var(--color-067_05-0_023-158_3, #8a9a90);',
         '    pointer-events: none;',
         '}',
-        // Input row — glyph-mode button + composer, side by side.
+        // Input row — the composer, full width.
         '.rb2-input-row { display: flex; align-items: flex-start; width: 100%; }',
         '.rb2-input-row .rb2-composer { flex: 1; min-width: 0; }',
-        '#rb2-glyph {',
-        '    flex: none; width: 28px; min-height: 36px;',
-        '    background: transparent; border: none; cursor: pointer;',
-        '    font-family: ui-monospace, monospace; font-size: 16px; line-height: 1;',
-        '    color: var(--swatch-ui-6ec6e0, #6ec6e0); padding: 8px 0; user-select: none;',
-        '}',
-        '#rb2-glyph:hover { opacity: 0.8; }',
         // Live-hydrated repost source (fetched from Bluesky AppView).
-        '.rb2-rt-source { margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--swatch-ui-3a4a42, #3a4a42); background: rgba(255,255,255,0.03); border-radius: var(--radius-md, 6px); font-size: 12px; color: #cdd; }',
-        '.rb2-rt-author { font-weight: 600; color: #8ad; margin-bottom: 3px; }',
+        '.rb2-rt-source { margin-top: var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-2-5, 10px); border-left: var(--border-thick, 2px) solid var(--swatch-grey-4, #3a4a42); background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 3%, transparent); border-radius: var(--radius-md, 6px); font-size: var(--font-size-caption, 12px); color: var(--swatch-grey-10, #cdd); }',
+        '.rb2-rt-author { font-weight: var(--font-weight-semibold, 600); color: var(--color-073_19-0_083-258_3, #8ad); margin-bottom: var(--space-0-5, 3px); }',
         '.rb2-rt-text { white-space: pre-wrap; line-height: 1.4; }',
-        '.rb2-rt-img { display: block; max-width: 100%; border-radius: var(--radius-md, 6px); margin-top: 6px; }',
-        '#rb2-rel-wisp { position: absolute; z-index: 88; pointer-events: none; box-sizing: border-box;',
-        '    border: 2px solid var(--swatch-ui-7fd4ff, #7fd4ff); border-radius: var(--radius-xl, 10px); box-shadow: 0 0 14px rgba(195,195,195,0.55); display: none; }',
+        '.rb2-rt-img { display: block; max-width: 100%; border-radius: var(--radius-md, 6px); margin-top: var(--space-1-5, 6px); }',
+        '#rb2-rel-wisp { position: absolute; z-index: calc(var(--z-sticky, 100) - 12); pointer-events: none; box-sizing: border-box;',
+        '    border: var(--border-thick, 2px) solid var(--swatch-grey-9, #7fd4ff); border-radius: var(--radius-xl, 10px); box-shadow: 0 0 14px rgba(195,195,195,0.55) /* token: art */; display: none; }',
         '#rb2-rel-blip { position: fixed; right: 10px; display: none; align-items: center; justify-content: center;',
-        '    width: 26px; height: 26px; border-radius: var(--radius-circle, 50%); background: rgba(195,195,195,0.92); color: var(--swatch-ui-06283a, #06283a);',
-        '    border: 1px solid rgba(195,195,195,0.5); font: 700 13px ui-monospace,monospace; cursor: pointer; z-index: 92; }',
+        '    width: 26px; height: 26px; border-radius: var(--radius-circle, 50%); background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 92%, transparent); color: var(--swatch-grey-3, #06283a);',
+        '    border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 50%, transparent); font: 700 13px ui-monospace,monospace; cursor: pointer; z-index: calc(var(--z-sticky, 100) - 8); }',
         '#rb2-rel-blip.rb2-blip-top { top: 40px; }',
         '#rb2-rel-blip.rb2-blip-bottom { bottom: 116px; }',
-        '.bp-item.rb2-rel-dim { filter: brightness(0.2) grayscale(0.5); opacity: 0.8; transition: filter 0.35s ease, opacity 0.35s ease; }',
-        '.bp-item.rb2-rel-glow { opacity: 1; box-shadow: 0 0 0 2px var(--swatch-ui-7fd4ff, #7fd4ff), 0 0 14px rgba(195,195,195,0.6); border-radius: var(--radius-lg, 8px); transition: box-shadow 0.25s ease, opacity 0.25s ease; }',
-        '.rb2-rt-wrap { padding: 4px; }',
-        '.rb2-rt-banner { font-size: 12px; color: var(--swatch-ui-8a9a90, #8a9a90); margin-bottom: 6px; letter-spacing: 0.3px; }',
-        '.rb2-rt-kind { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--swatch-ui-7a8a80, #7a8a80); }',
-        '.rb2-rt-title { font-size: 13px; color: #dfe; }',
-        '.rb2-rt-body { margin-top: 4px; font-size: 11px; color: #9ab; white-space: pre-wrap; }',
-        '.rb2-rt-profile { display: flex; gap: 8px; align-items: flex-start; }',
+        '.bp-item.rb2-rel-dim { filter: brightness(0.2) grayscale(0.5); opacity: 0.8; transition: filter var(--duration-slow, 0.35s) ease, opacity var(--duration-slow, 0.35s) ease; }',
+        '.bp-item.rb2-rel-glow { opacity: 1; box-shadow: 0 0 0 2px var(--swatch-grey-9, #7fd4ff), 0 0 14px rgba(195,195,195,0.6) /* token: art */; border-radius: var(--radius-lg, 8px); transition: box-shadow var(--duration-normal, 0.25s) ease, opacity var(--duration-normal, 0.25s) ease; }',
+        '.rb2-rt-wrap { padding: var(--space-1, 4px); }',
+        '.rb2-rt-banner { font-size: var(--font-size-caption, 12px); color: var(--color-067_05-0_023-158_3, #8a9a90); margin-bottom: var(--space-1-5, 6px); letter-spacing: var(--tracking-wide, 0.3px); }',
+        '.rb2-rt-kind { font-size: var(--font-size-xs, 10px); text-transform: uppercase; letter-spacing: var(--tracking-wide, 0.5px); color: var(--swatch-grey-7, #7a8a80); }',
+        '.rb2-rt-title { font-size: var(--font-size-sm, 13px); color: var(--color-097_11-0_042-164_0, #dfe); }',
+        '.rb2-rt-body { margin-top: var(--space-1, 4px); font-size: var(--font-size-caption, 11px); color: var(--color-073_03-0_031-248_3, #9ab); white-space: pre-wrap; }',
+        '.rb2-rt-profile { display: flex; gap: var(--space-2, 8px); align-items: flex-start; }',
         '.rb2-rt-avatar { width: 36px; height: 36px; border-radius: var(--radius-circle, 50%); flex: 0 0 auto; }',
-        '.rb2-rt-name { font-size: 13px; color: #dfe; }',
-        '.rb2-rt-handle { font-size: 11px; color: var(--swatch-ui-8a9a90, #8a9a90); }',
-        '.rb2-rt-bio { margin-top: 4px; font-size: 11px; color: #9ab; }',
-        '#rb2.expanded .rb2-pane-morganite { padding: 6px 6px 4px; }',
-        '#rb2.expanded .rb2-key { border-color: var(--swatch-ui-3a4a42, #3a4a42); }',
+        '.rb2-rt-name { font-size: var(--font-size-sm, 13px); color: var(--color-097_11-0_042-164_0, #dfe); }',
+        '.rb2-rt-handle { font-size: var(--font-size-caption, 11px); color: var(--color-067_05-0_023-158_3, #8a9a90); }',
+        '.rb2-rt-bio { margin-top: var(--space-1, 4px); font-size: var(--font-size-caption, 11px); color: var(--color-073_03-0_031-248_3, #9ab); }',
+        '#rb2.expanded .rb2-pane-morganite { padding: var(--space-1-5, 6px) var(--space-1-5, 6px) var(--space-1, 4px); }',
+        '#rb2.expanded .rb2-key { border-color: var(--swatch-grey-4, #3a4a42); }',
         // Mylar + Input working state: the composer rides as a sage pill between
         // the mylar pane and the keyboard (the .expanded sage-box does not apply).
-        '#rb2.has-input:not(.expanded) #rb2-body { flex: none; margin: 0 10px 8px; }',
-        '#rb2.has-input:not(.expanded) .rb2-composer { background: var(--swatch-ui-1a1a1a, #1a1a1a); border-radius: var(--radius-xl, 12px); }',
+        '#rb2.has-input:not(.expanded) #rb2-body { flex: none; margin: 0 var(--space-2-5, 10px) var(--space-2, 8px); }',
+        '#rb2.has-input:not(.expanded) .rb2-composer { background: var(--swatch-grey-2, #1a1a1a); border-radius: var(--radius-xl, 12px); }',
         // Mylar (output) pane — sibling of the input box, lives in
         // the Runeboard's outer surface below the keyboard. Matches
         // the input box's footprint exactly: same width, same height.
         '.rb2-pane-mylar {',
         '    display: none;',
-        '    margin: 8px 6px 4px;',
-        '    background: var(--swatch-ui-0f0f0f, #0f0f0f);',
-        '    color: var(--hex-fg, var(--swatch-ui-dde8e4, #dde8e4));',
+        '    margin: var(--space-2, 8px) var(--space-1-5, 6px) var(--space-1, 4px);',
+        '    background: var(--swatch-grey-2, #0f0f0f);',
+        '    color: var(--hex-fg, var(--swatch-grey-10, #dde8e4));',
         '    border-radius: var(--radius-2xl, 16px);',
-        '    box-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.4);',
+        '    box-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.4) /* token: art */;',
         '    padding: 0;',
-        '    font-family: ui-monospace, monospace;',
-        '    font-size: 12px;',
+        '    font-family: var(--font-family-system-mono, ui-monospace, monospace);',
+        '    font-size: var(--font-size-caption, 12px);',
         '    line-height: 1.6;',
         '    overflow-y: auto;',
         '    overscroll-behavior: contain;',
@@ -1279,33 +1275,33 @@ var RuneboardII = (function () {
         '.rb2-mylar-head-bar {',
         '    position: sticky;',
         '    top: 0;',
-        '    background: rgba(15,15,15,0.88);',
+        '    background: color-mix(in srgb, var(--swatch-grey-2, #0f0f0f) 88%, transparent);',
         '    backdrop-filter: blur(6px);',
         '    -webkit-backdrop-filter: blur(6px);',
-        '    padding: 7px 10px;',
+        '    padding: var(--space-1-5, 7px) var(--space-2-5, 10px);',
         '    display: flex;',
         '    align-items: center;',
         '    flex-wrap: nowrap;',
-        '    gap: 6px;',
-        '    z-index: 10;',
-        '    border-radius: 16px 16px 0 0;',
-        '    border-bottom: 1px solid rgba(255,255,255,0.06);',
+        '    gap: var(--space-1-5, 6px);',
+        '    z-index: var(--z-dropdown, 10);',
+        '    border-radius: var(--radius-2xl, 16px) var(--radius-2xl, 16px) 0 0;',
+        '    border-bottom: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 6%, transparent);',
         '    justify-content: space-between;',
         '}',
         '.rb2-mylar-content {',
-        '    padding: 6px 12px 10px;',
-        '    font-size: 13px;',
+        '    padding: var(--space-1-5, 6px) var(--space-3, 12px) var(--space-2-5, 10px);',
+        '    font-size: var(--font-size-sm, 13px);',
         '}',
         // Persistent floating bar — always visible from morganite state up,
         // sits between keyboard and mylar, elevated z-index so it floats above both
         '#rb2-bar {',
         '    display: flex; order: -1;',
-        '    margin: 6px; padding: 5px 14px 8px;',
-        '    background: var(--swatch-ui-0d0d0d, #0d0d0d);',
+        '    margin: var(--space-1-5, 6px); padding: var(--space-1, 5px) var(--space-3-5, 14px) var(--space-2, 8px);',
+        '    background: var(--swatch-grey-2, #0d0d0d);',
         '    border-radius: var(--radius-xl, 10px);',
         '    box-shadow: var(--shadow-1, 0 4px 16px rgba(0,0,0,0.5));',
-        '    z-index: 20; position: relative;',
-        '    flex-direction: column; gap: 3px;',
+        '    z-index: calc(var(--z-dropdown, 10) + 10); position: relative;',
+        '    flex-direction: column; gap: var(--space-0-5, 3px);',
         '    cursor: grab;',
         '}',
         '#rb2.dragging #rb2-bar { cursor: grabbing; }',
@@ -1313,32 +1309,46 @@ var RuneboardII = (function () {
         '#rb2-bar-top { display: none; }',
         '#rb2.morganite #rb2-bar-top, #rb2.expanded #rb2-bar-top, #rb2.has-mylar #rb2-bar-top { display: flex; }',
         // Top row: LED + dots + state icon
-        '#rb2-bar-top { display: flex; align-items: center; gap: 6px; width: 100%; touch-action: manipulation; }',
+        '#rb2-bar-top { display: flex; align-items: center; gap: var(--space-1-5, 6px); width: 100%; touch-action: manipulation; }',
         '#rb2-bar-top .rb2-layer-pill { flex: 1; }',
+        // Day 00556: the scene set's pill wand already holds the dot interface as a 3×3, so the
+        // bar's dots (and their view pill) are hidden for now — the label and the mode toggle
+        // share one row. Remove these lines to bring the dots back.
+        '#rb2-bar-top .rb2-layer-pill { display: none; }',
+        '#rb2-bar { flex-direction: row; align-items: center; gap: var(--space-2, 8px); padding: var(--space-1-5, 6px) var(--space-2, 8px); }',
+        // A spacer the toggle's width on the left keeps the label centered on the bar.
+        '#rb2-bar::before { content: ""; flex: none; width: 20px; }',
+        '#rb2-bar #rb2-bar-label { flex: 1; width: auto; }',
+        '#rb2-bar #rb2-bar-top { width: auto; flex: none; }',
         // Bottom row: departure-board label with noise on both sides
         '#rb2-bar-label {',
         '    display: flex; align-items: center; width: 100%;',
-        '    font-size: 20px; line-height: 1; min-height: 20px;',
-        '    font-family: anuparp-dot, ui-monospace, monospace; font-weight: 400; font-style: normal;',
-        '    letter-spacing: 1.5px; text-transform: uppercase; pointer-events: none;',
+        '    font-size: var(--font-size-lg, 20px); line-height: 1; min-height: 20px;',
+        '    font-family: var(--font-family-dot, anuparp-dot, ui-monospace, monospace); font-weight: var(--font-weight-normal, 400); font-style: normal;',
+        '    letter-spacing: var(--tracking-wider, 1.5px); text-transform: uppercase; pointer-events: none;',
         '    min-width: 0; overflow: hidden;',
         '}',
+        // Sides are flex rows so overflow spills OUTWARD on both: the left
+        // packs to its right edge (overflowing left), the right packs left.
         '.rb2-noise-l { flex: 1; overflow: hidden; white-space: nowrap; min-width: 0;',
-        '    text-align: right; opacity: 0.85; }',
+        '    display: flex; justify-content: flex-end; opacity: 0.85; }',
         '.rb2-noise-r { flex: 1; overflow: hidden; white-space: nowrap; min-width: 0;',
-        '    opacity: 0.85; }',
-        '.rb2-noise-t { flex-shrink: 0; padding: 0 8px; white-space: nowrap; }',
+        '    display: flex; justify-content: flex-start; opacity: 0.85; }',
+        '.rb2-noise-t { flex-shrink: 0; padding: 0 var(--space-2, 8px); white-space: nowrap; }',
+        // Fixed-width cells: glyph churn never reflows the bar.
+        '.rb2-cell { display: inline-block; text-align: center; overflow: visible; }',
+        '.rb2-noise-l .rb2-cell, .rb2-noise-r .rb2-cell { width: 0.75em; flex-shrink: 0; }',
         // LED toggle
         '#rb2-led {',
         '    width: 8px; height: 8px; border-radius: var(--radius-circle, 50%); flex-shrink: 0;',
         '    border: none; padding: 0; cursor: pointer; touch-action: manipulation;',
-        '    transition: background 0.2s ease, box-shadow 0.2s ease;',
-        '    background: var(--swatch-ui-d4c84c, #d4c84c);',
-        '    box-shadow: 0 0 5px var(--swatch-ui-d4c84c, #d4c84c), 0 0 10px var(--swatch-ui-d4c84c, #d4c84c)88;',
+        '    transition: background var(--duration-normal, 0.2s) ease, box-shadow var(--duration-normal, 0.2s) ease;',
+        '    background: var(--swatch-grey-9, #d4c84c);',
+        '    box-shadow: 0 0 5px var(--swatch-grey-9, #d4c84c), 0 0 10px var(--swatch-grey-9, #d4c84c)88 /* token: art */;',
         '}',
         '#rb2-led.off {',
-        '    background: var(--swatch-ui-8844bb, #8844bb);',
-        '    box-shadow: 0 0 4px var(--swatch-ui-8844bb, #8844bb)88, 0 0 8px var(--swatch-ui-8844bb, #8844bb)44;',
+        '    background: var(--swatch-grey-6, #8844bb);',
+        '    box-shadow: 0 0 4px var(--swatch-grey-6, #8844bb)88, 0 0 8px var(--swatch-grey-6, #8844bb)44 /* token: art */;',
         '}',
         // (Fullscreen toggle now lives inside the view pill — see .rb2-dot-fs)
         // Fullscreen mylar overlay — rendered as a body-level div to escape
@@ -1347,38 +1357,39 @@ var RuneboardII = (function () {
         '    display: block;',
         '    position: fixed;',
         '    inset: 0;',
-        '    z-index: 9990;',
+        '    z-index: calc(var(--z-top, 9999) - 9);',
         '    overflow: hidden;',
         '    padding: 0;',
         '    box-sizing: border-box;',
-        '    background: var(--swatch-ui-0b0303, #0b0303);',
+        '    background: var(--swatch-grey-1, #0b0303);',
         '    border-radius: 0;',
-        '    color: var(--swatch-ui-c8d8d0, #c8d8d0);',
-        '    font-family: "dazzle-unicase", "SF Mono", monospace;',
+        '    color: var(--swatch-grey-10, #c8d8d0);',
+        '    font-family: var(--font-family-display, "dazzle-unicase", "SF Mono", monospace);',
         '}',
-        'html.bp-palette-light #rb2-mylar-fs { background: var(--swatch-ui-f5f5f5, #f5f5f5); }',
+        'html.bp-palette-light #rb2-mylar-fs { background: var(--swatch-grey-11, #f5f5f5); }',
         // The world canvas always fills the overlay — the render loop keeps
         // the buffer in sync, CSS keeps the element stretched (inline sizes
         // from the initial setSize would otherwise stick at open-time px).
         '#rb2-mylar-fs canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }',
         // Keep #rb2 above the overlay so the fs button stays clickable
-        'body.rb2-fs #rb2 { z-index: 9999; }',
+        'body.rb2-fs #rb2 { z-index: var(--z-top, 9999); }',
         'body.rb2-fs { overflow: hidden; }',
         // Swap: page content scaled into the in-runeboard pane while fullscreen is active
         '.rb2-fs-swap { width: 100%; height: 100%; overflow: hidden; position: relative; }',
         '.rb2-fs-swap-inner { position: absolute; top: 0; left: 0; pointer-events: none; transform-origin: top left; }',
-        // Bottom handle strip — always visible when runeboard is open, full width
+        // Bottom handle strip — only while the Mylar is up (it resizes the Mylar; without one
+        // it had nothing to pull), full width
         '.rb2-mylar-handle { display: none; }',
-        '#rb2.morganite .rb2-mylar-handle, #rb2.expanded .rb2-mylar-handle, #rb2.has-mylar .rb2-mylar-handle {',
+        '#rb2.has-mylar .rb2-mylar-handle {',
         '    height: 14px; display: flex; align-items: center; justify-content: center;',
         '    margin: 0; cursor: ns-resize; position: relative;',
         '}',
         '.rb2-mylar-handle::before {',
         '    content: ""; display: block; width: 32px; height: 2px;',
-        '    border-radius: 1px; background: rgba(255,255,255,0.15);',
-        '    transition: background 0.15s ease;',
+        '    border-radius: var(--radius-xs, 1px); background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 15%, transparent);',
+        '    transition: background var(--duration-fast, 0.15s) ease;',
         '}',
-        '.rb2-mylar-handle:hover::before { background: rgba(255,255,255,0.3); }',
+        '.rb2-mylar-handle:hover::before { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 30%, transparent); }',
         // Subject pill — widest by chip count; shares grow space with
         // glyph pill, scrolls inside if too narrow.
         // Subject pill — clip window. The inner tape slides via translateX;
@@ -1386,8 +1397,8 @@ var RuneboardII = (function () {
         // Active subject glyph — inline in head bar, hover shows name via title
         '.rb2-mylar-subject-glyph {',
         '    display: flex; align-items: center; justify-content: center;',
-        '    color: var(--swatch-ui-e5734a, #e5734a); flex-shrink: 0; cursor: default;',
-        '    opacity: 0.8; transition: opacity 0.15s ease;',
+        '    color: var(--swatch-grey-7, #e5734a); flex-shrink: 0; cursor: default;',
+        '    opacity: 0.8; transition: opacity var(--duration-fast, 0.15s) ease;',
         '}',
         '.rb2-mylar-subject-glyph:hover { opacity: 1; }',
         '.rb2-mylar-subject-glyph svg { width: 12px; height: 12px; display: block; }',
@@ -1396,7 +1407,7 @@ var RuneboardII = (function () {
         // morganite pane is shown (set in transitionTo).
         // Dot-pill row — dots in compressed (bar-top hidden), pills on reveal
         '.rb2-layer-pill { flex: 1; display: inline-flex; align-items: center; padding: 0; background: transparent; min-height: 0; box-shadow: none; border-radius: 0; }',
-        '.rb2-led-row { display: inline-flex; align-items: center; gap: 3px; flex-wrap: nowrap; }',
+        '.rb2-led-row { display: inline-flex; align-items: center; gap: var(--space-0-5, 3px); flex-wrap: nowrap; }',
         // Each cell is a small pill; pip is hidden (cell IS the pill)
         // Subject dots — macOS-dock style. The cell is a stable hit
         // area; the pip is the visible dot that the dock effect scales.
@@ -1406,263 +1417,259 @@ var RuneboardII = (function () {
         '    display: flex; align-items: center; justify-content: center;',
         '    cursor: pointer; flex-shrink: 0; background: transparent;',
         '    position: relative;',
-        '    transition: transform 0.08s ease-out;',
+        '    transition: transform 0.08s ease-out /* token: art */;',
         '    will-change: transform;',
         '}',
         '.rb2-led-pip {',
         '    display: block; width: 9px; height: 9px; border-radius: var(--radius-circle, 50%);',
-        '    transition: transform 0.08s ease-out, background 0.15s ease;',
+        '    transition: transform 0.08s ease-out, background 0.15s ease /* token: art */;',
         '    will-change: transform;',
         '}',
         // Category colors — dim inactive dots
-        '.rb2-led-cell.led-portal .rb2-led-pip { background: var(--swatch-ui-1e2d3f, #1e2d3f); }',
-        '.rb2-led-cell.led-cosmo  .rb2-led-pip { background: var(--swatch-ui-3a1c0c, #3a1c0c); }',
-        '.rb2-led-cell.led-layer  .rb2-led-pip { background: var(--swatch-ui-1a2e18, #1a2e18); }',
-        '.rb2-led-cell.led-linked .rb2-led-pip { background: var(--swatch-ui-2a1e42, #2a1e42); }',
-        '.rb2-led-cell.active .rb2-led-pip { background: #fff; box-shadow: 0 0 4px #fff, 0 0 8px #fffc; }',
+        '.rb2-led-cell.led-portal .rb2-led-pip { background: var(--swatch-grey-3, #1e2d3f); }',
+        '.rb2-led-cell.led-cosmo  .rb2-led-pip { background: var(--swatch-grey-3, #3a1c0c); }',
+        '.rb2-led-cell.led-layer  .rb2-led-pip { background: var(--swatch-grey-3, #1a2e18); }',
+        '.rb2-led-cell.led-linked .rb2-led-pip { background: var(--swatch-grey-3, #2a1e42); }',
+        '.rb2-led-cell.active .rb2-led-pip { background: var(--swatch-grey-11, #fff); box-shadow: 0 0 4px #fff, 0 0 8px #fffc /* token: art */; }',
         // Hover brightens the dot
-        '.rb2-led-cell.led-portal:hover .rb2-led-pip { background: var(--swatch-ui-2d4060, #2d4060); }',
-        '.rb2-led-cell.led-cosmo:hover  .rb2-led-pip { background: var(--swatch-ui-5a2e14, #5a2e14); }',
-        '.rb2-led-cell.led-layer:hover  .rb2-led-pip { background: var(--swatch-ui-2a4a28, #2a4a28); }',
-        '.rb2-led-cell.led-linked:hover .rb2-led-pip { background: var(--swatch-ui-3d2a66, #3d2a66); }',
+        '.rb2-led-cell.led-portal:hover .rb2-led-pip { background: var(--swatch-grey-4, #2d4060); }',
+        '.rb2-led-cell.led-cosmo:hover  .rb2-led-pip { background: var(--swatch-grey-4, #5a2e14); }',
+        '.rb2-led-cell.led-layer:hover  .rb2-led-pip { background: var(--swatch-grey-4, #2a4a28); }',
+        '.rb2-led-cell.led-linked:hover .rb2-led-pip { background: var(--swatch-grey-4, #3d2a66); }',
         // Cosmostack-synced dots — each subject carries its division
         // core via --dot-color (see SUBJECT_DOT_COLORS / PUCK_DEFS).
-        '.rb2-led-cell.led-tinted .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 45%, var(--swatch-ui-161a18, #161a18)); }',
-        '.rb2-led-cell.led-tinted:hover .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 80%, var(--swatch-ui-161a18, #161a18)); }',
-        '.rb2-led-cell.led-tinted.active .rb2-led-pip { background: var(--dot-color); box-shadow: 0 0 4px var(--dot-color), 0 0 9px color-mix(in srgb, var(--dot-color) 75%, transparent); }',
-        '.rb2-dot-pill.led-tinted { background: color-mix(in srgb, var(--dot-color) 36%, var(--swatch-ui-161a18, #161a18)); }',
+        '.rb2-led-cell.led-tinted .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 45%, var(--swatch-grey-2, #161a18)); }',
+        '.rb2-led-cell.led-tinted:hover .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 80%, var(--swatch-grey-2, #161a18)); }',
+        '.rb2-led-cell.led-tinted.active .rb2-led-pip { background: var(--dot-color); box-shadow: 0 0 4px var(--dot-color), 0 0 9px color-mix(in srgb, var(--dot-color) 75%, transparent) /* token: art */; }',
+        '.rb2-dot-pill.led-tinted { background: color-mix(in srgb, var(--dot-color) 36%, var(--swatch-grey-2, #161a18)); }',
         // Group separator
         '.rb2-led-sep { width: 5px; flex-shrink: 0; }',
         // Active subject expands into view-picker pill
         '.rb2-dot-pill {',
-        '    display: inline-flex; align-items: center; gap: 1px;',
-        '    border-radius: var(--radius-pill, 999px); padding: 2px 3px; border: none; height: 18px;',
+        '    display: inline-flex; align-items: center; gap: var(--space-px, 1px);',
+        '    border-radius: var(--radius-pill, 999px); padding: var(--space-0-5, 2px) var(--space-0-5, 3px); border: none; height: 18px;',
         '}',
-        '.rb2-dot-pill.led-portal { background: var(--swatch-ui-1e2d3f, #1e2d3f); }',
-        '.rb2-dot-pill.led-cosmo  { background: var(--swatch-ui-3a1c0c, #3a1c0c); }',
+        '.rb2-dot-pill.led-portal { background: var(--swatch-grey-3, #1e2d3f); }',
+        '.rb2-dot-pill.led-cosmo  { background: var(--swatch-grey-3, #3a1c0c); }',
         '.rb2-dot-view {',
         '    display: flex; align-items: center; justify-content: center;',
         '    width: 20px; height: 14px; border-radius: var(--radius-pill, 999px); border: none;',
         '    background: transparent; padding: 0; cursor: pointer;',
-        '    color: rgba(255,255,255,0.35); font-size: 10px;',
-        '    transition: color 0.15s ease, background 0.15s ease;',
+        '    color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 35%, transparent); font-size: var(--font-size-xs, 10px);',
+        '    transition: color var(--duration-fast, 0.15s) ease, background var(--duration-fast, 0.15s) ease;',
         '}',
-        '.rb2-dot-view:hover { color: rgba(255,255,255,0.75); }',
-        '.rb2-dot-view.active { color: #fff; background: rgba(255,255,255,0.14); }',
+        '.rb2-dot-view:hover { color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 75%, transparent); }',
+        '.rb2-dot-view.active { color: var(--swatch-grey-11, #fff); background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 14%, transparent); }',
         // In-pill fullscreen toggle (Forge.app parity) — hairline separates it
         // from the lens chips; active = orange like the old standalone LED.
-        '.rb2-dot-fs-sep { width: 1px; height: 10px; flex-shrink: 0; margin: 0 2px;',
-        '    background: rgba(255,255,255,0.18); }',
+        '.rb2-dot-fs-sep { width: 1px; height: 10px; flex-shrink: 0; margin: 0 var(--space-0-5, 2px);',
+        '    background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 18%, transparent); }',
         '.rb2-dot-fs {',
         '    display: flex; align-items: center; justify-content: center;',
         '    width: 18px; height: 14px; border-radius: var(--radius-pill, 999px); border: none;',
         '    background: transparent; padding: 0; cursor: pointer;',
-        '    color: rgba(255,255,255,0.35);',
-        '    transition: color 0.15s ease, background 0.15s ease;',
+        '    color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 35%, transparent);',
+        '    transition: color var(--duration-fast, 0.15s) ease, background var(--duration-fast, 0.15s) ease;',
         '}',
         '.rb2-dot-fs svg { width: 11px; height: 11px; display: block; }',
-        '.rb2-dot-fs:hover { color: rgba(255,255,255,0.75); }',
-        '.rb2-dot-fs.active { color: var(--swatch-ui-e5734a, #e5734a); background: rgba(139,139,139,0.16); }',
+        '.rb2-dot-fs:hover { color: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 75%, transparent); }',
+        '.rb2-dot-fs.active { color: var(--swatch-grey-7, #e5734a); background: color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 16%, transparent); }',
         // LMNL · 3D x-ray control panel (wireframe + live lighting). Overlays the
         // active 3D surface — in-runeboard pane or fullscreen totem.
         '.rb2-lmnl-panel {',
-        '    position: absolute; top: 10px; right: 10px; z-index: 100002;',
-        '    display: flex; flex-direction: column; gap: 6px;',
-        '    min-width: 168px; padding: 9px 11px;',
-        '    background: rgba(18,18,18,0.86); border: 1px solid rgba(139,139,139,0.45);',
+        '    position: absolute; top: 10px; right: 10px; z-index: calc(var(--z-max, 99999) + 3);',
+        '    display: flex; flex-direction: column; gap: var(--space-1-5, 6px);',
+        '    min-width: 168px; padding: var(--space-2, 9px) var(--space-2-5, 11px);',
+        '    background: color-mix(in srgb, var(--swatch-grey-2, #121212) 86%, transparent); border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-7, #8b8b8b) 45%, transparent);',
         '    border-radius: var(--radius-lg, 8px); backdrop-filter: blur(6px);',
-        '    font: 10px/1.3 ui-monospace, monospace; color: var(--swatch-ui-c8d8d0, #c8d8d0);',
-        '    box-shadow: 0 6px 22px rgba(0,0,0,0.5); pointer-events: auto;',
+        '    font: 10px/1.3 ui-monospace, monospace; color: var(--swatch-grey-10, #c8d8d0);',
+        '    box-shadow: var(--shadow-2, 0 6px 22px rgba(0,0,0,0.5)); pointer-events: auto;',
         '}',
-        '.rb2-lmnl-head { color: var(--swatch-ui-e5734a, #e5734a); font-weight: 700; letter-spacing: 0.04em; margin-bottom: 2px; }',
-        '.rb2-lmnl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }',
+        '.rb2-lmnl-head { color: var(--swatch-grey-7, #e5734a); font-weight: var(--font-weight-bold, 700); letter-spacing: var(--tracking-wide, 0.04em); margin-bottom: var(--space-0-5, 2px); }',
+        '.rb2-lmnl-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2, 8px); cursor: pointer; }',
         '.rb2-lmnl-row span { opacity: 0.8; text-transform: capitalize; }',
-        '.rb2-lmnl-row input[type=range] { flex: 1; max-width: 92px; accent-color: var(--swatch-ui-e5734a, #e5734a); }',
-        '.rb2-lmnl-row input[type=checkbox] { accent-color: var(--swatch-ui-e5734a, #e5734a); }',
+        '.rb2-lmnl-row input[type=range] { flex: 1; max-width: 92px; accent-color: var(--swatch-grey-7, #e5734a); }',
+        '.rb2-lmnl-row input[type=checkbox] { accent-color: var(--swatch-grey-7, #e5734a); }',
         '.rb2-lmnl-reset {',
-        '    margin-top: 4px; padding: 4px 0; border: 1px solid rgba(255,255,255,0.18);',
-        '    background: transparent; color: var(--swatch-ui-c8d8d0, #c8d8d0); border-radius: 5px; cursor: pointer;',
+        '    margin-top: var(--space-1, 4px); padding: var(--space-1, 4px) 0; border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 18%, transparent);',
+        '    background: transparent; color: var(--swatch-grey-10, #c8d8d0); border-radius: var(--radius-md, 5px); cursor: pointer;',
         '    font: 10px/1 ui-monospace, monospace;',
         '}',
-        '.rb2-lmnl-reset:hover { border-color: var(--swatch-ui-e5734a, #e5734a); color: var(--swatch-ui-e5734a, #e5734a); }',
+        '.rb2-lmnl-reset:hover { border-color: var(--swatch-grey-7, #e5734a); color: var(--swatch-grey-7, #e5734a); }',
         // Grow animation — bar-top pills bloom in when the panel opens
         '@keyframes rb2-pills-in { from { opacity: 0; transform: scaleX(0.4); } to { opacity: 1; transform: scaleX(1); } }',
         '#rb2.morganite #rb2-bar-top .rb2-led-row,',
         '#rb2.expanded #rb2-bar-top .rb2-led-row,',
         '#rb2.has-mylar #rb2-bar-top .rb2-led-row {',
-        '    animation: rb2-pills-in 0.22s cubic-bezier(0.34,1.56,0.64,1) both;',
+        '    animation: rb2-pills-in var(--duration-normal, 0.22s) cubic-bezier(0.34,1.56,0.64,1) both;',
         '    transform-origin: left center;',
         '}',
         '.rb2-glyph-chip {',
         '    background: transparent;',
-        '    color: var(--swatch-ui-aab5af, #aab5af);',
+        '    color: var(--swatch-grey-8, #aab5af);',
         '    border: none;',
         '    border-radius: var(--radius-pill, 999px);',
-        '    padding: 3px 9px;',
-        '    font-family: ui-monospace, monospace;',
-        '    font-size: 9px;',
-        '    letter-spacing: 0.5px;',
+        '    padding: var(--space-0-5, 3px) var(--space-2, 9px);',
+        '    font-family: var(--font-family-system-mono, ui-monospace, monospace);',
+        '    font-size: var(--font-size-xs, 9px);',
+        '    letter-spacing: var(--tracking-wide, 0.5px);',
         '    text-transform: lowercase;',
         '    cursor: pointer;',
-        '    transition: background 0.18s ease, color 0.18s ease;',
+        '    transition: background var(--duration-normal, 0.18s) ease, color var(--duration-normal, 0.18s) ease;',
         '    white-space: nowrap;',
         '}',
-        '.rb2-glyph-chip:hover { color: #fff; }',
-        '.rb2-glyph-chip.active { background: var(--swatch-ui-e5734a, #e5734a); color: #fff; }',
+        '.rb2-glyph-chip:hover { color: var(--swatch-grey-11, #fff); }',
+        '.rb2-glyph-chip.active { background: var(--swatch-grey-7, #e5734a); color: var(--swatch-grey-11, #fff); }',
         // View pill — only 3 chips, never overflows; pinned at natural
         // width so it doesn't consume the subject/glyph share.
         '.rb2-view-pill {',
-        '    background: var(--swatch-ui-0a0a0a, #0a0a0a);',
+        '    background: var(--swatch-grey-2, #0a0a0a);',
         '    border-radius: var(--radius-pill, 999px);',
-        '    padding: 3px;',
+        '    padding: var(--space-0-5, 3px);',
         '    display: inline-flex;',
-        '    gap: 2px;',
+        '    gap: var(--space-0-5, 2px);',
         '    flex: 0 0 auto;',
-        '    box-shadow: 0 2px 8px rgba(0,0,0,0.35);',
+        '    box-shadow: var(--shadow-1, 0 2px 8px rgba(0,0,0,0.35));',
         '}',
         '.rb2-view-chip {',
         '    background: transparent;',
-        '    color: var(--swatch-ui-aab5af, #aab5af);',
+        '    color: var(--swatch-grey-8, #aab5af);',
         '    border: none;',
         '    border-radius: var(--radius-pill, 999px);',
-        '    padding: 4px 8px;',
+        '    padding: var(--space-1, 4px) var(--space-2, 8px);',
         '    cursor: pointer;',
         '    display: flex; align-items: center; justify-content: center;',
-        '    transition: background 0.18s ease, color 0.18s ease;',
+        '    transition: background var(--duration-normal, 0.18s) ease, color var(--duration-normal, 0.18s) ease;',
         '}',
-        '.rb2-view-chip:hover { color: #fff; }',
-        '.rb2-view-chip.active { background: var(--swatch-ui-e5734a, #e5734a); color: #fff; }',
+        '.rb2-view-chip:hover { color: var(--swatch-grey-11, #fff); }',
+        '.rb2-view-chip.active { background: var(--swatch-grey-7, #e5734a); color: var(--swatch-grey-11, #fff); }',
         '#rb2.has-mylar .rb2-pane-mylar { display: block; flex: 1; }',
-        '.rb2-mylar-row { display: flex; justify-content: space-between; gap: 12px; }',
-        '.rb2-mylar-key { color: var(--hex-fg-dim, var(--swatch-ui-4a6060, #4a6060)); flex-shrink: 0; font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; font-family: config-mono-vf, sans-serif; font-variation-settings: "wght" 200; }',
-        '.rb2-mylar-val { color: var(--hex-fg, var(--swatch-ui-dde8e4, #dde8e4)); font-size: 13px; text-align: right; word-break: break-word; font-family: config-mono-vf, sans-serif; font-variation-settings: "wght" 200; }',
+        '.rb2-mylar-row { display: flex; justify-content: space-between; gap: var(--space-3, 12px); }',
+        '.rb2-mylar-key { color: var(--hex-fg-dim, var(--swatch-grey-5, #4a6060)); flex-shrink: 0; font-size: var(--font-size-xs, 10px); text-transform: uppercase; letter-spacing: var(--tracking-wide, 0.6px); font-family: var(--font-family-mono, config-mono-vf, sans-serif); font-variation-settings: "wght" 200; }',
+        '.rb2-mylar-val { color: var(--hex-fg, var(--swatch-grey-10, #dde8e4)); font-size: var(--font-size-sm, 13px); text-align: right; word-break: break-word; font-family: var(--font-family-mono, config-mono-vf, sans-serif); font-variation-settings: "wght" 200; }',
         // Inline subject titles — the sticky head bar's dropdown shows
         // subject now, so the redundant in-content titles are hidden.
         '.rb2-mylar-title { display: none; }',
-        '.rb2-mylar-loading { color: var(--swatch-ui-6e7a72, #6e7a72); font-style: italic; }',
-        // Mylar tip — one shared semi-transparent panel, bottom quarter
-        '.rb2-mylar-tip { position: absolute; left: 0; right: 0; bottom: 0; height: 25%; box-sizing: border-box; background: rgba(10, 14, 20, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-top: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; color: #ddd; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 6; overflow: hidden; }',
-        '.rb2-mylar-tip.on { opacity: 1; }',
-        '.rb2-tip-title { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #e1e1e1; }',
-        '.rb2-tip-sub { font-size: 10px; color: var(--swatch-ui-6e7a72, #6e7a72); margin-top: 3px; }',
-        '.rb2-tip-pin { float: right; font-size: 10px; color: #e1e1e1; opacity: 0.8; }',
-        'html.bp-palette-light .rb2-mylar-tip { background: rgba(240, 242, 245, 0.6); color: #333; border-top-color: rgba(0,0,0,0.12); }',
-        '.rb2-totem-tip { left: auto; right: 12px; bottom: 12px; width: 28%; min-width: 240px; height: auto; max-height: 30%; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; }',
-        '.rb2-totem-log { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.08); font-family: ui-monospace, monospace; font-size: 10px; color: var(--swatch-ui-6e7a72, #6e7a72); line-height: 1.55; white-space: pre; overflow: hidden; }',
-        'html.bp-palette-light .rb2-tip-title { color: #111; }',
+        '.rb2-mylar-loading { color: var(--swatch-grey-6, #6e7a72); font-style: italic; }',
         // SubuGlass 2D — full panel: counter + timeline + cycles
-        '.rb2-subu-2d { display: flex; flex-direction: column; gap: 8px; }',
-        '.rb2-subu-counter { display: flex; align-items: baseline; gap: 6px; }',
-        '.rb2-subu-counter-n { font-size: 28px; font-family: anuparp-dot, ui-monospace, monospace; font-weight: 400; color: var(--swatch-ui-e5734a, #e5734a); line-height: 1; }',
-        '.rb2-subu-counter-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--swatch-ui-6e7a72, #6e7a72); }',
-        '.rb2-subu-timeline { font-family: dazzle-unicase, ui-monospace, monospace; font-size: 0.7rem; color: #888; letter-spacing: 0.04em; user-select: none; }',
-        '.rb2-subu-timeline .bp-tl-track { position: relative; height: 28px; background: var(--swatch-ui-0e1530, #0e1530); border: 1px solid var(--swatch-ui-2a3a5e, #2a3a5e); border-radius: var(--radius-sm, 4px); overflow: hidden; margin-bottom: 4px; }',
-        '.rb2-subu-timeline .bp-tl-lane-label { position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); color: var(--swatch-ui-5a6a8e, #5a6a8e); font-size: 0.62rem; letter-spacing: 0.1em; pointer-events: none; z-index: 3; text-transform: uppercase; }',
+        '.rb2-subu-2d { display: flex; flex-direction: column; gap: var(--space-2, 8px); }',
+        '.rb2-subu-counter { display: flex; align-items: baseline; gap: var(--space-1-5, 6px); }',
+        '.rb2-subu-counter-n { font-size: var(--font-size-2xl, 28px); font-family: var(--font-family-dot, anuparp-dot, ui-monospace, monospace); font-weight: var(--font-weight-normal, 400); color: var(--swatch-grey-7, #e5734a); line-height: 1; }',
+        '.rb2-subu-counter-label { font-size: var(--font-size-xs, 9px); text-transform: uppercase; letter-spacing: var(--tracking-wider, 1.5px); color: var(--swatch-grey-6, #6e7a72); }',
+        '.rb2-subu-timeline { font-family: var(--font-family-display, dazzle-unicase, ui-monospace, monospace); font-size: var(--font-size-caption, 0.7rem); color: var(--swatch-grey-7, #888); letter-spacing: var(--tracking-wide, 0.04em); user-select: none; }',
+        '.rb2-subu-timeline .bp-tl-track { position: relative; height: 28px; background: var(--swatch-grey-2, #0e1530); border: var(--border-thin, 1px) solid var(--swatch-grey-4, #2a3a5e); border-radius: var(--radius-sm, 4px); overflow: hidden; margin-bottom: var(--space-1, 4px); }',
+        '.rb2-subu-timeline .bp-tl-lane-label { position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); color: var(--swatch-grey-6, #5a6a8e); font-size: var(--font-size-xs, 0.62rem); letter-spacing: var(--tracking-wider, 0.1em); pointer-events: none; z-index: 3; text-transform: uppercase; }',
         '.rb2-subu-timeline .bp-tl-density { position: absolute; inset: 0; pointer-events: none; z-index: 0; }',
-        '.rb2-subu-timeline .bp-tl-past { position: absolute; left: 0; top: 0; height: 100%; background: rgba(112,112,112,0.28); z-index: 1; pointer-events: none; }',
-        '.rb2-subu-timeline .bp-tl-future { position: absolute; top: 0; height: 100%; background: rgba(86,86,86,0.22); z-index: 1; pointer-events: none; }',
-        '.rb2-subu-timeline .bp-tl-today { position: absolute; top: 0; height: 100%; background: rgba(195,195,195,0.55); z-index: 2; pointer-events: none; }',
+        '.rb2-subu-timeline .bp-tl-past { position: absolute; left: 0; top: 0; height: 100%; background: color-mix(in srgb, var(--swatch-grey-6, #707070) 28%, transparent); z-index: 1; pointer-events: none; }',
+        '.rb2-subu-timeline .bp-tl-future { position: absolute; top: 0; height: 100%; background: color-mix(in srgb, var(--swatch-grey-5, #565656) 22%, transparent); z-index: 1; pointer-events: none; }',
+        '.rb2-subu-timeline .bp-tl-today { position: absolute; top: 0; height: 100%; background: color-mix(in srgb, var(--swatch-grey-9, #c3c3c3) 55%, transparent); z-index: 2; pointer-events: none; }',
         '.rb2-subu-timeline .bp-tl-playhead { position: absolute; top: 0; height: 100%; width: 1px; background: var(--swatch-page-accent, #888888); z-index: 3; pointer-events: none; }',
-        '.rb2-subu-timeline .bp-tl-overlay { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.65rem; color: #aaa; pointer-events: none; z-index: 4; white-space: nowrap; }',
+        '.rb2-subu-timeline .bp-tl-overlay { position: absolute; top: 50%; transform: translateY(-50%); font-size: var(--font-size-xs, 0.65rem); color: var(--swatch-grey-8, #aaa); pointer-events: none; z-index: 4; white-space: nowrap; }',
         '.rb2-subu-timeline .bp-tl-overlay-r { right: 0.4rem; left: auto !important; }',
         '.rb2-subu-timeline .bp-tl-overlay-l { left: 0.4rem !important; }',
         '.rb2-subu-timeline .bp-tl-ruler { position: relative; height: 18px; }',
-        '.rb2-subu-timeline .bp-tl-tick { position: absolute; top: 0; height: 6px; width: 1px; background: var(--swatch-ui-2a3a5e, #2a3a5e); }',
-        '.rb2-subu-timeline .bp-tl-tick span { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); font-size: 0.6rem; color: var(--swatch-ui-5a6a8e, #5a6a8e); white-space: nowrap; }',
+        '.rb2-subu-timeline .bp-tl-tick { position: absolute; top: 0; height: 6px; width: 1px; background: var(--swatch-grey-4, #2a3a5e); }',
+        '.rb2-subu-timeline .bp-tl-tick span { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); font-size: var(--font-size-xs, 0.6rem); color: var(--swatch-grey-6, #5a6a8e); white-space: nowrap; }',
         // Cycle completion markers on the track
         '.rb2-cycle-marker { position: absolute; top: 0; width: 1px; height: 100%; opacity: 0.55; z-index: 4; pointer-events: none; }',
         // Cycles grid
-        '.rb2-subu-cycles { display: flex; flex-direction: column; gap: 4px; }',
-        '.rb2-cycle-row { display: flex; align-items: center; gap: 6px; }',
-        '.rb2-cycle-sym { width: 14px; font-size: 11px; flex-shrink: 0; font-family: "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", ui-monospace, monospace; }',
-        '.rb2-cycle-bar { flex: 1; height: 4px; background: rgba(0,0,0,0.12); border-radius: var(--radius-xs, 2px); overflow: hidden; }',
-        '.rb2-cycle-fill { height: 100%; border-radius: var(--radius-xs, 2px); transition: width 0.3s ease; }',
-        '.rb2-cycle-info { font-size: 9px; color: var(--swatch-ui-6e7a72, #6e7a72); white-space: nowrap; flex-shrink: 0; }',
+        '.rb2-subu-cycles { display: flex; flex-direction: column; gap: var(--space-1, 4px); }',
+        '.rb2-cycle-row { display: flex; align-items: center; gap: var(--space-1-5, 6px); }',
+        '.rb2-cycle-sym { width: 14px; font-size: var(--font-size-caption, 11px); flex-shrink: 0; font-family: var(--font-family-symbols, "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", ui-monospace, monospace); }',
+        '.rb2-cycle-bar { flex: 1; height: 4px; background: color-mix(in srgb, var(--swatch-grey-0, #000000) 12%, transparent); border-radius: var(--radius-xs, 2px); overflow: hidden; }',
+        '.rb2-cycle-fill { height: 100%; border-radius: var(--radius-xs, 2px); transition: width var(--duration-slow, 0.3s) ease; }',
+        '.rb2-cycle-info { font-size: var(--font-size-xs, 9px); color: var(--swatch-grey-6, #6e7a72); white-space: nowrap; flex-shrink: 0; }',
         // Forge 2D — rich Thing card
-        '.rb2-forge-thing-wrap { height: 100%; overflow-y: auto; background: var(--swatch-feed-body, #121212); border-radius: var(--radius-lg, 8px); box-shadow: 0 8px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(167,167,167,.15); color: var(--text, #ccc); }',
-        '.rb2-thing-card { padding: 0.9rem 1.1rem 1.3rem; font-size: 0.78rem; line-height: 1.5; }',
-        '.rb2-thing-head { display: flex; gap: 0.6rem; align-items: baseline; padding-bottom: 0.5rem; margin-bottom: 0.6rem; border-bottom: 1px solid rgba(255,255,255,0.09); font-family: ui-monospace, monospace; font-size: 0.68rem; }',
-        '.rb2-thing-type { text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent, var(--swatch-page-accent, #888888)); }',
-        '.rb2-thing-uuid { color: var(--swatch-ui-6e7a72, #6e7a72); }',
-        '.rb2-thing-day { margin-left: auto; color: var(--swatch-ui-6e7a72, #6e7a72); }',
-        '.rb2-thing-title { font-family: "hanken-grotesk", sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1.35; margin-bottom: 0.5rem; }',
+        '.rb2-forge-thing-wrap { height: 100%; overflow-y: auto; background: var(--swatch-feed-body, #121212); border-radius: var(--radius-lg, 8px); box-shadow: 0 8px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(167,167,167,.15) /* token: art */; color: var(--text, #ccc); }',
+        '.rb2-thing-card { padding: var(--space-3-5, 0.9rem) var(--space-4, 1.1rem) var(--space-5, 1.3rem); font-size: var(--font-size-sm, 0.78rem); line-height: 1.5; }',
+        '.rb2-thing-head { display: flex; gap: var(--space-2-5, 0.6rem); align-items: baseline; padding-bottom: var(--space-2, 0.5rem); margin-bottom: var(--space-2-5, 0.6rem); border-bottom: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 9%, transparent); font-family: var(--font-family-system-mono, ui-monospace, monospace); font-size: var(--font-size-caption, 0.68rem); }',
+        '.rb2-thing-type { text-transform: uppercase; letter-spacing: var(--tracking-wider, 0.08em); color: var(--accent, var(--swatch-page-accent, #888888)); }',
+        '.rb2-thing-uuid { color: var(--swatch-grey-6, #6e7a72); }',
+        '.rb2-thing-day { margin-left: auto; color: var(--swatch-grey-6, #6e7a72); }',
+        '.rb2-thing-title { font-family: var(--font-family-body, "hanken-grotesk", sans-serif); font-weight: var(--font-weight-bold, 700); font-size: var(--font-size-md, 0.95rem); line-height: 1.35; margin-bottom: var(--space-2, 0.5rem); }',
         '.rb2-thing-body { color: var(--text, #c3c3c3); }',
-        '.rb2-thing-body h1, .rb2-thing-body h2, .rb2-thing-body h3 { margin: 0.5rem 0 0.25rem; }',
+        '.rb2-thing-body h1, .rb2-thing-body h2, .rb2-thing-body h3 { margin: var(--space-2, 0.5rem) 0 var(--space-1, 0.25rem); }',
         '.rb2-thing-body h1:first-child, .rb2-thing-body h2:first-child { margin-top: 0; }',
-        '.rb2-thing-body table { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.72rem; }',
-        '.rb2-thing-body th, .rb2-thing-body td { border: 1px solid rgba(255,255,255,0.12); padding: 2px 7px; text-align: left; }',
-        '.rb2-gems { display: flex; flex-direction: column; gap: 2px; font-family: config-mono-vf, ui-monospace, monospace; font-size: 0.7rem; }',
-        '.rb2-gem-row { display: flex; gap: 0.8em; padding: 3px 6px; border-radius: 5px; min-width: 0; }',
-        '.rb2-gem-row:nth-child(odd) { background: rgba(255,255,255,0.03); }',
+        '.rb2-thing-body table { border-collapse: collapse; margin: var(--space-2, 0.5rem) 0; font-size: var(--font-size-caption, 0.72rem); }',
+        '.rb2-thing-body th, .rb2-thing-body td { border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 12%, transparent); padding: var(--space-0-5, 2px) var(--space-1-5, 7px); text-align: left; }',
+        '.rb2-gems { display: flex; flex-direction: column; gap: var(--space-0-5, 2px); font-family: var(--font-family-mono, config-mono-vf, ui-monospace, monospace); font-size: var(--font-size-caption, 0.7rem); }',
+        '.rb2-gem-row { display: flex; gap: 0.8em /* token: art */; padding: var(--space-0-5, 3px) var(--space-1-5, 6px); border-radius: var(--radius-md, 5px); min-width: 0; }',
+        '.rb2-gem-row:nth-child(odd) { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 3%, transparent); }',
         '.rb2-gem-k { color: var(--accent, var(--swatch-page-accent, #888888)); flex-shrink: 0; min-width: 9em; }',
-        '.rb2-gem-v { color: #a7a7a7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-        '.rb2-gem-hit { background: rgba(255,255,255,0.10) !important; outline: 1px solid rgba(255,255,255,0.2); }',
-        '.rb2-gem-hit .rb2-gem-v { color: #e1e1e1; white-space: normal; word-break: break-all; }',
-        '.rb2-ck, .rb2-ck-val, .rb2-ck-reset { font-size: 11px; letter-spacing: 0.04em; }',
+        '.rb2-gem-v { color: var(--swatch-grey-8, #a7a7a7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+        '.rb2-gem-hit { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent) !important; outline: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 20%, transparent); }',
+        '.rb2-gem-hit .rb2-gem-v { color: var(--swatch-grey-10, #e1e1e1); white-space: normal; word-break: break-all; }',
+        '.rb2-ck, .rb2-ck-val, .rb2-ck-reset { font-size: var(--font-size-caption, 11px); letter-spacing: var(--tracking-wide, 0.04em); }',
+        // Color keys show color: a stripe per group/palette, a fill per swatch (names = tooltips).
+        '.rb2-cgroup, .rb2-cpal { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }',
+        '.rb2-cstripe { display: flex; width: 78%; height: 42%; border-radius: var(--radius-sm, 3px); overflow: hidden; }',
+        '.rb2-cstripe i { flex: 1; display: block; }',
+        '.rb2-cswatch { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; border-radius: var(--radius-sm, 3px); color: var(--swatch-grey-11, #fff); text-shadow: 0 0 3px #000; }',
         // Anchor-pulse — outlines the wand cell(s) driving a clicked mesh's
         // color. Rides box-shadow/outline only, never touches the cell's
         // own background color (that background IS the anchor's live LCH
         // value — a selection indicator has no business overwriting it).
-        '.rb2-ck-selected { outline: 2px solid #66ddff; outline-offset: 1px; animation: rb2-ck-pulse 1s ease-in-out infinite; }',
-        '@keyframes rb2-ck-pulse { 0%,100% { outline-color: #66ddff; } 50% { outline-color: transparent; } }',
-        '.rb2-ck-val { font-family: ui-monospace, monospace; color: var(--swatch-page-text, #888888); }',
+        '.rb2-ck-selected { outline: var(--border-thick, 2px) solid var(--color-084_20-0_116-219_5, #66ddff); outline-offset: 1px; animation: rb2-ck-pulse 1s ease-in-out infinite /* token: art */; }',
+        '@keyframes rb2-ck-pulse { 0%,100% { outline-color: var(--color-084_20-0_116-219_5, #66ddff); } 50% { outline-color: transparent; } }',
+        '.rb2-ck-val { font-family: var(--font-family-system-mono, ui-monospace, monospace); color: var(--swatch-page-text, #888888); }',
         '.rb2-ck-dim { opacity: 0.35; }',
         '.rb2-ck-ic { display: flex; align-items: center; justify-content: center; }',
         '.rb2-ck-ic svg { width: 21px; height: 21px; display: block; }',
-        '.rb2-ck-tri { font-size: 15px; line-height: 1; }',
+        '.rb2-ck-tri { font-size: var(--font-size-label, 15px); line-height: 1; }',
         '@media (max-width: 640px) {',
         '  #rb2 { width: calc(100vw - 16px) !important; left: 8px; top: 8px; }',
         '  .rb2-pane-mylar { max-height: 62vh; }',
         '  .rb2-mylar-content { max-height: 60vh; overflow-y: auto; }',
         '}',
-        '.rb2-forge-thing-wrap .bp-item { height: 100%; box-sizing: border-box; overflow-y: auto; border-radius: 0; border: none; border-top: 1px solid #222; }',
-        '.rb2-forge-card { display: flex; flex-direction: column; gap: 8px; }',
+        '.rb2-forge-thing-wrap .bp-item { height: 100%; box-sizing: border-box; overflow-y: auto; border-radius: 0; border: none; border-top: var(--border-thin, 1px) solid var(--swatch-grey-3, #222); }',
+        '.rb2-forge-card { display: flex; flex-direction: column; gap: var(--space-2, 8px); }',
         '.rb2-forge-card-head { display: flex; justify-content: space-between; align-items: center; }',
-        '.rb2-forge-card-type { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--swatch-ui-e5734a, #e5734a); }',
-        '.rb2-forge-card-vis { font-size: 9px; color: var(--swatch-ui-6e7a72, #6e7a72); }',
-        '.rb2-forge-card-title { font-size: 13px; font-weight: 600; color: var(--swatch-ui-dde8e4, #dde8e4); line-height: 1.3; }',
-        '.rb2-forge-card-body { font-size: 11px; color: var(--swatch-ui-4a5a52, #4a5a52); line-height: 1.5; }',
-        '.rb2-forge-card-meta { display: flex; justify-content: space-between; font-size: 9px; color: var(--swatch-ui-6e7a72, #6e7a72); padding-top: 4px; border-top: 1px solid rgba(0,0,0,0.08); }',
-        '.rb2-forge-more { display: inline-block; margin-top: 4px; background: transparent; border: none; padding: 0; cursor: pointer; font-size: 10px; color: var(--swatch-ui-e5734a, #e5734a); font-family: inherit; }',
-        '.rb2-forge-more:hover { color: var(--swatch-ui-ff9966, #ff9966); }',
-        '.rb2-roll-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }',
-        '.rb2-roll-face { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--swatch-ui-1a1a1a, #1a1a1a); border-radius: var(--radius-md, 6px); color: var(--swatch-ui-6e7a72, #6e7a72); font-size: 16px; }',
-        '.rb2-roll-face.lit { background: var(--swatch-ui-e5734a, #e5734a); color: #fff; border-color: var(--swatch-ui-c95a30, #c95a30); font-weight: 700; font-size: 20px; }',
-        '.rb2-roll-result { text-align: center; color: var(--swatch-ui-1a1a1a, #1a1a1a); font-size: 13px; }',
-        '.rb2-mylar-section { color: var(--swatch-ui-6e7a72, #6e7a72); margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }',
+        '.rb2-forge-card-type { font-size: var(--font-size-xs, 9px); text-transform: uppercase; letter-spacing: var(--tracking-wider, 1px); color: var(--swatch-grey-7, #e5734a); }',
+        '.rb2-forge-card-vis { font-size: var(--font-size-xs, 9px); color: var(--swatch-grey-6, #6e7a72); }',
+        '.rb2-forge-card-title { font-size: var(--font-size-sm, 13px); font-weight: var(--font-weight-semibold, 600); color: var(--swatch-grey-10, #dde8e4); line-height: 1.3; }',
+        '.rb2-forge-card-body { font-size: var(--font-size-caption, 11px); color: var(--swatch-grey-5, #4a5a52); line-height: 1.5; }',
+        '.rb2-forge-card-meta { display: flex; justify-content: space-between; font-size: var(--font-size-xs, 9px); color: var(--swatch-grey-6, #6e7a72); padding-top: var(--space-1, 4px); border-top: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-0, #000000) 8%, transparent); }',
+        '.rb2-forge-more { display: inline-block; margin-top: var(--space-1, 4px); background: transparent; border: none; padding: 0; cursor: pointer; font-size: var(--font-size-xs, 10px); color: var(--swatch-grey-7, #e5734a); font-family: inherit; }',
+        '.rb2-forge-more:hover { color: var(--swatch-grey-9, #ff9966); }',
+        '.rb2-roll-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1-5, 6px); margin-bottom: var(--space-3, 12px); }',
+        '.rb2-roll-face { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--swatch-grey-11, #fff); border: var(--border-thin, 1px) solid var(--swatch-grey-2, #1a1a1a); border-radius: var(--radius-md, 6px); color: var(--swatch-grey-6, #6e7a72); font-size: var(--font-size-md, 16px); }',
+        '.rb2-roll-face.lit { background: var(--swatch-grey-7, #e5734a); color: var(--swatch-grey-11, #fff); border-color: var(--swatch-grey-7, #c95a30); font-weight: var(--font-weight-bold, 700); font-size: var(--font-size-lg, 20px); }',
+        '.rb2-roll-result { text-align: center; color: var(--swatch-grey-2, #1a1a1a); font-size: var(--font-size-sm, 13px); }',
+        '.rb2-mylar-section { color: var(--swatch-grey-6, #6e7a72); margin: var(--space-2-5, 10px) 0 var(--space-1, 4px); font-size: var(--font-size-caption, 11px); text-transform: uppercase; letter-spacing: var(--tracking-wider, 1px); }',
         // Thing/Gems share one slot — each pane carries a tiny link
         // button to flip to its partner without changing focusedThing.
-        '.rb2-mylar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }',
+        '.rb2-mylar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2, 8px); margin-bottom: var(--space-2-5, 10px); }',
         '.rb2-mylar-head .rb2-mylar-title { margin-bottom: 0; }',
         '.rb2-pair-toggle {',
         '    background: transparent;',
-        '    color: var(--swatch-ui-6e7a72, #6e7a72);',
-        '    border: 1px solid var(--swatch-ui-6e7a72, #6e7a72);',
+        '    color: var(--swatch-grey-6, #6e7a72);',
+        '    border: var(--border-thin, 1px) solid var(--swatch-grey-6, #6e7a72);',
         '    border-radius: var(--radius-pill, 999px);',
-        '    padding: 2px 10px;',
-        '    font-family: ui-monospace, monospace;',
-        '    font-size: 10px;',
-        '    letter-spacing: 0.5px;',
+        '    padding: var(--space-0-5, 2px) var(--space-2-5, 10px);',
+        '    font-family: var(--font-family-system-mono, ui-monospace, monospace);',
+        '    font-size: var(--font-size-xs, 10px);',
+        '    letter-spacing: var(--tracking-wide, 0.5px);',
         '    text-transform: lowercase;',
         '    cursor: pointer;',
-        '    transition: background 0.18s ease, color 0.18s ease;',
+        '    transition: background var(--duration-normal, 0.18s) ease, color var(--duration-normal, 0.18s) ease;',
         '}',
-        '.rb2-pair-toggle:hover { background: var(--swatch-ui-1a1a1a, #1a1a1a); color: #fff; border-color: var(--swatch-ui-1a1a1a, #1a1a1a); }',
+        '.rb2-pair-toggle:hover { background: var(--swatch-grey-2, #1a1a1a); color: var(--swatch-grey-11, #fff); border-color: var(--swatch-grey-2, #1a1a1a); }',
         // 3D Mylar — canvas fills, label sits below on the lightest
         // grey background so it reads as the window's caption.
         '.rb2-three-container { width: 100%; height: 100%; min-height: 240px; display: block; position: relative; overflow: hidden; border-radius: var(--radius-xl, 12px); }',
         '.rb2-three-container canvas { display: block; width: 100% !important; height: 100% !important; }',
-        '.rb2-journey-links { font-weight: 400; font-size: 10px; margin-top: 3px; }',
-        '.rb2-journey-links a { color: inherit; opacity: 0.85; text-decoration: none; border-bottom: 1px dotted currentColor; cursor: pointer; }',
+        '.rb2-journey-links { font-weight: var(--font-weight-normal, 400); font-size: var(--font-size-xs, 10px); margin-top: var(--space-0-5, 3px); }',
+        '.rb2-journey-links a { color: inherit; opacity: 0.85; text-decoration: none; border-bottom: var(--border-thin, 1px) dotted currentColor; cursor: pointer; }',
         '.rb2-journey-links a:hover { opacity: 1; }',
-        '.rb2-journey-sub { font-weight: 400; font-size: 10px; letter-spacing: 0.3px; opacity: 0.75; margin-top: 2px; font-variant-numeric: tabular-nums; }',
-        '.rb2-three-label { text-align: center; color: var(--swatch-ui-aab5af, #aab5af); font-weight: 600; font-size: 12px; padding-top: 8px; border-top: 1px solid var(--swatch-ui-aab5af, #aab5af); }',
+        '.rb2-journey-sub { font-weight: var(--font-weight-normal, 400); font-size: var(--font-size-xs, 10px); letter-spacing: var(--tracking-wide, 0.3px); opacity: 0.75; margin-top: var(--space-0-5, 2px); font-variant-numeric: tabular-nums; }',
+        '.rb2-three-label.rb2-label-quiet { display: none; }',
+        '.rb2-three-label { text-align: center; color: var(--swatch-grey-8, #aab5af); font-weight: var(--font-weight-semibold, 600); font-size: var(--font-size-caption, 12px); padding-top: var(--space-2, 8px); border-top: var(--border-thin, 1px) solid var(--swatch-grey-8, #aab5af); }',
         // Mylar 3D content slot — flex so the container can fill.
         '.rb2-mylar-3d { position: absolute; inset: 0; padding: 0; display: flex; flex-direction: column; }',
         '.rb2-mylar-3d .rb2-three-container { flex: 1; min-height: 0; border-radius: var(--radius-2xl, 16px); }',
         // In 3D mode the canvas fills the full pane — head-bar becomes
         // transparent so pills float directly over the scene, no grey bar.
-        '.rb2-mylar-3d .rb2-mylar-head-bar { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: none; position: relative; z-index: 10; }',
+        '.rb2-mylar-3d .rb2-mylar-head-bar { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: none; position: relative; z-index: var(--z-dropdown, 10); }',
         // Glass Mylar — hexcube 3D shows world through transparent pane.
         '.rb2-mylar-glass {',
         '    background: transparent !important;',
@@ -1670,10 +1677,10 @@ var RuneboardII = (function () {
         '    -webkit-backdrop-filter: none !important;',
         '}',
         '.rb2-mylar-glass .rb2-mylar-head-bar {',
-        '    background: rgba(10,10,10,0.55);',
+        '    background: color-mix(in srgb, var(--swatch-grey-2, #0a0a0a) 55%, transparent);',
         '    backdrop-filter: blur(8px);',
         '    -webkit-backdrop-filter: blur(8px);',
-        '    border-bottom: 1px solid rgba(255,255,255,0.08);',
+        '    border-bottom: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 8%, transparent);',
         '}',
         // Suppress cycle-daw tooltip while any Mylar pane is open.
         // Body class beats any inline display:block set by cycle-daw/dc-cards event handlers.
@@ -1695,33 +1702,33 @@ var RuneboardII = (function () {
         '.rb2-docked-world canvas { width: 100% !important; height: 100% !important; }',
         // Terminal lines — timestamp gutter + monospace text.
         '.rb2-term-stream {',
-        '    font-size: 11px; color: var(--swatch-ui-c8dcd6, #c8dcd6);',
+        '    font-size: var(--font-size-caption, 11px); color: var(--swatch-grey-10, #c8dcd6);',
         // Symbol fonts appended so astro glyphs (☽☿♀♂♃♄) in △ pulse etc. render
         // per-glyph instead of tofu; monospace still covers ASCII/box-drawing.
-        '    font-family: config-mono-vf, ui-monospace, "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", monospace;',
+        '    font-family: var(--font-family-mono, config-mono-vf, ui-monospace, "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", monospace);',
         '    font-variation-settings: "wght" 200;',
         '    white-space: pre; overflow-x: auto; line-height: 1.5;',
-        '    padding: 4px 0;',
+        '    padding: var(--space-1, 4px) 0;',
         '}',
-        '.rb2-term-prompt { color: var(--swatch-ui-4a6060, #4a6060); font-size: 10px; margin-bottom: 6px; font-family: config-mono-vf, ui-monospace, monospace; font-variation-settings: "wght" 200; }',
+        '.rb2-term-prompt { color: var(--swatch-grey-5, #4a6060); font-size: var(--font-size-xs, 10px); margin-bottom: var(--space-1-5, 6px); font-family: var(--font-family-mono, config-mono-vf, ui-monospace, monospace); font-variation-settings: "wght" 200; }',
         // 2D Mylar — host container holds the cloned .bp-feed at scale.
         // Feed 2D cards — card-per-Thing layout.
-        '.rb2-feed-card { background: var(--swatch-feed-body, #121212); color: var(--text, #c3c3c3); border-radius: var(--radius-lg, 8px); padding: 9px 11px; margin-bottom: 7px; box-shadow: 0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(167,167,167,.12); }',
-        '.rb2-feed-kind { font-size: 9px; color: var(--accent, var(--swatch-page-accent, #888888)); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }',
-        '.rb2-feed-title { color: var(--text, #e1e1e1); font-weight: 600; font-size: 12px; line-height: 1.4; margin-bottom: 3px; }',
-        '.rb2-feed-body { color: var(--text, #c3c3c3); font-size: 11px; line-height: 1.5; }',
-        '.rb2-feed-body table { border-collapse: collapse; margin: 0.4rem 0; font-size: 0.68rem; }',
-        '.rb2-feed-body th, .rb2-feed-body td { border: 1px solid rgba(255,255,255,0.12); padding: 2px 6px; text-align: left; }',
-        '.rb2-feed-meta { color: var(--swatch-ui-6e7a72, #6e7a72); font-size: 10px; margin-top: 5px; }',
-        '.rb2-feed-loading, .rb2-feed-empty { color: var(--swatch-ui-6e7a72, #6e7a72); font-style: italic; font-size: 12px; padding: 8px 0; }',
+        '.rb2-feed-card { background: var(--swatch-feed-body, #121212); color: var(--text, #c3c3c3); border-radius: var(--radius-lg, 8px); padding: var(--space-2, 9px) var(--space-2-5, 11px); margin-bottom: var(--space-1-5, 7px); box-shadow: 0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(167,167,167,.12) /* token: art */; }',
+        '.rb2-feed-kind { font-size: var(--font-size-xs, 9px); color: var(--accent, var(--swatch-page-accent, #888888)); text-transform: uppercase; letter-spacing: var(--tracking-wide, 0.8px); margin-bottom: var(--space-0-5, 3px); }',
+        '.rb2-feed-title { color: var(--text, #e1e1e1); font-weight: var(--font-weight-semibold, 600); font-size: var(--font-size-caption, 12px); line-height: 1.4; margin-bottom: var(--space-0-5, 3px); }',
+        '.rb2-feed-body { color: var(--text, #c3c3c3); font-size: var(--font-size-caption, 11px); line-height: 1.5; }',
+        '.rb2-feed-body table { border-collapse: collapse; margin: var(--space-1-5, 0.4rem) 0; font-size: var(--font-size-caption, 0.68rem); }',
+        '.rb2-feed-body th, .rb2-feed-body td { border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 12%, transparent); padding: var(--space-0-5, 2px) var(--space-1-5, 6px); text-align: left; }',
+        '.rb2-feed-meta { color: var(--swatch-grey-6, #6e7a72); font-size: var(--font-size-xs, 10px); margin-top: var(--space-1, 5px); }',
+        '.rb2-feed-loading, .rb2-feed-empty { color: var(--swatch-grey-6, #6e7a72); font-style: italic; font-size: var(--font-size-caption, 12px); padding: var(--space-2, 8px) 0; }',
         // HexCube 2D visualizer
-        '.rb2-hc { display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; }',
-        '.rb2-hc-header { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }',
-        '.rb2-hc-level { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }',
-        '.rb2-hc-depth { font-size: 9px; color: var(--swatch-ui-4a5a52, #4a5a52); font-family: config-mono-vf, ui-monospace, monospace; margin-left: auto; }',
-        '.rb2-hc-crumb { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: wrap; font-family: config-mono-vf, ui-monospace, monospace; font-size: 11px; line-height: 1.4; }',
-        '.rb2-hc-sep { color: var(--swatch-ui-3a4a42, #3a4a42); font-size: 9px; }',
-        '.rb2-hc-seg { font-size: 11px; }',
+        '.rb2-hc { display: flex; flex-direction: column; gap: var(--space-2, 8px); height: 100%; box-sizing: border-box; }',
+        '.rb2-hc-header { display: flex; align-items: baseline; gap: var(--space-2, 8px); flex-shrink: 0; }',
+        '.rb2-hc-level { font-size: var(--font-size-xs, 9px); text-transform: uppercase; letter-spacing: var(--tracking-wider, 1.5px); font-weight: var(--font-weight-bold, 700); }',
+        '.rb2-hc-depth { font-size: var(--font-size-xs, 9px); color: var(--swatch-grey-5, #4a5a52); font-family: var(--font-family-mono, config-mono-vf, ui-monospace, monospace); margin-left: auto; }',
+        '.rb2-hc-crumb { display: flex; align-items: center; gap: var(--space-1, 4px); flex-shrink: 0; flex-wrap: wrap; font-family: var(--font-family-mono, config-mono-vf, ui-monospace, monospace); font-size: var(--font-size-caption, 11px); line-height: 1.4; }',
+        '.rb2-hc-sep { color: var(--swatch-grey-4, #3a4a42); font-size: var(--font-size-xs, 9px); }',
+        '.rb2-hc-seg { font-size: var(--font-size-caption, 11px); }',
         // HexCube dial — the 2D is the top-down of the 3D artifact:
         // 5 concentric level rings around a recursive 3×3-in-3×3.
         // No buttons — the coords wand navigates.
@@ -1730,56 +1737,56 @@ var RuneboardII = (function () {
         '.rb2-hc-rings { position: absolute; inset: 0; width: 100%; height: 100%; }',
         '.rb2-hc-grid9 {',
         '    position: absolute; inset: 27%;',
-        '    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 7%;',
+        '    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 7% /* token: art */;',
         '}',
         '.rb2-hc-c9 {',
         '    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);',
-        '    gap: 12%; padding: 16%; box-sizing: border-box; border-radius: 18%;',
-        '    border: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.02);',
-        '    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;',
+        '    gap: 12% /* token: art */; padding: 16% /* token: art */; box-sizing: border-box; border-radius: 18% /* token: art */;',
+        '    border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 7%, transparent); background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 2%, transparent);',
+        '    transition: border-color var(--duration-normal, 0.2s), box-shadow var(--duration-normal, 0.2s), background var(--duration-normal, 0.2s);',
         '}',
         '.rb2-hc-c9.hc-here {',
-        '    border-color: var(--hc-level-color, var(--swatch-ui-7c4dff, #7c4dff));',
-        '    box-shadow: 0 0 14px var(--hc-level-color, var(--swatch-ui-7c4dff, #7c4dff)), inset 0 0 8px color-mix(in srgb, var(--hc-level-color, var(--swatch-ui-7c4dff, #7c4dff)) 25%, transparent);',
-        '    background: color-mix(in srgb, var(--hc-level-color, var(--swatch-ui-7c4dff, #7c4dff)) 10%, transparent);',
+        '    border-color: var(--hc-level-color, var(--swatch-grey-6, #7c4dff));',
+        '    box-shadow: 0 0 14px var(--hc-level-color, var(--swatch-grey-6, #7c4dff)), inset 0 0 8px color-mix(in srgb, var(--hc-level-color, var(--swatch-grey-6, #7c4dff)) 25%, transparent) /* token: art */;',
+        '    background: color-mix(in srgb, var(--hc-level-color, var(--swatch-grey-6, #7c4dff)) 10%, transparent);',
         '}',
-        '.rb2-hc-dot { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius-circle, 50%); background: rgba(255,255,255,0.10); }',
-        '.rb2-hc-c9.hc-here .rb2-hc-dot { background: color-mix(in srgb, var(--hc-level-color, var(--swatch-ui-7c4dff, #7c4dff)) 55%, rgba(255,255,255,0.10)); }',
-        '.rb2-hc-dot.hc-dot-next { background: var(--hc-next-color, #fff); box-shadow: 0 0 6px var(--hc-next-color, #fff); animation: rb2-hc-pulse 1.8s ease-in-out infinite; }',
+        '.rb2-hc-dot { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius-circle, 50%); background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent); }',
+        '.rb2-hc-c9.hc-here .rb2-hc-dot { background: color-mix(in srgb, var(--hc-level-color, var(--swatch-grey-6, #7c4dff)) 55%, color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent)); }',
+        '.rb2-hc-dot.hc-dot-next { background: var(--hc-next-color, #fff); box-shadow: 0 0 6px var(--hc-next-color, #fff) /* token: art */; animation: rb2-hc-pulse 1.8s ease-in-out infinite /* token: art */; }',
         '@keyframes rb2-hc-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }',
-        '.rb2-hc-max { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--swatch-ui-4a5a52, #4a5a52); font-size: 10px; font-style: italic; }',
+        '.rb2-hc-max { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--swatch-grey-5, #4a5a52); font-size: var(--font-size-xs, 10px); font-style: italic; }',
         // Pull button — full width inside the Pull pane.
         '.rb2-pull-btn {',
-        '    margin-top: 12px;',
+        '    margin-top: var(--space-3, 12px);',
         '    width: 100%;',
-        '    padding: 10px 12px;',
-        '    background: var(--swatch-ui-c62828, #c62828);',
-        '    color: #fff;',
+        '    padding: var(--space-2-5, 10px) var(--space-3, 12px);',
+        '    background: var(--swatch-grey-6, #c62828);',
+        '    color: var(--swatch-grey-11, #fff);',
         '    border: none;',
         '    border-radius: var(--radius-xl, 10px);',
-        '    font-family: ui-monospace, monospace;',
-        '    font-size: 12px;',
-        '    letter-spacing: 0.5px;',
+        '    font-family: var(--font-family-system-mono, ui-monospace, monospace);',
+        '    font-size: var(--font-size-caption, 12px);',
+        '    letter-spacing: var(--tracking-wide, 0.5px);',
         '    text-transform: uppercase;',
         '    cursor: pointer;',
-        '    transition: background 0.18s ease;',
+        '    transition: background var(--duration-normal, 0.18s) ease;',
         '}',
-        '.rb2-pull-btn:hover { background: var(--swatch-ui-b51e1e, #b51e1e); }',
+        '.rb2-pull-btn:hover { background: var(--swatch-grey-5, #b51e1e); }',
         // Spectraglyph Mylar — full-size Subu display.
-        '.rb2-sg-stack { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }',
-        '.rb2-sg-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }',
-        '.rb2-sg-label { color: var(--swatch-ui-6e7a72, #6e7a72); font-size: 11px; text-transform: uppercase; letter-spacing: 2px; }',
+        '.rb2-sg-stack { display: flex; flex-direction: column; gap: var(--space-4, 18px); margin-top: var(--space-4, 18px); }',
+        '.rb2-sg-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3, 12px); }',
+        '.rb2-sg-label { color: var(--swatch-grey-6, #6e7a72); font-size: var(--font-size-caption, 11px); text-transform: uppercase; letter-spacing: 2px /* token: art */; }',
         '.rb2-sg-led {',
-        '    font-family: ui-monospace, monospace;',
-        '    font-weight: 700;',
-        '    color: var(--swatch-ui-2e8b57, #2e8b57);',
+        '    font-family: var(--font-family-system-mono, ui-monospace, monospace);',
+        '    font-weight: var(--font-weight-bold, 700);',
+        '    color: var(--swatch-grey-6, #2e8b57);',
         '    text-shadow: 0 0 8px rgba(112,112,112,0.45);',
-        '    letter-spacing: 3px;',
+        '    letter-spacing: 3px /* token: art */;',
         '}',
-        '.rb2-sg-day { font-size: 38px; }',
-        '.rb2-sg-time { font-size: 32px; }',
-        '.rb2-sg-secs { font-size: 14px; opacity: 0.7; margin-left: 6px; letter-spacing: 1px; }',
-        '.rb2-sg-cycle .rb2-sg-placeholder { color: var(--swatch-ui-aab5af, #aab5af); font-style: italic; font-size: 12px; }',
+        '.rb2-sg-day { font-size: var(--font-size-3xl, 38px); }',
+        '.rb2-sg-time { font-size: var(--font-size-2xl, 32px); }',
+        '.rb2-sg-secs { font-size: var(--font-size-label, 14px); opacity: 0.7; margin-left: var(--space-1-5, 6px); letter-spacing: var(--tracking-wider, 1px); }',
+        '.rb2-sg-cycle .rb2-sg-placeholder { color: var(--swatch-grey-8, #aab5af); font-style: italic; font-size: var(--font-size-caption, 12px); }',
         // Wand 2 feed navigation — highlight focused item
         // The planchette frame carries the highlight now; the class
         // remains as a semantic marker only.
@@ -1788,80 +1795,80 @@ var RuneboardII = (function () {
         // runeboard (#rb2 z:101). Selection = white + thicker; hover =
         // orange, trails the pointer. They work in tandem.
         '#rb2-planchette {',
-        '    position: absolute; display: none; pointer-events: none; z-index: 90;',
-        '    border: 3px solid rgba(255,255,255,.92); border-radius: var(--radius-lg, 8px);',
-        '    box-shadow: 0 0 0 1px rgba(255,255,255,.25), 0 10px 34px rgba(255,255,255,.14), inset 0 0 18px rgba(255,255,255,.08);',
+        '    position: absolute; display: none; pointer-events: none; z-index: calc(var(--z-sticky, 100) - 10);',
+        '    border: 3px solid rgba(255,255,255,.92) /* token: art */; border-radius: var(--radius-lg, 8px);',
+        '    box-shadow: 0 0 0 1px rgba(255,255,255,.25), 0 10px 34px rgba(255,255,255,.14), inset 0 0 18px rgba(255,255,255,.08) /* token: art */;',
         '}',
         '#rb2-planchette-hov {',
-        '    position: absolute; display: none; pointer-events: none; z-index: 89;',
-        '    border: 2px solid var(--swatch-ui-e5734a, #e5734a); border-radius: var(--radius-lg, 8px);',
-        '    box-shadow: 0 0 0 1px rgba(139,139,139,.22), 0 10px 34px rgba(139,139,139,.16), inset 0 0 18px rgba(139,139,139,.07);',
+        '    position: absolute; display: none; pointer-events: none; z-index: calc(var(--z-sticky, 100) - 11);',
+        '    border: var(--border-thick, 2px) solid var(--swatch-grey-7, #e5734a); border-radius: var(--radius-lg, 8px);',
+        '    box-shadow: 0 0 0 1px rgba(139,139,139,.22), 0 10px 34px rgba(139,139,139,.16), inset 0 0 18px rgba(139,139,139,.07) /* token: art */;',
         '}',
         // Blip — edge indicator when the selection is scrolled out of view
         '#rb2-blip {',
-        '    position: fixed; right: 10px; z-index: 100;',
+        '    position: fixed; right: 10px; z-index: var(--z-sticky, 100);',
         '    display: none; align-items: center; justify-content: center;',
-        '    min-width: 34px; height: 20px; padding: 0 8px;',
-        '    background: rgba(18,18,18,.85); color: #fff;',
-        '    border: 1px solid rgba(255,255,255,.35); border-radius: var(--radius-xl, 10px);',
-        '    font-size: 11px; line-height: 1; cursor: pointer;',
+        '    min-width: 34px; height: 20px; padding: 0 var(--space-2, 8px);',
+        '    background: color-mix(in srgb, var(--swatch-grey-2, #121212) 85%, transparent); color: var(--swatch-grey-11, #fff);',
+        '    border: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 35%, transparent); border-radius: var(--radius-xl, 10px);',
+        '    font-size: var(--font-size-caption, 11px); line-height: 1; cursor: pointer;',
         '    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);',
-        '    animation: rb2-blip-pulse 1.6s ease-in-out infinite;',
+        '    animation: rb2-blip-pulse 1.6s ease-in-out infinite /* token: art */;',
         '}',
         '#rb2-blip.rb2-blip-top { top: 10px; }',
         '#rb2-blip.rb2-blip-bottom { bottom: 84px; }',
         '@keyframes rb2-blip-pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }',
-        'html.bp-palette-light #rb2-blip { background: rgba(255,255,255,.9); color: var(--swatch-ui-1a1a1a, #1a1a1a); border-color: rgba(0,0,0,.3); }',
-        'html.bp-palette-light #rb2-planchette { border-color: rgba(18,18,18,.85); box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 10px 34px rgba(0,0,0,.12), inset 0 0 18px rgba(0,0,0,.05); }',
+        'html.bp-palette-light #rb2-blip { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 90%, transparent); color: var(--swatch-grey-2, #1a1a1a); border-color: color-mix(in srgb, var(--swatch-grey-0, #000000) 30%, transparent); }',
+        'html.bp-palette-light #rb2-planchette { border-color: color-mix(in srgb, var(--swatch-grey-2, #121212) 85%, transparent); box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 10px 34px rgba(0,0,0,.12), inset 0 0 18px rgba(0,0,0,.05) /* token: art */; }',
 
         // ── Light palette overrides ──────────────────────────────────────────
-        'html.bp-palette-light #rb2 { background: var(--swatch-terminal-cursor, #888888); border-color: var(--swatch-ui-d0d0d0, #d0d0d0); box-shadow: 0 4px 20px rgba(0,0,0,0.10); }',
-        'html.bp-palette-light #rb2-bar { background: var(--swatch-ui-f0f0f0, #f0f0f0); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }',
-        'html.bp-palette-light .rb2-pane-mylar { background: var(--swatch-ui-fafafa, #fafafa); color: var(--swatch-ui-1a1a1a, #1a1a1a); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }',
-        'html.bp-palette-light .rb2-pane-morganite { background: var(--swatch-ui-f5f5f5, #f5f5f5); }',
-        'html.bp-palette-light #rb2-body { background: var(--swatch-ui-f2f2f2, #f2f2f2); box-shadow: none; }',
-        'html.bp-palette-light #rb2.expanded #rb2-body { background: var(--swatch-ui-f2f2f2, #f2f2f2); }',
-        'html.bp-palette-light .rb2-mylar-head-bar { background: rgba(242,242,242,0.92); border-bottom-color: rgba(0,0,0,0.07); }',
-        'html.bp-palette-light .rb2-key { background: var(--swatch-ui-e4e4e4, #e4e4e4); border-color: var(--swatch-ui-cacaca, #cacaca); color: var(--swatch-ui-1a1a1a, #1a1a1a); }',
-        'html.bp-palette-light .rb2-key.mod { background: var(--swatch-ui-dcdcdc, #dcdcdc); border-color: var(--swatch-ui-c4c4c4, #c4c4c4); color: #666; }',
-        'html.bp-palette-light #rb2.expanded .rb2-key { background: var(--swatch-ui-e4e4e4, #e4e4e4); border-color: var(--swatch-ui-cacaca, #cacaca); color: var(--swatch-ui-1a1a1a, #1a1a1a); }',
-        'html.bp-palette-light #rb2.expanded .rb2-key.mod { background: var(--swatch-ui-dcdcdc, #dcdcdc); color: #666; }',
-        'html.bp-palette-light .rb2-composer { color: var(--swatch-ui-1a1a1a, #1a1a1a); }',
-        'html.bp-palette-light .rb2-composer:empty::before { color: #999; }',
-        'html.bp-palette-light .rb2-mylar-key { color: #666; }',
-        'html.bp-palette-light .rb2-mylar-val { color: var(--swatch-ui-1a1a1a, #1a1a1a); }',
-        'html.bp-palette-light .rb2-mylar-loading { color: #999; font-style: italic; }',
-        'html.bp-palette-light .rb2-mylar-section { color: #888; }',
+        'html.bp-palette-light #rb2 { background: var(--swatch-terminal-cursor, #888888); border-color: var(--swatch-grey-9, #d0d0d0); box-shadow: var(--shadow-soft, 0 4px 20px rgba(0,0,0,0.10)); }',
+        'html.bp-palette-light #rb2-bar { background: var(--swatch-grey-11, #f0f0f0); box-shadow: var(--shadow-soft, 0 2px 8px rgba(0,0,0,0.08)); }',
+        'html.bp-palette-light .rb2-pane-mylar { background: var(--swatch-grey-11, #fafafa); color: var(--swatch-grey-2, #1a1a1a); box-shadow: var(--shadow-soft, 0 4px 16px rgba(0,0,0,0.08)); }',
+        'html.bp-palette-light .rb2-pane-morganite { background: var(--swatch-grey-11, #f5f5f5); }',
+        'html.bp-palette-light #rb2-body { background: var(--swatch-grey-11, #f2f2f2); box-shadow: none; }',
+        'html.bp-palette-light #rb2.expanded #rb2-body { background: var(--swatch-grey-11, #f2f2f2); }',
+        'html.bp-palette-light .rb2-mylar-head-bar { background: color-mix(in srgb, var(--swatch-grey-11, #f2f2f2) 92%, transparent); border-bottom-color: color-mix(in srgb, var(--swatch-grey-0, #000000) 7%, transparent); }',
+        'html.bp-palette-light .rb2-key { background: var(--swatch-grey-10, #e4e4e4); border-color: var(--swatch-grey-9, #cacaca); color: var(--swatch-grey-2, #1a1a1a); }',
+        'html.bp-palette-light .rb2-key.mod { background: var(--swatch-grey-10, #dcdcdc); border-color: var(--swatch-grey-9, #c4c4c4); color: var(--swatch-grey-6, #666); }',
+        'html.bp-palette-light #rb2.expanded .rb2-key { background: var(--swatch-grey-10, #e4e4e4); border-color: var(--swatch-grey-9, #cacaca); color: var(--swatch-grey-2, #1a1a1a); }',
+        'html.bp-palette-light #rb2.expanded .rb2-key.mod { background: var(--swatch-grey-10, #dcdcdc); color: var(--swatch-grey-6, #666); }',
+        'html.bp-palette-light .rb2-composer { color: var(--swatch-grey-2, #1a1a1a); }',
+        'html.bp-palette-light .rb2-composer:empty::before { color: var(--swatch-grey-8, #999); }',
+        'html.bp-palette-light .rb2-mylar-key { color: var(--swatch-grey-6, #666); }',
+        'html.bp-palette-light .rb2-mylar-val { color: var(--swatch-grey-2, #1a1a1a); }',
+        'html.bp-palette-light .rb2-mylar-loading { color: var(--swatch-grey-8, #999); font-style: italic; }',
+        'html.bp-palette-light .rb2-mylar-section { color: var(--swatch-grey-7, #888); }',
         'html.bp-palette-light .rb2-view-pill { background: var(--swatch-page-text, #888888); }',
-        'html.bp-palette-light .rb2-view-chip { color: #555; }',
-        'html.bp-palette-light .rb2-glyph-chip { color: #555; }',
-        'html.bp-palette-light .rb2-glyph-chip:hover { color: #111; }',
-        'html.bp-palette-light .rb2-term-stream { color: var(--swatch-ui-1e3030, #1e3030); }',
-        'html.bp-palette-light .rb2-term-prompt { color: #666; }',
-        'html.bp-palette-light .rb2-pair-toggle { color: #888; border-color: #ccc; }',
-        'html.bp-palette-light .rb2-pair-toggle:hover { background: var(--swatch-ui-e4e4e4, #e4e4e4); color: #333; border-color: #bbb; }',
-        'html.bp-palette-light .rb2-subu-counter-label { color: #888; }',
-        'html.bp-palette-light .rb2-subu-timeline { color: #666; }',
-        'html.bp-palette-light .rb2-sg-label { color: #888; }',
-        'html.bp-palette-light .rb2-mylar-handle::before { background: rgba(0,0,0,0.14); }',
-        'html.bp-palette-light .rb2-mylar-handle:hover::before { background: rgba(0,0,0,0.26); }',
-        'html.bp-palette-light .rb2-side-handle:hover { background: rgba(0,0,0,0.09); }',
-        'html.bp-palette-light .rb2-corner-handle::after { background: rgba(0,0,0,0.12); }',
-        'html.bp-palette-light .rb2-corner-handle:hover::after { background: rgba(0,0,0,0.22); }',
+        'html.bp-palette-light .rb2-view-chip { color: var(--swatch-grey-5, #555); }',
+        'html.bp-palette-light .rb2-glyph-chip { color: var(--swatch-grey-5, #555); }',
+        'html.bp-palette-light .rb2-glyph-chip:hover { color: var(--swatch-grey-2, #111); }',
+        'html.bp-palette-light .rb2-term-stream { color: var(--swatch-grey-3, #1e3030); }',
+        'html.bp-palette-light .rb2-term-prompt { color: var(--swatch-grey-6, #666); }',
+        'html.bp-palette-light .rb2-pair-toggle { color: var(--swatch-grey-7, #888); border-color: var(--swatch-grey-9, #ccc); }',
+        'html.bp-palette-light .rb2-pair-toggle:hover { background: var(--swatch-grey-10, #e4e4e4); color: var(--swatch-grey-4, #333); border-color: var(--swatch-grey-9, #bbb); }',
+        'html.bp-palette-light .rb2-subu-counter-label { color: var(--swatch-grey-7, #888); }',
+        'html.bp-palette-light .rb2-subu-timeline { color: var(--swatch-grey-6, #666); }',
+        'html.bp-palette-light .rb2-sg-label { color: var(--swatch-grey-7, #888); }',
+        'html.bp-palette-light .rb2-mylar-handle::before { background: color-mix(in srgb, var(--swatch-grey-0, #000000) 14%, transparent); }',
+        'html.bp-palette-light .rb2-mylar-handle:hover::before { background: color-mix(in srgb, var(--swatch-grey-0, #000000) 26%, transparent); }',
+        'html.bp-palette-light .rb2-side-handle:hover { background: color-mix(in srgb, var(--swatch-grey-0, #000000) 9%, transparent); }',
+        'html.bp-palette-light .rb2-corner-handle::after { background: color-mix(in srgb, var(--swatch-grey-0, #000000) 12%, transparent); }',
+        'html.bp-palette-light .rb2-corner-handle:hover::after { background: color-mix(in srgb, var(--swatch-grey-0, #000000) 22%, transparent); }',
         // Dot pills — invert to light tints so they're visible on the light bar
-        'html.bp-palette-light .rb2-led-cell.led-portal .rb2-led-pip { background: var(--swatch-ui-b8d4ec, #b8d4ec); }',
-        'html.bp-palette-light .rb2-led-cell.led-cosmo  .rb2-led-pip { background: var(--swatch-ui-ecc8a0, #ecc8a0); }',
-        'html.bp-palette-light .rb2-led-cell.active .rb2-led-pip { background: var(--swatch-ui-1a1a1a, #1a1a1a); box-shadow: 0 0 4px var(--swatch-ui-1a1a1a, #1a1a1a)88; }',
-        'html.bp-palette-light .rb2-led-cell.led-portal:hover .rb2-led-pip { background: var(--swatch-ui-9abede, #9abede); }',
-        'html.bp-palette-light .rb2-led-cell.led-cosmo:hover  .rb2-led-pip { background: var(--swatch-ui-d4ae84, #d4ae84); }',
-        'html.bp-palette-light .rb2-dot-pill.led-portal { background: var(--swatch-ui-b8d4ec, #b8d4ec); }',
-        'html.bp-palette-light .rb2-led-cell.led-tinted .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 55%, var(--swatch-ui-e6e6e6, #e6e6e6)); }',
-        'html.bp-palette-light .rb2-led-cell.led-tinted:hover .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 85%, var(--swatch-ui-e6e6e6, #e6e6e6)); }',
-        'html.bp-palette-light .rb2-dot-pill.led-tinted { background: color-mix(in srgb, var(--dot-color) 48%, var(--swatch-ui-e6e6e6, #e6e6e6)); }',
-        'html.bp-palette-light .rb2-dot-pill.led-cosmo  { background: var(--swatch-ui-ecc8a0, #ecc8a0); }',
-        'html.bp-palette-light .rb2-dot-view { color: rgba(0,0,0,0.35); }',
-        'html.bp-palette-light .rb2-dot-view:hover { color: rgba(0,0,0,0.7); }',
-        'html.bp-palette-light .rb2-dot-view.active { color: var(--swatch-ui-1a1a1a, #1a1a1a); background: rgba(0,0,0,0.10); }',
+        'html.bp-palette-light .rb2-led-cell.led-portal .rb2-led-pip { background: var(--swatch-grey-9, #b8d4ec); }',
+        'html.bp-palette-light .rb2-led-cell.led-cosmo  .rb2-led-pip { background: var(--swatch-grey-9, #ecc8a0); }',
+        'html.bp-palette-light .rb2-led-cell.active .rb2-led-pip { background: var(--swatch-grey-2, #1a1a1a); box-shadow: 0 0 4px var(--swatch-grey-2, #1a1a1a)88 /* token: art */; }',
+        'html.bp-palette-light .rb2-led-cell.led-portal:hover .rb2-led-pip { background: var(--swatch-grey-9, #9abede); }',
+        'html.bp-palette-light .rb2-led-cell.led-cosmo:hover  .rb2-led-pip { background: var(--swatch-grey-9, #d4ae84); }',
+        'html.bp-palette-light .rb2-dot-pill.led-portal { background: var(--swatch-grey-9, #b8d4ec); }',
+        'html.bp-palette-light .rb2-led-cell.led-tinted .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 55%, var(--swatch-grey-10, #e6e6e6)); }',
+        'html.bp-palette-light .rb2-led-cell.led-tinted:hover .rb2-led-pip { background: color-mix(in srgb, var(--dot-color) 85%, var(--swatch-grey-10, #e6e6e6)); }',
+        'html.bp-palette-light .rb2-dot-pill.led-tinted { background: color-mix(in srgb, var(--dot-color) 48%, var(--swatch-grey-10, #e6e6e6)); }',
+        'html.bp-palette-light .rb2-dot-pill.led-cosmo  { background: var(--swatch-grey-9, #ecc8a0); }',
+        'html.bp-palette-light .rb2-dot-view { color: color-mix(in srgb, var(--swatch-grey-0, #000000) 35%, transparent); }',
+        'html.bp-palette-light .rb2-dot-view:hover { color: color-mix(in srgb, var(--swatch-grey-0, #000000) 70%, transparent); }',
+        'html.bp-palette-light .rb2-dot-view.active { color: var(--swatch-grey-2, #1a1a1a); background: color-mix(in srgb, var(--swatch-grey-0, #000000) 10%, transparent); }',
     ].join('\n');
 
     function injectCSS() {
@@ -1897,20 +1904,17 @@ var RuneboardII = (function () {
         // CHIP_REGIONS entry needed — the runeboard IS a chip: init-runeboard_II).
         el.setAttribute('data-chip', 'init-runeboard_II');
         el.innerHTML =
-            '<div id="rb2-header">' +
-                '<span id="rb2-title"></span>' +
-            '</div>' +
             '<div class="rb2-pane-mylar"></div>' +
             '<div class="rb2-mylar-handle"></div>' +
             '<div id="rb2-body">' +
                 '<div class="rb2-input-row">' +
-                    '<button id="rb2-glyph" type="button">△</button>' +
                     '<div class="rb2-composer" contenteditable="true" data-placeholder="input"></div>' +
                 '</div>' +
             '</div>' +
             '<div id="rb2-bar"></div>' +
             '<div class="rb2-pane-morganite">' + buildKeyboard() + '</div>' +
             '<div class="rb2-side-handle"></div>' +
+            '<div class="rb2-side-handle rb2-side-left"></div>' +
             '<div class="rb2-corner-handle"></div>';
         document.body.appendChild(el);
 
@@ -1955,6 +1959,7 @@ var RuneboardII = (function () {
             delete pane._fsParent;
             delete pane._fsNext;
         }
+        rb2RestorePageFromPane = restorePageFromPane;   // Escape (attachComposer) needs it too
 
         // Bar click: toggle button advances in any state; label advances only from compressed
         el.addEventListener('click', function(e) {
@@ -2023,17 +2028,6 @@ var RuneboardII = (function () {
         attachComposer(el.querySelector('.rb2-composer'));
         attachPhysicalKeyboard(el.querySelector('.rb2-composer'));
         loadKeyboardLayout();
-        // Glyph-mode button — cycles the elemental prefix applied to commands.
-        (function () {
-            var gb = el.querySelector('#rb2-glyph');
-            if (!gb) return;
-            renderGlyphMode();
-            gb.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                cycleGlyphMode();
-            });
-        })();
 
         anime({
             targets: '#rb2',
@@ -2074,13 +2068,15 @@ var RuneboardII = (function () {
         // wand reaches the board by joining the meta-ring; no chip edit.
         // The hardcoded WANDS table is the offline fallback.
         function hydrateWand(localName) {
+            if (localName === 'charge' && WANDS.charge && WANDS.charge.__nav) localName = 'elemental';
             loadWandRing('wand-' + localName, localName, function (ok) {
                 if (!ok) return;
-                LAYERS.wands   = composeWands('move', 'charge', 'coords');
+                LAYERS.wands   = composeWands('move', 'elemental', 'coords');
                 LAYERS.daw     = composeWands('transport', 'spectraglyph', 'transport');
                 LAYERS.symbols = composeWands('sym_portal', 'sym_astro', 'sym_text');
                 LAYERS.subu    = composeWands('transport', 'subu', 'transport');
-                LAYERS.color   = composeWands('colorsel', 'colorpreview', 'coloradj');
+                LAYERS.color   = composeWands('colorchain', 'coloradj', 'colorpreview');
+                if (typeof rebuildSetLayers === 'function') rebuildSetLayers();
                 LAYERS.scene   = composeWands('camera', 'sym_astro', 'world3d');
                 if (current === 'mylar' || current === 'mylar_solo') applyMylarWand(false);
                 else if (LAYERS[currentLayer]) applyLayer(currentLayer, false);
@@ -2112,6 +2108,12 @@ var RuneboardII = (function () {
         var initialState = 'compressed';
         var initialLayerCtx = window.BEING_NAME ? 'being' : currentSubject;
         currentLayer = SUBJECT_DEFAULT_LAYER[initialLayerCtx] || 'wands';
+        // Day 00553 — your wands come back: the set you were in and each
+        // column's pip-chosen wand. A first visit opens on the charge wand
+        // (the wand for wands), so the sets are the first thing you see.
+        var wpref = loadWandPref();
+        if (wpref) { currentLayer = wpref.layer; columnFace = wpref.faces; savedChain = wpref.chain; colorSel = wpref.sw; wandPrefPinned = true; }
+        else { columnFace = ['charge']; }
         if (lmnlVal !== null) {
             currentSubject = 'portal';
             subjectIdx = MYLAR_SUBJECTS.indexOf('portal');
@@ -2262,14 +2264,63 @@ var RuneboardII = (function () {
             // were three separate cookie jars).
             var _hostParts = location.hostname.split('.');
             var _cookieDomain = _hostParts.length > 2 ? ';domain=.' + _hostParts.slice(-2).join('.') : '';
+            try { sessionStorage.removeItem('hex_logged_out'); } catch (e) {}
+            if (typeof setAuth === 'function') setAuth(being, tok);   // terminal chip: cookie + hex:auth
             document.cookie = 'hex_session=' + tok + ';path=/;max-age=2592000;SameSite=Strict' + _cookieDomain;
-            // Reconnect /hx so the handshake carries the new session cookie.
-            if (hxSocket) { try { hxSocket.close(); } catch (e) {} hxSocket = null; }
-            hxConnect();
-            portalEcho('🜂 Welcome, ' + being + '\n🔑 session token: ' + tok);
+            reconnectAfterAuth();
+            portalEcho('🜂 Welcome, ' + being + ' — session ' + maskCredentials(tok));
         }).catch(function(err) {
             portalEcho('❌ ' + (err && err.message ? err.message : 'login failed'));
         });
+    }
+
+    // Credentials never shown in full: 64-hex fingerprints and scrd_ tokens keep their last 4.
+    function maskCredentials(t) {
+        return String(t)
+            .replace(/\b(scrd_(?:dmn_|trav_)?|dmn_)([A-Za-z0-9_\-]{8,})/g, function (m, p, tail) { return p + '…' + tail.slice(-4); })
+            .replace(/\b[0-9a-f]{64}\b/gi, function (m) { return '••••' + m.slice(-4); });
+    }
+    // Both sockets (this chip's /hx and the terminal chip's) re-handshake so the server
+    // reads the new cookie — or, after /logout, hands back a fresh Traveler.
+    function reconnectAfterAuth() {
+        if (hxSocket) { try { hxSocket.close(); } catch (e) {} hxSocket = null; }
+        setTimeout(hxConnect, 300);
+        try {
+            if (typeof socket !== 'undefined' && socket && typeof connect === 'function') {
+                intentionalReconnect = true; socket.close(); setTimeout(connect, 300);
+            }
+        } catch (e) {}
+    }
+    function vesselAuthCommand(action, arg) {
+        if (action === 'login') {
+            var fp = arg.replace(/^["'\s]+|["'\s]+$/g, '');
+            portalEcho('❯ /login ' + (fp ? maskCredentials(fp) : ''));
+            if (!/^[0-9a-f]{64}$/i.test(fp)) {
+                portalEcho(fp ? '❌ A fingerprint is 64 hex characters (got ' + fp.length + ')' : '⚠️ Usage: /login <fingerprint>');
+                return;
+            }
+            vesselAwareLogin(fp.toLowerCase());
+            return;
+        }
+        // logout — mark the tab, end the session server-side, clear every trace.
+        portalEcho('❯ /logout');
+        try { sessionStorage.setItem('hex_logged_out', '1'); } catch (e) {}
+        var m = (document.cookie || '').match(/(?:^|;\s*)hex_session=([^;]+)/);
+        var tok = m ? decodeURIComponent(m[1]) : null;
+        var done = function () {
+            if (typeof setAuth === 'function') setAuth(null, null);
+            else {
+                var hp = location.hostname.split('.');
+                var dom = hp.length > 2 ? ';domain=.' + hp.slice(-2).join('.') : '';
+                document.cookie = 'hex_session=;path=/;max-age=0' + dom;
+                document.cookie = 'hex_session=;path=/;max-age=0';
+            }
+            reconnectAfterAuth();
+            portalEcho('🜁 Logged out');
+        };
+        if (!tok) { done(); return; }
+        fetch('/api/aware/logout', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionToken: tok }) })
+            .catch(function () {}).then(done);
     }
 
     // ── Physical keyboard -> wand slot dispatch ───────────────────────────
@@ -2357,7 +2408,7 @@ var RuneboardII = (function () {
                 var fsOverlay = document.getElementById('rb2-mylar-fs');
                 if (fsOverlay) {
                     teardownWorldTotem();
-                    restorePageFromPane();
+                    if (rb2RestorePageFromPane) rb2RestorePageFromPane();
                     fsOverlay.remove();
                     document.body.classList.remove('rb2-fs');
                     var fsb = document.querySelector('.rb2-dot-fs.active');
@@ -2376,12 +2427,20 @@ var RuneboardII = (function () {
             if (!cmd) return;
             composer.textContent = '';
             stopPlaceholder();
-            // Auto-prefix with the active glyph mode (stateless = bare).
-            cmd = applyGlyphMode(cmd);
+            // /login <fingerprint> and /logout are vessel commands: handled here in the
+            // browser, never sent over /hx — so a fingerprint can't reach Portal or its
+            // command history.
+            var vAuth = cmd.match(/^\/(login|logout)\b\s*(.*)$/i);
+            if (vAuth) {
+                if (current !== 'mylar_input') transitionTo('mylar_input');
+                setSubject('portal');
+                vesselAuthCommand(vAuth[1].toLowerCase(), vAuth[2].trim());
+                return;
+            }
             logEvent('▶ ' + cmd);
             // Open the Portal text Mylar — its transcript is where command
             // output lands (login, daemon tokens, everything), in full.
-            portalEcho('❯ ' + cmd);
+            portalEcho('❯ ' + maskCredentials(cmd));
             // Land in the mylar+input working state so the output is visible
             // WITHOUT losing the composer (you can keep typing).
             if (current !== 'mylar_input') transitionTo('mylar_input');
@@ -2410,7 +2469,7 @@ var RuneboardII = (function () {
             if (t.closest('.rb2-pane-mylar, .rb2-composer')) return;
             // Keyboard + bar are interactive (keys are <div>, pips are <span> —
             // not caught by the button guard). Don't start a drag over them or
-            // pointer-capture swallows the click. Drag only from header/chrome.
+            // pointer-capture swallows the click. Drag only from the board's chrome.
             if (t.closest('.rb2-pane-morganite, #rb2-bar-top, .rb2-key, .rb2-wand-pip, .rb2-wand-pips')) return;
             dragging = true;
             rb.classList.add('dragging');
@@ -2472,6 +2531,10 @@ var RuneboardII = (function () {
             pips.forEach(function(pip, i) {
                 var col = wandColor(i);
                 pip.style.setProperty('--pip-color', col);
+                // The pip names how this column's wand reads in this set.
+                var role = wandRole(i), wn = wandNameAt(i);
+                pip.dataset.role = role || '';
+                pip.title = (wn || '') + (role ? ' \u00b7 ' + role : '');
                 pip.classList.remove('active');
             });
             // Apply wand color tint to each wand column's keys
@@ -2494,151 +2557,204 @@ var RuneboardII = (function () {
     var barFx = null;
 
     function attachBarHover() {
+        // Departure-board label — ONE tide, one frame loop.
+        //
+        // The label is a fixed row of cells: SIDE noise cells · the title ·
+        // SIDE noise cells. Nothing is ever re-laid-out mid-motion; only each
+        // cell's glyph and opacity change. Every cell has a depth p — how far
+        // it sits from the centre of the title (title cells negative, side
+        // cells positive). The tide front f sweeps across p: cells beyond the
+        // front are gibberish, cells inside it show the title. A soft band
+        // (SOFT cells wide) fades between the two, so the wave has a feathered
+        // edge instead of a char-by-char step.
+        //
+        //   wave in  — f drops: glyphs roll in from the far edges toward
+        //              the centre until they cover the name;
+        //   swap     — under full cover, the title becomes the new name;
+        //   recede   — f rises: the gibberish draws back outward and the
+        //              name is revealed from its centre.
+        //
+        // f eases toward its target every frame (critically damped), so a new
+        // hover mid-wave just bends the motion — no timers to cancel, no jumps.
         var GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789▲△▼';
-        var WIDE = 30;
-        var MAX_NOISE = 40; // fills to edges; overflow:hidden clips the rest
-        // Open frequency — the gibberish is SubuGlass-tuned: rim, glass,
-        // core, plus brighter harmonics of the same family.
-        var DCOLS = [swatch('ui-4ab8d0'), swatch('ui-7eddf0'), swatch('ui-00d4ff'), swatch('ui-b8f0ff'), swatch('ui-1e8aa8')];
-        var lastTarget = '', resolveTimer = null, rollingInterval = null, noiseInterval = null;
-        var freqInterval = null, regressInterval = null;
-        var roll = { curLen: WIDE, resolved: 0, target: '', color: swatch('terminal-cursor') };
-        var noise = { text: '', color: swatch('terminal-cursor'), t0: 0, onBar: false };
+        var SIDE = 40;          // noise cells each side (overflow clips the rest)
+        var SOFT = 4;           // feather width of the wave front, in cells
+        var SPEED = 9;          // tide responsiveness (higher = snappier)
+        var DCOLS = [swatch('072_92-0_104-214_7'), swatch('grey-9'), swatch('080_43-0_146-219_5'), swatch('grey-10'), swatch('grey-6')];
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        function settleText()  { return current === 'compressed' ? 'RUNEBOARD' : currentSubject.toUpperCase(); }
+        var title = '', titleColor = '';
+        var pending = null;      // { text, color } waiting for full cover
+        var mode = 'rest';       // rest (clear) · idle (breathing on a pill) · open (full noise)
+        var f = 8 + SOFT;        // tide front; > cap+SOFT = no visible noise
+        var fv = 0;              // front velocity (spring)
+        var onBar = false, lastTarget = '';
+        var el = null, cells = [], raf = 0, t0 = performance.now();
+        var cap = 8;             // side cells actually visible (measured)
+
+        function settleText()  {
+            if (current === 'compressed') return 'RUNEBOARD';
+            if (barHint) return barHint;
+            if (currentSubject === 'hexcube' && typeof hcBarText === 'function') return hcBarText() || 'HEXCUBE';
+            return currentSubject.toUpperCase();
+        }
         function settleColor() {
             var light = document.documentElement.classList.contains('bp-palette-light');
             if (current === 'compressed') return light ? '#555' : '#666';
-            return light ? swatch('ui-1a1a1a') : swatch('terminal-cursor');
+            return light ? swatch('grey-2') : swatch('terminal-cursor');
         }
         function rndChar() { return GLYPHS[Math.floor(Math.random() * GLYPHS.length)]; }
-        function rndSpan() {
-            return '<span style="color:' + DCOLS[Math.floor(Math.random() * DCOLS.length)] + '">' + rndChar() + '</span>';
-        }
-        function resolvedSpan(c, color) { return '<span style="color:' + color + '">' + c + '</span>'; }
-        function scrambleHtml(n) { var s = ''; for (var i = 0; i < n; i++) s += rndSpan(); return s; }
-        function textHtml(text, color) {
-            var h = ''; for (var i = 0; i < text.length; i++) h += resolvedSpan(text[i], color); return h;
-        }
-
-        function setLabel(html) { var el = document.getElementById('rb2-bar-label'); if (el) el.innerHTML = html; }
-        function setPlainLabel(text, color) {
-            // No noise — just the resolved text, plain flex layout with empty sides
-            setLabel('<span class="rb2-noise-l"></span>' +
-                     '<span class="rb2-noise-t">' + textHtml(text, color || swatch('terminal-cursor')) + '</span>' +
-                     '<span class="rb2-noise-r"></span>');
+        function rndCol()  { return DCOLS[Math.floor(Math.random() * DCOLS.length)]; }
+        function fullCover() { return -(Math.ceil(title.length / 2) + 1) - SOFT; }  // every cell noise
+        function clear()     { return cap + SOFT; }                                   // no visible noise
+        // How many side cells fit — the tide works in what you can see.
+        function measure() {
+            if (!el) return;
+            var side = el.querySelector('.rb2-noise-r'), c0 = side && side.firstChild;
+            var cw = c0 ? c0.getBoundingClientRect().width : 0;
+            if (side && cw > 0) cap = Math.max(3, Math.min(SIDE, Math.ceil(side.clientWidth / cw)));
         }
 
-        function startNoiseWave(text, color) {
-            noise.text = text; noise.color = color || swatch('terminal-cursor'); noise.t0 = Date.now();
-            if (noiseInterval) return;
-            noiseInterval = setInterval(function() {
-                var el = document.getElementById('rb2-bar-label');
-                if (!el || rollingInterval || regressInterval) return;
-                var t = (Date.now() - noise.t0) / 1000;
-                // Single wave — symmetric on both sides of the title
-                var w = Math.max(0, Math.round(MAX_NOISE * Math.max(0, Math.sin(t * 0.7)) * (0.6 + 0.4 * Math.abs(Math.sin(t * 0.23)))));
-                var wL = w, wR = w;
-                // Noise eats into the title when it peaks: chars past the bite threshold get consumed
-                var biteL = Math.max(0, wL - 3);
-                var biteR = Math.max(0, wR - 3);
-                var centerHtml = '';
-                for (var ci = 0; ci < text.length; ci++) {
-                    if (ci < biteL || ci >= text.length - biteR) {
-                        centerHtml += rndSpan();
-                    } else {
-                        centerHtml += resolvedSpan(text[ci], color || swatch('terminal-cursor'));
+        // Build the fixed cell row. Called when the title changes (always under
+        // full cover, so the reflow is invisible) or when the bar's label
+        // element was rebuilt by updateRb2Bar.
+        function build() {
+            el = document.getElementById('rb2-bar-label');
+            if (!el) return false;
+            var L = document.createElement('span'), T = document.createElement('span'), R = document.createElement('span');
+            L.className = 'rb2-noise-l'; T.className = 'rb2-noise-t'; R.className = 'rb2-noise-r';
+            cells = [];
+            function cell(parent, p, ch) {
+                var s = document.createElement('span');
+                s.className = 'rb2-cell';
+                s.textContent = ch === null ? '\u00a0' : ch;
+                parent.appendChild(s);
+                cells.push({ el: s, p: p, ch: ch, g: '', next: 0, shown: null, op: -1, col: '' });
+            }
+            // Left side: outermost first (text-align:right keeps the inner
+            // cells hugging the title).
+            for (var i = SIDE; i >= 1; i--) cell(L, i, null);
+            var n = title.length, half = (n - 1) / 2;
+            for (var c = 0; c < n; c++) cell(T, Math.abs(c - half) - half - 1, title[c]);
+            for (var j = 1; j <= SIDE; j++) cell(R, j, null);
+            el.textContent = '';
+            el.appendChild(L); el.appendChild(T); el.appendChild(R);
+            // Pin each title cell to its own letter's width (the dot font is
+            // proportional), so churning glyphs never shift the name.
+            for (var q = 0; q < cells.length; q++) {
+                var kq = cells[q];
+                if (kq.ch !== null) { kq.el.style.width = kq.el.getBoundingClientRect().width + 'px'; kq.shown = kq.ch; }
+                else kq.shown = '\u00a0';
+            }
+            el.__rb2Tide = true;
+            measure();
+            return true;
+        }
+
+        // Coverage of a cell at depth p for front f: 0 = clear, 1 = noise.
+        function cover(p) {
+            var x = (p - f) / SOFT;
+            if (x <= 0) return 0;
+            if (x >= 1) return 1;
+            return x * x * (3 - 2 * x);   // smoothstep feather
+        }
+
+        function targetFront(now) {
+            if (pending) return fullCover() - 1;
+            if (mode === 'open') return fullCover();
+            if (mode === 'idle') {
+                // Breathing: the tide laps at the title's edges, never biting
+                // more than a cell or two into the name.
+                var t = (now - t0) / 1000;
+                var swell = 0.5 + 0.5 * Math.sin(t * 1.1) * (0.7 + 0.3 * Math.sin(t * 0.37));
+                return 1 + swell * Math.max(1, cap - 2);
+            }
+            return clear();
+        }
+
+        function paint(now) {
+            for (var i = 0; i < cells.length; i++) {
+                var k = cells[i], cv = cover(k.p);
+                var noisy = k.ch === null ? cv > 0.02 : cv >= 0.5;
+                var op, txt, col;
+                if (noisy) {
+                    // Each cell re-rolls on its own clock — a shimmer, not a
+                    // whole-bar redraw.
+                    if (!k.g || now >= k.next) {
+                        k.g = rndChar(); k.col = rndCol();
+                        k.next = now + 70 + Math.random() * 110;
                     }
+                    txt = k.g; col = k.col;
+                    op = k.ch === null ? cv * 0.85 : 0.35 + 0.5 * cv;
+                } else if (k.ch !== null) {
+                    txt = k.ch; col = titleColor;
+                    op = 1 - cv * 1.2;   // the name dims as the front nears
+                    k.g = '';
+                } else {
+                    txt = ' '; col = ''; op = 0; k.g = '';
                 }
-                el.innerHTML =
-                    '<span class="rb2-noise-l">' + scrambleHtml(wL) + '</span>' +
-                    '<span class="rb2-noise-t">' + centerHtml + '</span>' +
-                    '<span class="rb2-noise-r">' + scrambleHtml(wR) + '</span>';
-            }, 80);
+                op = Math.round(Math.max(0, Math.min(1, op)) * 50) / 50;
+                if (k.shown !== txt) { k.el.textContent = txt; k.shown = txt; }
+                if (col && k.sc !== col) { k.el.style.color = col; k.sc = col; }
+                if (k.op !== op) { k.el.style.opacity = op; k.op = op; }
+            }
         }
 
-        function stopNoiseWave() {
-            if (noiseInterval) { clearInterval(noiseInterval); noiseInterval = null; }
+        function frame(now) {
+            raf = 0;
+            if (!el || !el.isConnected || !el.__rb2Tide) { if (!build()) return; }
+            var dt = Math.min(0.05, (now - (frame.last || now)) / 1000);
+            frame.last = now;
+            var tgt = targetFront(now);
+            // Critically damped spring toward the target front.
+            var w = SPEED, a = w * w * (tgt - f) - 2 * w * fv;
+            fv += a * dt; f += fv * dt;
+            // Under full cover: swap in the waiting name, then recede.
+            if (pending && f <= fullCover() + 0.25) {
+                title = pending.text; titleColor = pending.color; pending = null;
+                var keepF = f; build(); f = Math.min(keepF, fullCover());
+            }
+            paint(now);
+            var settled = Math.abs(tgt - f) < 0.02 && Math.abs(fv) < 0.02;
+            if (settled && mode === 'rest' && !pending) { f = tgt; fv = 0; paint(now); frame.last = 0; return; }
+            raf = requestAnimationFrame(frame);
         }
+        function kick() { measure(); if (!raf) { frame.last = 0; raf = requestAnimationFrame(frame); } }
 
-        // Open frequency — the resting on-bar state. No title, no wave:
-        // the whole bar runs as live gibberish. Everything is the signal
-        // until you tune to a pill (hover) and a name resolves out of it.
-        function startFreq() {
-            if (freqInterval) return;
-            freqInterval = setInterval(function() {
-                var el = document.getElementById('rb2-bar-label');
-                if (!el || rollingInterval || regressInterval) return;
-                el.innerHTML =
-                    '<span class="rb2-noise-l">' + scrambleHtml(MAX_NOISE) + '</span>' +
-                    '<span class="rb2-noise-t">' + scrambleHtml(10) + '</span>' +
-                    '<span class="rb2-noise-r">' + scrambleHtml(MAX_NOISE) + '</span>';
-            }, 80);
+        // Show `text` — wave in, swap under cover, recede to reveal it.
+        function show(text, color, nextMode) {
+            mode = nextMode || mode;
+            color = color || swatch('terminal-cursor');
+            if (reduce) {
+                title = text; titleColor = color; pending = null;
+                f = mode === 'open' ? fullCover() : clear(); fv = 0;
+                build(); paint(performance.now());
+                return;
+            }
+            if (text === title && color === titleColor && !pending) { kick(); return; }
+            pending = { text: text, color: color };
+            kick();
         }
-        function stopFreq() {
-            if (freqInterval) { clearInterval(freqInterval); freqInterval = null; }
-        }
+        function setMode(m) { mode = m; if (reduce) { show(title, titleColor, m); return; } kick(); }
 
-        // Click — the revealed word regresses off the sides: it splits at
-        // the center and drains outward into the noise, then the open
-        // frequency owns the bar again.
-        function regressOffSides(text, color) {
-            stopNoiseWave(); stopFreq();
-            clearTimeout(resolveTimer); resolveTimer = null;
-            clearInterval(rollingInterval); rollingInterval = null;
-            clearInterval(regressInterval);
-            var steps = 11, stepN = 0;
-            var half = (text.length - 1) / 2;
-            regressInterval = setInterval(function() {
-                stepN++;
-                var el = document.getElementById('rb2-bar-label');
-                if (!el) { clearInterval(regressInterval); regressInterval = null; return; }
-                var gone = (half + 1) * stepN / steps;
-                var html = '';
-                for (var ci = 0; ci < text.length; ci++) {
-                    if (Math.abs(ci - half) < gone) html += rndSpan();
-                    else html += resolvedSpan(text[ci], color || swatch('terminal-cursor'));
-                }
-                var sideN = Math.round(MAX_NOISE * stepN / steps);
-                el.innerHTML =
-                    '<span class="rb2-noise-l">' + scrambleHtml(sideN) + '</span>' +
-                    '<span class="rb2-noise-t">' + html + '</span>' +
-                    '<span class="rb2-noise-r">' + scrambleHtml(sideN) + '</span>';
-                if (stepN >= steps) {
-                    clearInterval(regressInterval); regressInterval = null;
-                    lastTarget = '';
-                    if (noise.onBar) startFreq();
-                    else settleFinish();
-                }
-            }, 36);
-        }
+        // First paint: the settled name, no wave.
+        title = settleText(); titleColor = settleColor();
+        build(); paint(performance.now());
 
-        // Roll-out — finish the animation and land in white on the
-        // section we're actually in.
-        function settleFinish() {
-            stopNoiseWave(); stopFreq();
-            if (rollingInterval || resolveTimer || regressInterval) return; // in flight — drill lands it
-            roll.curLen = WIDE;
-            roll.color = settleColor();
-            startRolling(WIDE);
-            drillDown(settleText(), settleColor());
-        }
-
-        // Announce — drill a name out of the noise (fullscreen world
-        // clicks, anything that changes the subject from outside the bar).
-        function announce(text, color) {
-            stopNoiseWave(); stopFreq();
-            clearInterval(regressInterval); regressInterval = null;
-            clearTimeout(resolveTimer); resolveTimer = null;
-            clearInterval(rollingInterval); rollingInterval = null;
-            roll.curLen = WIDE;
-            roll.color = color || swatch('terminal-cursor');
-            startRolling(WIDE);
-            drillDown(text, color || swatch('terminal-cursor'));
-        }
-
-        // Expose the hooks for handlers outside the bar.
-        barFx = { regress: regressOffSides, announce: announce };
+        // Hooks for handlers outside the bar.
+        barFx = {
+            // Click releases the word back into the frequency: full noise
+            // while the pointer is on the bar, else reveal where we are.
+            regress: function () {
+                lastTarget = '';
+                if (onBar) { setMode('open'); pending = null; }
+                else show(settleText(), settleColor(), 'rest');
+            },
+            // Something outside the bar changed the subject — drill it in.
+            announce: function (text, color) { show(text, color, onBar ? 'idle' : 'rest'); },
+            // State change — land on the settled name.
+            settle: function () { show(settleText(), settleColor(), onBar ? 'idle' : 'rest'); }
+        };
 
         function getDotColor(dot) {
             if (!dot) return swatch('rb-fire');
@@ -2646,118 +2762,36 @@ var RuneboardII = (function () {
             // Cosmostack-synced: subject pills reveal in their division color
             var s = dot.dataset && dot.dataset.subject;
             if (s && SUBJECT_DOT_COLORS[s])            return SUBJECT_DOT_COLORS[s];
-            if (dot.classList.contains('led-portal'))  return swatch('ui-aab0cc');
+            if (dot.classList.contains('led-portal'))  return swatch('grey-8');
             if (dot.classList.contains('led-cosmo'))   return swatch('rb-fire');
-            if (dot.classList.contains('led-layer'))   return swatch('ui-aae08a');
-            if (dot.classList.contains('led-linked'))  return swatch('ui-cc99ff');
+            if (dot.classList.contains('led-layer'))   return swatch('grey-9');
+            if (dot.classList.contains('led-linked'))  return swatch('grey-8');
             return swatch('rb-fire');
-        }
-
-        function startRolling(initLen) {
-            clearInterval(rollingInterval);
-            roll.curLen = initLen; roll.resolved = 0; roll.target = '';
-            rollingInterval = setInterval(function() {
-                var el = document.getElementById('rb2-bar-label');
-                if (!el) return;
-                var html = '';
-                for (var i = 0; i < roll.resolved; i++) html += resolvedSpan(roll.target[i], roll.color);
-                html += scrambleHtml(roll.curLen - roll.resolved);
-                el.innerHTML = html; // full-width rolling — no noise split
-            }, 55);
-        }
-
-        function drillDown(target, color) {
-            roll.target = target;
-            roll.color = color || swatch('terminal-cursor');
-            var startLen = roll.curLen;
-            var step = 0, total = 16;
-            var t = setInterval(function() {
-                step++;
-                var wf = Math.min(1, step / (total * 0.6));
-                roll.curLen = Math.max(target.length, Math.round(startLen - (startLen - target.length) * wf));
-                var rf = Math.max(0, (step / total - 0.3) / 0.7);
-                roll.resolved = Math.min(target.length, Math.floor(target.length * rf));
-                if (step >= total) {
-                    clearInterval(t);
-                    clearInterval(rollingInterval); rollingInterval = null;
-                    resolveTimer = null;
-                    if (noise.onBar) {
-                        startNoiseWave(target, roll.color);
-                    } else {
-                        setPlainLabel(settleText(), settleColor());
-                    }
-                }
-            }, 26);
         }
 
         document.addEventListener('mousemove', function(e) {
             var bar = document.getElementById('rb2-bar');
             if (!bar) return;
+            var was = onBar;
+            onBar = !!e.target.closest('#rb2-bar');
 
-            var onBar = !!e.target.closest('#rb2-bar');
-            var prevOnBar = noise.onBar;
-            noise.onBar = onBar;
-
-            // Left bar entirely — finish the animation, land in white
-            // on the section we're actually in.
+            // Left the bar — the tide goes out on the section we're in.
             if (!onBar) {
-                if (prevOnBar) {
-                    lastTarget = '';
-                    settleFinish();
-                }
+                if (was) { lastTarget = ''; show(settleText(), settleColor(), 'rest'); }
                 return;
             }
 
             var dot = e.target.closest && e.target.closest('.rb2-led-cell');
             if (!dot) {
-                // On the bar but tuned to nothing — open frequency.
-                if (!rollingInterval && !noiseInterval && !regressInterval) {
-                    startFreq();
-                }
+                // On the bar, tuned to nothing — open frequency.
+                if (lastTarget !== '_open_') { lastTarget = '_open_'; pending = null; setMode('open'); }
                 return;
             }
 
             var label = (dot.title || dot.dataset.layer || dot.dataset.subject || '').split(' ·')[0].toUpperCase();
             if (!label || label === lastTarget) return;
             lastTarget = label;
-            var dotColor = getDotColor(dot);
-
-            stopNoiseWave();
-            stopFreq();
-            clearInterval(regressInterval); regressInterval = null;
-            clearTimeout(resolveTimer);
-            clearInterval(rollingInterval); rollingInterval = null;
-
-            // Eat phase — noise jaws advance from both sides, consuming title inward
-            var eatSteps = 9, eatStep = 0;
-            var centerText = noise.text || currentSubject.toUpperCase();
-            var cLen = centerText.length;
-            var eatT = setInterval(function() {
-                eatStep++;
-                var el = document.getElementById('rb2-bar-label');
-                if (!el) { clearInterval(eatT); return; }
-                // Eaten chars grow from both edges toward the middle
-                var eaten = Math.min(Math.ceil(cLen / 2) + 1, Math.round(eatStep / eatSteps * (Math.ceil(cLen / 2) + 2)));
-                var centerHtml = '';
-                for (var ci = 0; ci < cLen; ci++) {
-                    if (ci < eaten || ci >= cLen - eaten) {
-                        centerHtml += rndSpan();
-                    } else {
-                        centerHtml += resolvedSpan(centerText[ci], swatch('terminal-cursor'));
-                    }
-                }
-                var sideN = Math.round(MAX_NOISE * eatStep / eatSteps);
-                el.innerHTML =
-                    '<span class="rb2-noise-l">' + scrambleHtml(sideN) + '</span>' +
-                    '<span class="rb2-noise-t">' + centerHtml + '</span>' +
-                    '<span class="rb2-noise-r">' + scrambleHtml(sideN) + '</span>';
-                if (eatStep >= eatSteps) {
-                    clearInterval(eatT);
-                    roll.color = dotColor;
-                    startRolling(WIDE);
-                    resolveTimer = setTimeout(function() { drillDown(label, dotColor); }, 220);
-                }
-            }, 40);
+            show(label, getDotColor(dot), 'idle');
         });
     }
 
@@ -2792,6 +2826,7 @@ var RuneboardII = (function () {
             }
         }
         new MutationObserver(function () {
+            quietThreeLabels(pane);
             clearTimeout(t);
             t = setTimeout(fitBoardHeight, 80);
         }).observe(pane, { childList: true, subtree: true, characterData: true });
@@ -2831,13 +2866,18 @@ var RuneboardII = (function () {
         rb2ApplyWidth = applyWidth;
         applyWidth(rb.offsetWidth || BASE_W);
 
-        var mode = null; // 'h' | 'hv'
-        var startX = 0, startY = 0, startW = 0, startH = 0;
+        var mode = null; // 'h' | 'hv' | 'hl' (left edge)
+        var startX = 0, startY = 0, startW = 0, startH = 0, startLeft = 0;
 
         function onDown(e, m) {
             mode = m;
             startX = e.clientX; startY = e.clientY;
             startW = rb.offsetWidth; startH = rb.offsetHeight;
+            startLeft = rb.getBoundingClientRect().left;
+            if (m === 'hl') {   // pin by left/top so moving the left edge can't fight a right anchor
+                rb.style.left = startLeft + 'px'; rb.style.top = rb.getBoundingClientRect().top + 'px';
+                rb.style.right = 'auto'; rb.style.bottom = 'auto';
+            }
             e.currentTarget.setPointerCapture(e.pointerId);
             e.preventDefault(); e.stopPropagation();
         }
@@ -2848,6 +2888,11 @@ var RuneboardII = (function () {
             if (mode === 'h' || mode === 'hv') {
                 applyWidth(startW + dx);
             }
+            if (mode === 'hl') {
+                // Wider to the left, never past the screen edge; the right edge stays where it was.
+                var w = applyWidth(Math.min(startW - dx, startLeft + startW - 8));
+                rb.style.left = (startLeft + startW - w) + 'px';
+            }
             if (mode === 'hv') {
                 var newH = Math.min(Math.max(MIN_H, startH + dy), window.innerHeight - 80);
                 rb.style.height = newH + 'px';
@@ -2856,8 +2901,15 @@ var RuneboardII = (function () {
         }
         function onUp() { mode = null; }
 
-        var side   = rb.querySelector('.rb2-side-handle');
+        var side   = rb.querySelector('.rb2-side-handle:not(.rb2-side-left)');
+        var sideL  = rb.querySelector('.rb2-side-left');
         var corner = rb.querySelector('.rb2-corner-handle');
+        if (sideL) {
+            sideL.addEventListener('pointerdown', function(e) { onDown(e, 'hl'); });
+            sideL.addEventListener('pointermove', onMove);
+            sideL.addEventListener('pointerup',   onUp);
+            sideL.addEventListener('pointercancel', onUp);
+        }
         if (side) {
             side.addEventListener('pointerdown', function(e) { onDown(e, 'h'); });
             side.addEventListener('pointermove', onMove);
@@ -2911,8 +2963,8 @@ var RuneboardII = (function () {
     //   expanded   → Fire  (filled ▲)  orange
     //   mylar      → Fire  (filled ▲)  orange (same as expanded)
     var ICON_COLORS = {
-        blue:   swatch('ui-6ec6e0'),
-        green:  swatch('ui-6ec06e'),
+        blue:   swatch('078_11-0_092-219_2'),
+        green:  swatch('073_53-0_141-144_0'),
         orange: swatch('rb-fire')
     };
     // Fullscreen-corners glyph for the in-pill fullscreen toggle.
@@ -2992,8 +3044,12 @@ var RuneboardII = (function () {
                        'mylar-hexcube', 'mylar-grimoire', 'mylar-slab',
                        'mylar-forge', 'mylar-spiral', 'mylar-cycles',
                        'mylar-state', 'mylar-ache'];
+        // Pending nudges live in memory until saved (▲ swatch set, when you leave the
+        // swatch). The old browser-only knobs (hx.anchor.knobs) never reached a Thing;
+        // they're dropped so the page shows what Portal holds.
         var overrides = {};
-        try { overrides = JSON.parse(localStorage.getItem('hx.anchor.knobs') || '{}') || {}; } catch (e) {}
+        try { localStorage.removeItem('hx.anchor.knobs'); } catch (e) {}
+        var committed = {};   // css var → value saved this visit (the page's stylesheet is from load)
         function parseLCH(s) {
             var p = (s || '').split('-');
             if (p.length < 3) return null;
@@ -3003,6 +3059,18 @@ var RuneboardII = (function () {
         }
         var families = null;
         var ownSwatches = null;   // self-fetched when the palette chip isn't on the page
+        // Day 00552 (values are king): every Color joins a family too, so a color a chip uses
+        // directly by value (var(--color-<OKLCh name>)) moves with the wand like a swatch.
+        // Colors are named by their OKLCh coordinates, so parseLCH(name) is the value.
+        var colorNames = null;
+        function fetchColors() {
+            if (colorNames !== null) return;
+            colorNames = [];
+            fetch('/api/things?sapphire=color&limit=500').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+                colorNames = ((d && d.things) || []).map(function (t) { return t.display_title; }).filter(Boolean);
+                families = null; apply();
+            }).catch(function () {});
+        }
         function swatchMap() {
             // PALETTE.swatches (the on-page chip) keys its LCH string as
             // .color; ownSwatches (self-fetched fallback, built from
@@ -3048,11 +3116,41 @@ var RuneboardII = (function () {
             });
             families = {};
             ANCHORS.forEach(function (a) { families[a] = []; });
+            // Day 00553: ownership before proximity. After the monochrome reset many anchors
+            // hold the SAME grey (cycle.moon = page.accent = #A7A7A7), so "nearest anchor" handed
+            // every tie to the first one and left the rest with empty families — dead wand keys.
+            // An anchor owns its own swatch (dash or dot name) and a chamber anchor (mylar-<c>)
+            // owns its chamber palette (chamber.<c>-rim/glass/core); only the rest go by nearness.
+            // Each CSS variable is assigned once, so no two families fight over one.
+            var dashed = function (n) { return n.replace(/\./g, '-'); };
+            var anchorByVar = {};
+            ANCHORS.forEach(function (a) { anchorByVar[dashed(a)] = a; });
+            var ownerOf = function (n) {
+                var d = dashed(n);
+                if (anchorByVar[d]) return anchorByVar[d];
+                var m = /^chamber-([a-z]+)-(rim|glass|core)$/.exec(d);
+                if (m && anchorByVar['mylar-' + m[1]]) return anchorByVar['mylar-' + m[1]];
+                return null;
+            };
+            var seenVar = {};
             Object.keys(SW).forEach(function (n) {
                 var s = SW[n];
                 if (!s.linkedColor) return;
                 var l = parseLCH(s.linkedColor);
                 if (!l) return;
+                var vk = dashed(n);
+                if (seenVar[vk]) return;
+                var own = ownerOf(n);
+                if (own) { seenVar[vk] = 1; families[own].push({ name: n, lch: l }); return; }
+            });
+            Object.keys(SW).forEach(function (n) {
+                var s = SW[n];
+                if (!s.linkedColor) return;
+                var l = parseLCH(s.linkedColor);
+                if (!l) return;
+                var vk = dashed(n);
+                if (seenVar[vk]) return;
+                seenVar[vk] = 1;
                 var best = null, bd = 1e9;
                 ANCHORS.forEach(function (a) {
                     if (!aLCH[a]) return;
@@ -3062,32 +3160,91 @@ var RuneboardII = (function () {
                 });
                 if (best) families[best].push({ name: n, lch: l });
             });
+            fetchColors();
+            (colorNames || []).forEach(function (n) {
+                var l = parseLCH(n);
+                if (!l) return;
+                var best = null, bd = 1e9;
+                ANCHORS.forEach(function (a) {
+                    if (!aLCH[a]) return;
+                    var dh = Math.abs((((l.H - aLCH[a].H) % 360) + 540) % 360 - 180);
+                    var d = dh + Math.abs(l.L - aLCH[a].L) * 0.5;
+                    if (d < bd) { bd = d; best = a; }
+                });
+                if (best) families[best].push({ name: n, lch: l, color: true });
+            });
             return families;
         }
-        function varNames(n) { return ['--swatch-' + n.replace(/\./g, '-'), '--palette-' + n]; }
+        function varNames(n, isColor) { return isColor ? ['--color-' + n] : ['--swatch-' + n.replace(/\./g, '-'), '--palette-' + n]; }
         function cssFor(lch, o) {
             var L = Math.max(0, Math.min(100, lch.L + (o.dL || 0)));
             var C = Math.max(0, lch.C + (o.dC || 0));
             var H = (((lch.H + (o.dH || 0)) % 360) + 360) % 360;
             return 'oklch(' + L.toFixed(2) + '% ' + C.toFixed(3) + ' ' + H.toFixed(1) + ')';
         }
+        // Day 00553: an override may target an anchor (as before), a palette ('pal:<name>') or one
+        // swatch; deltas stack (palette + swatch add). Every swatch var gets base + Σ deltas.
+        var appliedVars = {};
+        function targetFamily(t, fams) {
+            if (fams[t]) return fams[t];
+            var sw = swatchMap() || {};
+            var names = t.indexOf('pal:') === 0 ? ((window.RB2_PALETTES || {})[t.slice(4)] || []) : [t];
+            return names.map(function (n) { var e = sw[n]; var l = e && parseLCH(e.linkedColor); return l ? { name: n, lch: l } : null; }).filter(Boolean);
+        }
         function apply() {
             var fams = ensureFamilies();
             if (!fams) return false;
             setTimeout(function () { document.dispatchEvent(new CustomEvent('hx-color-changed')); }, 0);
-            var root = document.documentElement;
-            ANCHORS.forEach(function (a) {
-                var o = overrides[a];
-                fams[a].forEach(function (sw) {
-                    varNames(sw.name).forEach(function (v) {
-                        if (o) root.style.setProperty(v, cssFor(sw.lch, o));
-                        else root.style.removeProperty(v);
+            var root = document.documentElement, want = {};
+            Object.keys(overrides).forEach(function (t) {
+                var o = overrides[t]; if (!o) return;
+                // Colors used by value (var(--color-<lch>)) can't be re-pointed, so a
+                // save can't move them — preview only what a save will keep.
+                targetFamily(t, fams).filter(function (sw) { return !sw.color; }).forEach(function (sw) {
+                    varNames(sw.name, sw.color).forEach(function (v) {
+                        var w = want[v] || (want[v] = { lch: sw.lch, dL: 0, dC: 0, dH: 0 });
+                        w.dL += o.dL || 0; w.dC += o.dC || 0; w.dH += o.dH || 0;
                     });
                 });
             });
+            Object.keys(appliedVars).forEach(function (v) { if (!want[v] && !committed[v]) root.style.removeProperty(v); });
+            appliedVars = {};
+            Object.keys(committed).forEach(function (v) { if (!want[v]) { root.style.setProperty(v, committed[v]); appliedVars[v] = 1; } });
+            Object.keys(want).forEach(function (v) { var w = want[v]; root.style.setProperty(v, cssFor(w.lch, w)); appliedVars[v] = 1; });
             return true;
         }
-        function persist() { try { localStorage.setItem('hx.anchor.knobs', JSON.stringify(overrides)); } catch (e) {} }
+        function persist() {}
+        // The Color name for a value — same canon as Portal (L %·2, C·3, H°·1).
+        function colorName(L, C, H) {
+            var li = Math.round(Math.max(0, Math.min(100, L)) * 100), ci = Math.round(Math.max(0, C) * 1000);
+            var hi = Math.round((((H % 360) + 360) % 360) * 10) % 3600;
+            var pad = function (n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; };
+            return pad(Math.floor(li / 100), 3) + '_' + pad(li % 100, 2) + '-' + Math.floor(ci / 1000) + '_' + pad(ci % 1000, 3) + '-' + pad(Math.floor(hi / 10), 3) + '_' + (hi % 10);
+        }
+        // What a save of target t would write: one {name, L, C, H} per swatch the preview moved.
+        function pendingPairs(t) {
+            var o = overrides[t], fams = ensureFamilies();
+            if (!o || !fams) return [];
+            return targetFamily(t, fams).filter(function (sw) { return !sw.color; }).map(function (sw) {
+                return { name: sw.name,
+                    L: +Math.max(0, Math.min(100, sw.lch.L + (o.dL || 0))).toFixed(2),
+                    C: +Math.max(0, sw.lch.C + (o.dC || 0)).toFixed(3),
+                    H: +((((sw.lch.H + (o.dH || 0)) % 360) + 360) % 360).toFixed(1) };
+            });
+        }
+        // Portal now holds these values: they become the base, the pending nudge clears.
+        function saved(t, pairs) {
+            var sw = swatchMap() || {};
+            pairs.forEach(function (p) {
+                var nm = colorName(p.L, p.C, p.H), css = 'oklch(' + p.L.toFixed(2) + '% ' + p.C.toFixed(3) + ' ' + p.H.toFixed(1) + ')';
+                if (sw[p.name]) { sw[p.name].linkedColor = nm; sw[p.name].hex = css; }
+                if (window.PALETTE && PALETTE.swatches && PALETTE.swatches[p.name]) { PALETTE.swatches[p.name].color = nm; PALETTE.swatches[p.name].linkedColor = nm; }
+                varNames(p.name, false).forEach(function (v) { committed[v] = css; });
+            });
+            delete overrides[t];
+            families = null;
+            apply();
+        }
         function nudge(a, ch, dir) {
             var o = overrides[a] = overrides[a] || { dL: 0, dC: 0, dH: 0 };
             if (ch === 'L') o.dL = +(((o.dL || 0) + dir * 2).toFixed(2));
@@ -3124,7 +3281,9 @@ var RuneboardII = (function () {
         // pressed (dir -1/+1) — or its current color (dir 0).
         function wouldBe(a, ch, dir) {
             var sw = swatchMap();
-            var s = sw && sw[a];
+            // a palette target previews through its middle member (Day 00553)
+            var pm = a.indexOf('pal:') === 0 ? ((window.RB2_PALETTES || {})[a.slice(4)] || []) : null;
+            var s = sw && sw[pm ? pm[Math.floor(pm.length / 2)] : a];
             if (!s || !s.linkedColor) return '';
             var lch = parseLCH(s.linkedColor);
             if (!lch) return '';
@@ -3143,10 +3302,11 @@ var RuneboardII = (function () {
             if (tries++ < 60) setTimeout(boot, 300);
         })();
         return { ANCHORS: ANCHORS, apply: apply, nudge: nudge, resetChan: resetChan,
+                 pendingPairs: pendingPairs, saved: saved, colorName: colorName,
                  resetAnchor: resetAnchor, families: ensureFamilies, delta: delta,
                  currentCss: currentCss, wouldBe: wouldBe };
     })();
-    var colorSel = 'page.accent';   // the armed anchor
+    var colorSel = null;   // the swatch (or 'pal:<palette>') the LCH wand edits; null = none picked
 
     var WANDS = {
         // Move — outward phosphor arrows from origin.
@@ -3156,10 +3316,12 @@ var RuneboardII = (function () {
             ph('arrow-down-left'), ph('arrow-down'),   ph('arrow-down-right')
         ],
         // Charge — elemental triangles + circles (center = charge ▲).
-        charge: [
-            tri('up'),            tri('up','fill'),   tri('down','fill'),
-            circ(),               tri('up','fill'),   circ('fill'),
-            tri('down','fill'),   tri('down'),        tri('up','fill')
+        // Elemental — one alphabet, read three ways (the set says which):
+        //   ▼ △ ▲ = −1 · 0 · +1 (earth · air · fire); ○ stateless; ◌ ● ◆ ◉ ✦ marks.
+        elemental: [
+            tri('down','fill'),   tri('up'),          tri('up','fill'),
+            '◌',                  circ(),             circ('fill'),
+            '◆',                  '◉',                '✦'
         ],
         // Coords — 2-triangle coordinate glyphs, one per cell position.
         coords: [
@@ -3301,8 +3463,8 @@ var RuneboardII = (function () {
         hexcube:    'coords',
         grimoire:   'move',
         slab:       'transport',
-        forge:      'charge',
-        spiral:     'charge'
+        forge:      'elemental',
+        spiral:     'elemental'
     };
     function applyMylarWand(animate) {
         var center = SUBJECT_WAND[currentSubject] || 'spectraglyph';
@@ -3324,23 +3486,377 @@ var RuneboardII = (function () {
     // Extra middles (4th/5th wand) pull from this pool instead of repeating
     // a face — no wand appears twice on the board.
     var EXTRA_FACES = ['transport', 'sym_astro', 'sym_portal', 'subu', 'move'];
-    // ONE color mode (Day 399): four swatch palettes — page/system, family,
-    // chamber, preview. Below 5 wands the LCH control wand is pinned
-    // rightmost (palettes fill everything left of it); at 5 wands LCH takes
-    // the CENTER (two palettes flank each side — Hex's spec). On narrow
-    // boards the pip ROTATES which palettes are visible (colorFaceOff).
-    var COLOR_FACES = ['colorsel', 'colorsel2', 'colorsel3', 'colorpreview'];
-    var colorFaceOff = 0;
-    // Which physical wand index holds the LCH control wand right now.
-    function colorAdjSlot() { return rb2WandCount >= 5 ? 2 : rb2WandCount - 1; }
+    // ── Wand sets (Day 00553) ─────────────────────────────────────────────────────────────
+    // A set = the wands one system needs (color, scene, DAW…), a `wand-set` Thing; the charge
+    // wand lists the sets and a tap enters one. Things first, the built-in layers as fallback.
+    var SETS = [];
+    var SET_FALLBACK = ['scene', 'color', 'wands', 'daw', 'subu', 'symbols', 'keyboard'];
+    function setTitle(n) { return { wands: 'wands', daw: 'DAW', subu: 'subu', scene: 'scene', color: 'color', symbols: 'symbols', keyboard: 'keys' }[n] || n; }
+    // A set entry may carry a reading — "elemental:hexcube" — the same wand
+    // read a different way in that set. SET_ROLES[set][wand] = reading.
+    var SET_ROLES = {};
+    var WAND_DEFAULT_ROLE = {};   // elemental with no reading types its glyph
+    function rebuildSetLayers() {
+        SETS.forEach(function (st) {
+            if (st.wands && st.wands.length === 3) {
+                var names = [], roles = {};
+                st.wands.forEach(function (w) {
+                    var p = String(w).split(':');
+                    names.push(p[0]);
+                    if (p[1]) roles[p[0]] = p[1];
+                });
+                SET_ROLES[st.name] = roles;
+                LAYER_WAND_MAP[st.name] = names;
+                LAYERS[st.name] = composeWands(names[0], names[1], names[2]);
+            }
+        });
+    }
+    // How column wandIdx's wand reads right now (null = it has one meaning).
+    function wandRole(wandIdx) {
+        var nm = wandNameAt(wandIdx), lay = wandLayers[wandIdx] || currentLayer;
+        if (!nm) return null;
+        var r = SET_ROLES[lay] && SET_ROLES[lay][nm];
+        return r || WAND_DEFAULT_ROLE[nm] || null;
+    }
+    function renderChargeWand() {
+        var face = [];
+        for (var k = 0; k < 9; k++) {
+            var st = SETS[k];
+            face.push(st ? '<span class="rb2-set" data-set="' + st.name + '">' + escapeHtml(st.title) + '</span>' : '');
+        }
+        face.__nav = true;
+        WANDS.charge = face;
+    }
+    function loadWandSets() {
+        SETS = SET_FALLBACK.map(function (n, k) { return { name: n, title: setTitle(n), wands: LAYER_WAND_MAP[n] || null, order: k }; });
+        renderChargeWand();
+        fetch('/api/things?sapphire=wand-set&limit=50').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            var things = (d && d.things) || [];
+            if (!things.length) return;
+            SETS = things.map(function (t) {
+                var g = t.gem_values || {}, mk = g.ruby || {}, nm = String(g.morganite || g.onyx || '').replace(/^set-/, '');
+                return { name: nm, title: (g.turquoise && g.turquoise.title) || (g.pearl && g.pearl.title) || setTitle(nm), wands: mk.wands || null, subject: mk.subject || null, order: mk.order || 99 };
+            }).filter(function (x) { return x.name; }).sort(function (a, b) { return a.order - b.order; });
+            rebuildSetLayers(); renderChargeWand();
+            if (document.getElementById('rb2')) { applyLayer(currentLayer, false); document.dispatchEvent(new CustomEvent('rb2-layer-changed')); }
+        }).catch(function () {});
+    }
+    function enterSetAt(idx) {
+        var st = SETS[idx]; if (!st) return;
+        columnFace = [];
+        var goSubj = st.subject || DOT_LINKS[st.name];
+        if (goSubj && goSubj !== currentSubject && typeof setSubject === 'function') {
+            setSubject(goSubj);
+            updateRb2Bar();
+            if (barFx) barFx.announce(goSubj.toUpperCase(), SUBJECT_DOT_COLORS[goSubj] || swatch('terminal-cursor'));
+        }
+        currentLayer = st.name;
+        applyLayer(st.name, true);
+        if (st.name === 'color') { renderColorWands(); applyLayer('color', false); setTimeout(paintColorLayer, 0); }
+        document.dispatchEvent(new CustomEvent('rb2-layer-changed'));
+        saveWandPref();
+        logEvent('charge → set ' + st.name);
+    }
+    // ── Elemental: one alphabet, two readings ───────────────────────────────
+    //   (none)  — the glyph goes into the composer (type it; there is no prefix mode)
+    //   hexcube — the current level's value: ▼ −1 · △ 0 · ▲ +1; ○ ascends
+    var ELEM_CHARS = ['▼', '△', '▲', '◌', '○', '●', '◆', '◉', '✦'];
+    // Typing a glyph opens the input line if it isn't showing.
+    function typeGlyph(ch) {
+        if (!ch) return;
+        var composer = document.querySelector('#rb2 .rb2-composer');
+        function put() {
+            var c = document.querySelector('#rb2 .rb2-composer');
+            if (!c) return;
+            c.focus();
+            document.execCommand('insertText', false, ch);
+        }
+        if (composer && composer.offsetParent) { put(); return; }
+        transitionTo('expanded');
+        setTimeout(put, 520);
+    }
+    function hcEnsure() { if (!hexcubeNav) { hexcubeNav = { hc_state: 0, hc_pos: { x: 0, y: 0 }, path: [] }; hcRefreshCells(); } }
+    // The state you TRAVEL in (▼ sealed, △ active, ▲ potential) — the canon's
+    // journey state. It doesn't rewrite where you stand: the next level opens
+    // in it (the drill wand lists that layer), and a drill records it.
+    // Defaults to the state of the level you're on.
+    function hcLevelState() {
+        if (!hexcubeNav) return 0;
+        if (hexcubeNav.mode != null) return hexcubeNav.mode;
+        var p = hexcubeNav.path;
+        return p.length ? p[p.length - 1].state : (hexcubeNav.atArray ? 0 : hexcubeNav.hc_state);
+    }
+    function hcSetState(v) {
+        hcEnsure();
+        hexcubeNav.mode = v;
+        hcRerender();
+    }
+    function elementalKey(role, cell) {
+        if (role === 'hexcube') {
+            if (cell <= 2) hcSetState(cell - 1);
+            else if (cell === 4) { hcEnsure(); hcGoBack(); }
+        } else {
+            typeGlyph(ELEM_CHARS[cell]);
+        }
+        paintElemental();
+    }
+    // Outline the key holding the current value — the reading made visible.
+    function paintElemental() {
+        var rb = document.getElementById('rb2');
+        if (!rb) return;
+        var rows = rb.querySelectorAll('.rb2-pane-morganite .rb2-row');
+        for (var w = 0; w < rb2WandCount; w++) {
+            var role = wandNameAt(w) === 'elemental' ? wandRole(w) : null;
+            var on = role === 'hexcube' ? hcLevelState() + 1 : -1;
+            for (var r = 0; r < 3 && r < rows.length; r++) {
+                var ks = rows[r].querySelectorAll('.rb2-key:not(.mod)');
+                for (var c = 0; c < 3; c++) {
+                    var k = ks[w * 3 + c];
+                    if (!k || k.dataset.elemPaint === undefined && !role) continue;
+                    var hit = role && (r * 3 + c) === on;
+                    k.style.outline = hit ? '1px solid var(--pip-color, currentColor)' : '';
+                    k.style.outlineOffset = hit ? '-3px' : '';
+                    if (role) k.dataset.elemPaint = '1'; else delete k.dataset.elemPaint;
+                }
+            }
+        }
+    }
+    document.addEventListener('rb2-layer-changed', function () { setTimeout(paintElemental, 0); });
+    // ── The color set: palettes | swatches | L/C/H ─────────────────────────────────────────
+    window.RB2_PALETTES = {};
+    // ── Wand chains (Day 00556) ──────────────────────────────────────────────────────────
+    // A wand is any Thing whose members are its keys. A column shows one wand; tapping a key
+    // that is itself a wand opens it (a wand of wands opens straight into its first child —
+    // the pip walks the rest). The pip cycles the shown wand's SIBLINGS, then the face you
+    // came from (to back out and choose again), then charge, then round again. A wand with
+    // more than nine keys is pages of nine, and the pip walks its pages first — every key
+    // always holds a key, none is spent on paging. A provider describes the Things:
+    //   root() → id · keysOf(id) → [id|null] (null = an empty cell) · isWand(id) →
+    //   keyHtml(id) → html · leaf(id) when a non-wand key is tapped.
+    function WandChain(p) {
+        var c = { trail: [], skip: [], parked: null, atCharge: false, page: 0 };
+        function kids(w) { return (w && p.keysOf(w)) || []; }
+        function wandsOf(w) { return kids(w).filter(function (k) { return k && p.isWand(k); }); }
+        function allWands(w) { var k = kids(w).filter(Boolean); return k.length > 0 && k.every(p.isWand); }
+        function parentIdx() { for (var j = c.trail.length - 2; j >= 0; j--) if (!c.skip[j]) return j; return -1; }
+        c.reset = function () { c.trail = [p.root()]; c.skip = [false]; c.parked = null; c.atCharge = false; c.page = 0; };
+        c.shown = function () { return c.trail[c.trail.length - 1] || null; };
+        c.open = function (w) {
+            c.parked = null; c.atCharge = false; c.page = 0;
+            c.trail.push(w); c.skip.push(false);
+            if (allWands(w)) { c.skip[c.skip.length - 1] = true; c.trail.push(wandsOf(w)[0]); c.skip.push(false); }
+        };
+        function restore(first) {
+            c.trail = c.parked.trail.slice(); c.skip = c.parked.skip.slice();
+            if (first) c.trail[c.trail.length - 1] = first;
+            c.parked = null; c.page = 0;
+        }
+        // → 'charge' when the column should show the charge wand, else null.
+        c.pip = function () {
+            // More pages of the shown wand come first.
+            if (!c.parked && !c.atCharge && c.page + 1 < c.pages()) { c.page++; return null; }
+            var base = c.parked || c;
+            var sibs = base.trail.length >= 2 ? wandsOf(base.trail[base.trail.length - 2]) : [];
+            if (c.atCharge) { c.atCharge = false; if (c.parked) restore(sibs[0]); return null; }
+            if (c.parked || base.trail.length < 2) { c.atCharge = true; return 'charge'; }
+            var i = sibs.indexOf(c.shown());
+            if (i >= 0 && i < sibs.length - 1) { c.trail[c.trail.length - 1] = sibs[i + 1]; c.page = 0; return null; }
+            var j = parentIdx();
+            if (j < 0) { c.atCharge = true; return 'charge'; }
+            c.parked = { trail: c.trail.slice(), skip: c.skip.slice() };
+            c.trail = c.trail.slice(0, j + 1); c.skip = c.skip.slice(0, j + 1); c.page = 0;
+            return null;
+        };
+        c.pages = function () { return Math.max(1, Math.ceil(kids(c.shown()).length / 9)); };
+        c.keys = function () {
+            var all = kids(c.shown());
+            c.page = c.page % c.pages();
+            return { list: all.slice(c.page * 9, c.page * 9 + 9) };
+        };
+        c.face = function () {
+            var k = c.keys(), out = [];
+            for (var n = 0; n < 9; n++) out.push(k.list[n] ? p.keyHtml(k.list[n]) : '');
+            return out;
+        };
+        // A tap on cell n of the shown face → 'open' | 'leaf' | null.
+        c.tap = function (n) {
+            var k = c.keys();
+            var id = k.list[n];
+            if (!id) return null;
+            if (p.isWand(id)) { c.open(id); return 'open'; }
+            p.leaf(id);
+            return 'leaf';
+        };
+        c.state = function () { return { trail: c.trail, skip: c.skip }; };
+        // The full path you're on — including where you came from while backed out.
+        c.path = function () { return (c.parked || c).trail; };
+        c.load = function (st) {
+            if (!st || !Array.isArray(st.trail) || !st.trail.length || st.trail[0] !== p.root()) return false;
+            for (var n = 1; n < st.trail.length; n++) if (kids(st.trail[n - 1]).indexOf(st.trail[n]) < 0) return false;
+            c.trail = st.trail.slice(); c.skip = (st.skip || []).slice(0, c.trail.length);
+            while (c.skip.length < c.trail.length) c.skip.push(false);
+            c.parked = null; c.atCharge = false; c.page = 0;
+            return true;
+        };
+        c.reset();
+        return c;
+    }
+
+    // ── Colors as a wand chain: groups (in their hexcube cells) → palettes → swatches ──────
+    // A group is a wand of palettes, a palette a wand of swatches, a swatch a key. Tapping a
+    // group opens its first palette (the pip walks the rest, then back to the groups). Keys
+    // show color — names are tooltips; ◆ marks an anchor (a nudge moves its family). Tapping
+    // a swatch brings up the LCH wand; tapping it again edits the whole palette.
+    var GROUP_AT = [], GROUP_PALS = {}, PAL_SW = {}, colorsLoaded = false, savedChain = null;
+    var PAL_SKIP = { 'world-spheres': 1, 'world-categories': 1, 'scale-tiers': 1, 'timepiece-palette': 1 };
+    function swVar(n) { return 'var(--swatch-' + String(n).replace(/\./g, '-') + ')'; }
+    function escAttr(t) { return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+    function stripe(names) {
+        return '<span class="rb2-cstripe">' + names.slice(0, 9).map(function (n) { return '<i style="background:' + swVar(n) + '"></i>'; }).join('') + '</span>';
+    }
+    function colorAnchorSize(n) {
+        var fams = HXColor.families() || {};
+        if (HXColor.ANCHORS.indexOf(n) < 0) return 0;
+        return (fams[n] || []).filter(function (x) { return !x.color; }).length || 1;
+    }
+    var colorChain = WandChain({
+        root: function () { return 'colors'; },
+        keysOf: function (id) {
+            if (id === 'colors') { var g = []; for (var k = 0; k < 9; k++) g.push(GROUP_AT[k] ? 'grp:' + GROUP_AT[k] : null); return g; }
+            if (id.indexOf('grp:') === 0) return (GROUP_PALS[id.slice(4)] || []).map(function (x) { return 'pal:' + x; });
+            if (id.indexOf('pal:') === 0) return (PAL_SW[id.slice(4)] || []).map(function (x) { return 'sw:' + x; });
+            return [];
+        },
+        isWand: function (id) { return id === 'colors' || id.indexOf('grp:') === 0 || id.indexOf('pal:') === 0; },
+        keyHtml: function (id) {
+            var nm = id.slice(id.indexOf(':') + 1);
+            if (id.indexOf('grp:') === 0) return '<span class="rb2-ck rb2-cgroup" data-ca="' + escAttr(id) + '" title="' + escAttr(nm) + '">' +
+                stripe((GROUP_PALS[nm] || []).map(function (p) { return (PAL_SW[p] || [])[0]; }).filter(Boolean)) + '</span>';
+            if (id.indexOf('pal:') === 0) return '<span class="rb2-ck rb2-cpal" data-ca="' + escAttr(id) + '" title="' + escAttr(nm) + '">' + stripe(PAL_SW[nm] || []) + '</span>';
+            var an = colorAnchorSize(nm);
+            return '<span class="rb2-ck rb2-cswatch" data-ca="' + escAttr(id) + '" title="' + escAttr(nm) +
+                (an ? ' — anchor: a nudge moves ' + an + ' swatch' + (an > 1 ? 'es' : '') : '') + ' · tap again for the whole palette' +
+                '" style="background:' + swVar(nm) + '">' + (an ? '◆' : '') + '</span>';
+        },
+        leaf: function (id) {
+            var nm = id.slice(3), pal = colorChain.shown();
+            var next = (colorSel === nm && pal && pal.indexOf('pal:') === 0) ? pal : nm;
+            if (next !== colorSel) { commitColorEdit(); colorSel = next; }
+        }
+    });
+    function shownPalette() { var s = colorChain.shown(); return s && s.indexOf('pal:') === 0 ? s.slice(4) : null; }
+    function loadPalettes() {
+        fetch('/api/things?sapphire=palette&limit=100').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            var fams = [], leaves = {};
+            ((d && d.things) || []).forEach(function (t) {
+                var g = t.gem_values || {}, nm = g.morganite || g.onyx, mk = g.ruby || {};
+                if (!nm || PAL_SKIP[nm]) return;
+                if (Array.isArray(mk.palettes)) fams.push({ name: nm, palettes: mk.palettes, hc: ((g.citrine || {}).hc) || '' });
+                else if (Array.isArray(mk.swatches)) leaves[nm] = mk.swatches;
+            });
+            // A group's cell is its hexcube position (row by row, ▼ △ ▲ = −1 0 +1).
+            var TRIT = { '▼': 0, '△': 1, '▲': 2 };
+            function cellIdx(hc) { var sg = String(hc).split('/').pop() || ''; return (TRIT[sg.charAt(1)] || 0) * 3 + (TRIT[sg.charAt(0)] || 0); }
+            GROUP_AT = []; GROUP_PALS = {};
+            var spill = [];
+            fams.forEach(function (f) {
+                GROUP_PALS[f.name] = f.palettes.filter(function (p) { return leaves[p]; });
+                var c = f.hc ? cellIdx(f.hc) : -1;
+                if (c >= 0 && !GROUP_AT[c]) GROUP_AT[c] = f.name; else spill.push(f.name);
+            });
+            spill.forEach(function (n) { for (var k = 0; k < 9; k++) if (!GROUP_AT[k]) { GROUP_AT[k] = n; return; } });
+            PAL_SW = leaves;
+            window.RB2_PALETTES = leaves;
+            colorsLoaded = true;
+            if (!colorChain.load(savedChain)) colorChain.reset();
+            var sp = shownPalette();
+            if (colorSel && !(sp && (colorSel === 'pal:' + sp || (PAL_SW[sp] || []).indexOf(colorSel) >= 0))) colorSel = null;
+            renderColorWands();
+            if (currentLayer === 'color' && document.getElementById('rb2')) { applyLayer('color', false); setTimeout(paintColorLayer, 0); }
+        }).catch(function () {});
+    }
+    function renderColorWands() { WANDS.colorchain = colorsLoaded ? colorChain.face() : ['', '', '', '', '', '', '', '', '']; }
+    function colorRefresh() {
+        saveWandPref();
+        renderColorWands();
+        for (var wi = 0; wi < rb2WandCount; wi++) applyWandLayer(wi, currentLayer);
+        setTimeout(paintColorLayer, 0);
+    }
+    function colorChainKey(cell) {
+        var before = colorChain.shown();
+        var r = colorChain.tap(cell);
+        if (!r) return;
+        if (r === 'open' && colorChain.shown() !== before) { commitColorEdit(); colorSel = null; }
+        colorRefresh();
+        logEvent('color → ' + (colorSel || colorChain.shown()));
+    }
+    // The chain column's pip: siblings → the face you came from → charge → round again.
+    function colorChainPip(wandIdx) {
+        var before = colorChain.shown();
+        var r = colorChain.pip();
+        if (colorChain.shown() !== before || r === 'charge') { commitColorEdit(); colorSel = null; }
+        columnFace[wandIdx] = r === 'charge' ? 'charge' : null;
+        if (r === 'charge') renderChargeWand();
+        colorRefresh();
+        document.dispatchEvent(new CustomEvent('rb2-layer-changed'));
+        logEvent('wand[' + wandIdx + '] → ' + (r || colorChain.shown()));
+    }
+    // Save what the LCH wand changed on the current target, if anything.
+    function commitColorEdit() {
+        var t = colorSel;
+        if (!t) return;
+        var pairs = HXColor.pendingPairs(t);
+        var dl = HXColor.delta(t);
+        if (!pairs.length || (!dl.dL && !dl.dC && !dl.dH)) return;
+        var cmd = '▲ swatch set ' + pairs.map(function (p) { return p.name + '=' + p.L.toFixed(2) + ',' + p.C.toFixed(3) + ',' + p.H.toFixed(1); }).join(' ');
+        hxRun(cmd).then(function (out) {
+            var o = String(out == null ? '' : out).replace(/\x1b\[[0-9;]*m/g, '');
+            if (o.indexOf('→') >= 0 && !/failed|privilege|No swatch/i.test(o)) {
+                HXColor.saved(t, pairs);
+                logEvent('colors saved · ' + pairs.length + ' swatch' + (pairs.length > 1 ? 'es' : ''));
+                if (barFx) barFx.announce('SAVED', swatch('grey-11'));
+                if (currentLayer === 'color') setTimeout(paintColorLayer, 0);
+            } else {
+                portalEcho('⚠️ Color not saved — ' + (o.trim() || 'no answer') + '\n(the change stays as a preview in this tab)');
+                logEvent('colors NOT saved · ' + (o.trim() || 'no answer'));
+                if (barFx) barFx.announce(/privilege|crown|authenticat|Traveler/i.test(o) ? 'LOG IN TO SAVE' : 'NOT SAVED', swatch('grey-11'));
+            }
+        }).catch(function (e) {
+            portalEcho('⚠️ Color not saved — ' + (e && e.message ? e.message : 'Portal unreachable'));
+            if (barFx) barFx.announce('NOT SAVED', swatch('grey-11'));
+        });
+    }
+    // Leaving the color set (or the page) saves the edit in hand.
+    var lastLayerForColor = null;
+    document.addEventListener('rb2-layer-changed', function () {
+        if (lastLayerForColor === 'color' && currentLayer !== 'color') commitColorEdit();
+        lastLayerForColor = currentLayer;
+    });
+    window.addEventListener('pagehide', function () { commitColorEdit(); });
+    setTimeout(function () { loadWandSets(); loadPalettes(); }, 0);
+
+    var columnFace = [];
+    var WAND_PREF_KEY = 'hx.rb2.wands';
+    var wandPrefPinned = false;   // true once you've chosen wands — subjects stop swapping them
+    function loadWandPref() {
+        try {
+            var p = JSON.parse(localStorage.getItem(WAND_PREF_KEY) || 'null');
+            if (!p || typeof p.layer !== 'string' || !p.layer) return null;
+            return { layer: p.layer, chain: p.chain && typeof p.chain === 'object' ? p.chain : null, sw: typeof p.sw === 'string' ? p.sw : null, faces: Array.isArray(p.faces) ? p.faces.map(function (f) { return typeof f === 'string' ? f : null; }) : [] };
+        } catch (e) { return null; }
+    }
+    function saveWandPref() {
+        if (!wandPrefPinned && typeof glyphCycleTimer !== 'undefined' && glyphCycleTimer) stopGlyphCycle();
+        wandPrefPinned = true;
+        try { localStorage.setItem(WAND_PREF_KEY, JSON.stringify({ layer: currentLayer, faces: columnFace, chain: colorChain.state(), sw: colorSel })); } catch (e) {}
+    }   // Day 00553: a column's pip-chosen wand (set wands + charge)
     function wandFaceName(layerName, wandIdx) {
+        if (columnFace[wandIdx]) return columnFace[wandIdx];
         if (layerName === 'color') {
-            var adjAt = colorAdjSlot();
-            if (wandIdx === adjAt) return 'coloradj';
-            // Palette slot = position among the non-LCH wands, in board
-            // order — skips over the LCH slot when it sits in the middle.
-            var paletteSlot = wandIdx < adjAt ? wandIdx : wandIdx - 1;
-            return COLOR_FACES[(paletteSlot + colorFaceOff) % COLOR_FACES.length];
+            // Column 0 walks the color wand chain; the LCH wand joins once a swatch is picked.
+            if (wandIdx === 0) return 'colorchain';
+            if (wandIdx === 1 && colorSel) return 'coloradj';
+            return 'colorpreview';
         }
         var map = LAYER_WAND_MAP[layerName];
         if (!map) return null;
@@ -3458,7 +3974,7 @@ var RuneboardII = (function () {
         // Composed glyphsets — three movable wands each. Rearrange the
         // three names to change the keyboard's meaning by arrangement.
         //   wands:   Move | Charge | Coords
-        wands: composeWands('move', 'charge', 'coords'),
+        wands: composeWands('move', 'elemental', 'coords'),
         //   daw:     Transport | Spectraglyph | Transport
         daw: composeWands('transport', 'spectraglyph', 'transport'),
         //   symbols: Portal glyphs | Astronomical | Typographic
@@ -3685,7 +4201,7 @@ var RuneboardII = (function () {
                 renderer.toneMappingExposure = STUDIO_LOOK.exposure;
             }
             if (THREE.PMREMGenerator) {
-                var env = new THREE.Scene();
+                var env = HXC.track(new THREE.Scene());
                 env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10),
                     new THREE.MeshBasicMaterial({ color: new THREE.Color(STUDIO_LOOK.room / 255, (STUDIO_LOOK.room + 4) / 255, (STUDIO_LOOK.room + 7) / 255), side: THREE.BackSide })));
                 var panel = function (w, h, x, y, z, rx, ry, k) {
@@ -3891,10 +4407,7 @@ var RuneboardII = (function () {
     function attachMylarTip(state) {
         var container = state.container;
         if (!container || !state.renderer) return;
-        var el = document.createElement('div');
-        el.className = 'rb2-mylar-tip';
-        container.appendChild(el);
-        state.tipEl = el;
+        state.tipEl = null;   // hover/pin info names itself on the bar (setBarHint)
         var ray = new THREE.Raycaster();
         var ndc = new THREE.Vector2(-2, -2);
         var hovered = null, pinned = null;
@@ -3933,7 +4446,7 @@ var RuneboardII = (function () {
                 // z-fights against depthTest:true and can render invisible.
                 // Always-on-top is also the more useful behavior for a
                 // selection indicator: it should read even when occluded.
-                var wireMat = new THREE.LineBasicMaterial({ color: 0x66ddff, transparent: true, opacity: 0.9, depthTest: false });
+                var wireMat = new THREE.LineBasicMaterial({ color: HXC.num('084_20-0_116-219_5', 0x66ddff), transparent: true, opacity: 0.9, depthTest: false });
                 var wire = new THREE.LineSegments(wireGeo, wireMat);
                 wire.renderOrder = 999;
                 wire.frustumCulled = false;
@@ -3967,11 +4480,8 @@ var RuneboardII = (function () {
             });
         }
         function show(info, isPin) {
-            if (!info) { el.classList.remove('on'); el.innerHTML = ''; return; }
-            el.innerHTML = (isPin ? '<span class="rb2-tip-pin">◉</span>' : '') +
-                '<div class="rb2-tip-title">' + escapeHtml(info.title || '') + '</div>' +
-                (info.sub ? '<div class="rb2-tip-sub">' + escapeHtml(info.sub) + '</div>' : '');
-            el.classList.add('on');
+            if (!state.container || !state.container.isConnected) return;
+            setBarHint(info ? info.title : null, info ? info.sub : '', isPin);
         }
         function pick(e) {
             var r = state.renderer.domElement.getBoundingClientRect();
@@ -4044,18 +4554,18 @@ var RuneboardII = (function () {
             }
             teardown3D();
             var w = container.clientWidth || 360, h = container.clientHeight || 360;
-            var scene = new THREE.Scene();
+            var scene = HXC.track(new THREE.Scene());
             var cam = new THREE.PerspectiveCamera(45, w / h, 0.01, 1000);
             cam.position.set(0, 0.6, 3);
             var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
             applyStudioLook(renderer, scene);   // tone curve + studio reflections + light balance
             renderer.setPixelRatio(window.devicePixelRatio || 1);
             renderer.setSize(w, h);
-            renderer.setClearColor(0x020202, 0);
+            renderer.setClearColor(HXC.num('grey-1', 0x020202), 0);
             container.innerHTML = '';
             container.appendChild(renderer.domElement);
-            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-            var dl = new THREE.DirectionalLight(0xffffff, 0.8);
+            scene.add(new THREE.AmbientLight(HXC.num('grey-11', 0xffffff), 0.7));
+            var dl = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 0.8);
             dl.position.set(2, 3, 2); scene.add(dl);
             var controls = new THREE.OrbitControls(cam, renderer.domElement);
             controls.enableDamping = true; controls.enablePan = false;
@@ -4098,6 +4608,7 @@ var RuneboardII = (function () {
             // frame and must not be re-rotated.
             function mountGlb(g) {
                 tuneLoadedMeshes(g, subject === 'subuglass' || subject === 'slab' || subject === 'spiral' || subject === 'grimoire' || subject === 'hexcube', subject);
+                if (subject === 'hexcube') hcAssemble(g);
                 // Live gems ride the baked vessel — the bake is the grammar,
                 // the census is the state.
                 if (subject === 'subuglass') overlaySubuGlobs(g);
@@ -4293,7 +4804,7 @@ var RuneboardII = (function () {
         if (!window.THREE || !container) return;
         teardownSpectra();
         var w = container.clientWidth || 360, h = container.clientHeight || 360;
-        var scene = new THREE.Scene();
+        var scene = HXC.track(new THREE.Scene());
         scene.background = null;
         var cam = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
         cam.position.set(0, 0, 12);
@@ -4301,12 +4812,12 @@ var RuneboardII = (function () {
         applyStudioLook(renderer, scene);   // tone curve + studio reflections + light balance
         renderer.setPixelRatio(window.devicePixelRatio || 1);
         renderer.setSize(w, h);
-        renderer.setClearColor(0x020202, 0);
+        renderer.setClearColor(HXC.num('grey-1', 0x020202), 0);
         container.innerHTML = '';
         container.appendChild(renderer.domElement);
         // Minimal lighting so wisp shells are visible.
-        scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-        var dl = new THREE.DirectionalLight(0xffffff, 0.5);
+        scene.add(new THREE.AmbientLight(HXC.num('grey-11', 0xffffff), 0.55));
+        var dl = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 0.5);
         dl.position.set(2, 3, 4); scene.add(dl);
         var hasSpectra = !!(window.SpectraGlyph && typeof window.SpectraGlyph.init === 'function');
         if (hasSpectra) {
@@ -4388,11 +4899,11 @@ var RuneboardII = (function () {
     }
     function sapphireColor(s) {
         var m = {
-            being: 0x6ec6e0, video: 0xe5734a, scroll: 0x9c27b0,
-            chip: 0x6ec06e, ring: 0xb15bd1, temple: 0xffc107,
-            'mesh-node': 0x2bb3a3
+            being: HXC.num('078_11-0_092-219_2', 0x6ec6e0), video: HXC.num('068_06-0_152-040_0', 0xe5734a), scroll: HXC.num('051_68-0_215-321_2', 0x9c27b0),
+            chip: HXC.num('073_53-0_141-144_0', 0x6ec06e), ring: HXC.num('062_11-0_188-316_0', 0xb15bd1), temple: HXC.num('084_42-0_172-084_9', 0xffc107),
+            'mesh-node': HXC.num('069_32-0_114-183_1', 0x2bb3a3)
         };
-        return m[s] || 0xc3c3c3;
+        return m[s] || HXC.num('grey-9', 0xc3c3c3);
     }
     function init3D(container) {
         if (!window.THREE) return;
@@ -4402,20 +4913,20 @@ var RuneboardII = (function () {
         var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(window.devicePixelRatio || 1);
         renderer.setSize(W, H);
-        renderer.setClearColor(0x020202, 0);
+        renderer.setClearColor(HXC.num('grey-1', 0x020202), 0);
         container.appendChild(renderer.domElement);
-        var scene = new THREE.Scene();
+        var scene = HXC.track(new THREE.Scene());
         applyStudioLook(renderer, scene);   // tone curve + studio reflections + light balance
         var camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 100);
         camera.position.z = 4;
         var geom = new THREE.IcosahedronGeometry(1.1, 0);
-        var mat = new THREE.MeshStandardMaterial({ color: 0xc3c3c3, flatShading: true, metalness: 0.2, roughness: 0.6 });
+        var mat = new THREE.MeshStandardMaterial({ color: HXC.num('grey-9', 0xc3c3c3), flatShading: true, metalness: 0.2, roughness: 0.6 });
         var mesh = new THREE.Mesh(geom, mat);
         scene.add(mesh);
-        var key = new THREE.DirectionalLight(0xffffff, 1.2);
+        var key = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 1.2);
         key.position.set(2, 3, 2);
         scene.add(key);
-        scene.add(new THREE.AmbientLight(0x5b6e6a, 0.7));
+        scene.add(new THREE.AmbientLight(HXC.num('052_14-0_024-181_2', 0x5b6e6a), 0.7));
         threedState = { renderer: renderer, scene: scene, camera: camera, mesh: mesh, container: container };
         Lmnl3D.attach(threedState);
         update3DFromFocused();
@@ -4439,18 +4950,18 @@ var RuneboardII = (function () {
     // Cylinder pucks — metallic rim, frosted glass faces, glowing core.
     // CylinderGeometry group order: 0=side(rim), 1=top(glass), 2=bottom(glass).
     var PUCK_DEFS = {
-        portal:   { label: 'Portal',    rim: 0x2e8aa0, glass: 0x4ab8d0, core: 0x4ab8d0 },
-        subuglass:{ label: 'SubuGlass', rim: 0x4ab8d0, glass: 0x7eddf0, core: 0x00d4ff },
-        subu:     { label: 'SubuGlass', rim: 0x4ab8d0, glass: 0x7eddf0, core: 0x00d4ff },
-        pulse:    { label: 'Pulse',     rim: 0x9966cc, glass: 0xbb88ee, core: 0xcc88ff },
-        cycles:   { label: 'Cycles',    rim: 0x33996a, glass: 0x55bb88, core: 0x44ffaa },
-        forge:    { label: 'Forge',     rim: 0xcc4422, glass: 0xee6644, core: 0xff5533 },
-        state:    { label: 'State',     rim: 0x557799, glass: 0x7799bb, core: 0x88aadd },
-        grimoire: { label: 'Grimoire',  rim: 0xbb9944, glass: 0xddbb66, core: 0xeedd88 },
-        ache:     { label: 'Achecloud', rim: 0x8866aa, glass: 0xaa88cc, core: 0xccaaee },
-        hexcube:  { label: 'HexCube',   rim: 0x2244bb, glass: 0x4466dd, core: 0x5577ff },
-        slab:     { label: 'The Slab',  rim: 0x445566, glass: 0x6677aa, core: 0x8899cc },
-        spiral:   { label: 'The Spiral', rim: 0xc3c3c3, glass: 0xe1e1e1, core: 0xe1e1e1 },
+        portal:   { label: 'Portal',    rim: HXC.num('chamber-portal-rim', 0x2e8aa0), glass: HXC.num('chamber-portal-glass', 0x4ab8d0), core: HXC.num('chamber-portal-core', 0x4ab8d0) },
+        subuglass:{ label: 'SubuGlass', rim: HXC.num('chamber-subuglass-rim', 0x4ab8d0), glass: HXC.num('chamber-subuglass-glass', 0x7eddf0), core: HXC.num('chamber-subuglass-core', 0x00d4ff) },
+        subu:     { label: 'SubuGlass', rim: HXC.num('chamber-subuglass-rim', 0x4ab8d0), glass: HXC.num('chamber-subuglass-glass', 0x7eddf0), core: HXC.num('chamber-subuglass-core', 0x00d4ff) },
+        pulse:    { label: 'Pulse',     rim: HXC.num('chamber-pulse-rim', 0x9966cc), glass: HXC.num('chamber-pulse-glass', 0xbb88ee), core: HXC.num('chamber-pulse-core', 0xcc88ff) },
+        cycles:   { label: 'Cycles',    rim: HXC.num('chamber-cycles-rim', 0x33996a), glass: HXC.num('chamber-cycles-glass', 0x55bb88), core: HXC.num('chamber-cycles-core', 0x44ffaa) },
+        forge:    { label: 'Forge',     rim: HXC.num('chamber-forge-rim', 0xcc4422), glass: HXC.num('chamber-forge-glass', 0xee6644), core: HXC.num('chamber-forge-core', 0xff5533) },
+        state:    { label: 'State',     rim: HXC.num('chamber-state-rim', 0x557799), glass: HXC.num('chamber-state-glass', 0x7799bb), core: HXC.num('chamber-state-core', 0x88aadd) },
+        grimoire: { label: 'Grimoire',  rim: HXC.num('chamber-grimoire-rim', 0xbb9944), glass: HXC.num('chamber-grimoire-glass', 0xddbb66), core: HXC.num('chamber-grimoire-core', 0xeedd88) },
+        ache:     { label: 'Achecloud', rim: HXC.num('chamber-ache-rim', 0x8866aa), glass: HXC.num('chamber-ache-glass', 0xaa88cc), core: HXC.num('chamber-ache-core', 0xccaaee) },
+        hexcube:  { label: 'HexCube',   rim: HXC.num('chamber-hexcube-rim', 0x2244bb), glass: HXC.num('chamber-hexcube-glass', 0x4466dd), core: HXC.num('chamber-hexcube-core', 0x5577ff) },
+        slab:     { label: 'The Slab',  rim: HXC.num('chamber-slab-rim', 0x445566), glass: HXC.num('chamber-slab-glass', 0x6677aa), core: HXC.num('chamber-slab-core', 0x8899cc) },
+        spiral:   { label: 'The Spiral', rim: HXC.num('chamber-spiral-rim', 0xc3c3c3), glass: HXC.num('chamber-spiral-glass', 0xe1e1e1), core: HXC.num('chamber-spiral-core', 0xe1e1e1) },
     };
 
     function initPuck(container, def, subjectKey, flat) {
@@ -4462,11 +4973,11 @@ var RuneboardII = (function () {
         var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(window.devicePixelRatio || 1);
         renderer.setSize(W, H);
-        renderer.setClearColor(0x020202, 0);
+        renderer.setClearColor(HXC.num('grey-1', 0x020202), 0);
         container.innerHTML = '';
         container.appendChild(renderer.domElement);
 
-        var scene = new THREE.Scene();
+        var scene = HXC.track(new THREE.Scene());
         applyStudioLook(renderer, scene);   // tone curve + studio reflections + light balance
         // One perspective camera, two stances. The 2D lens is the same
         // camera pushed overhead with a narrow FOV — the perspective is
@@ -4504,15 +5015,15 @@ var RuneboardII = (function () {
 
         // Clean-room lighting — high-key, even, white from everywhere;
         // the chrome rims and glass read brilliant instead of moody.
-        scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-        scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c4c0, 0.85));
-        var key = new THREE.DirectionalLight(0xffffff, 1.3);
+        scene.add(new THREE.AmbientLight(HXC.num('grey-11', 0xffffff), 0.55));
+        scene.add(new THREE.HemisphereLight(HXC.num('grey-11', 0xffffff), HXC.num('grey-9', 0xb8c4c0), 0.85));
+        var key = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 1.3);
         key.position.set(2.5, 5, 3);
         scene.add(key);
-        var fillL = new THREE.DirectionalLight(0xffffff, 0.55);
+        var fillL = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 0.55);
         fillL.position.set(-4, 2, 1);
         scene.add(fillL);
-        var fillB = new THREE.DirectionalLight(0xffffff, 0.45);
+        var fillB = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 0.45);
         fillB.position.set(0, 3, -4);
         scene.add(fillB);
         var fillPt = new THREE.PointLight(def.core, 1.2, 7);
@@ -4750,9 +5261,9 @@ var RuneboardII = (function () {
         // Monochrome canon: kind reads as LIGHTNESS + finish, not hue —
         // past solid mid-grey, today brilliant near-white, future pale glass.
         return {
-            past:   (function () { var m = new THREE.MeshStandardMaterial({ color: 0x8b8b8b, emissive: 0x8b8b8b, emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.15 }); m.userData.hxAnchor = 'things.ring'; return m; })(),
-            today:  (function () { var m = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.1 }); m.userData.hxAnchor = 'page.accent'; return m; })(),
-            future: (function () { var m = new THREE.MeshStandardMaterial({ color: 0xe1e1e1, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0 }); m.userData.hxAnchor = 'things.rune'; return m; })()
+            past:   (function () { var m = new THREE.MeshStandardMaterial({ color: HXC.num('grey-7', 0x8b8b8b), emissive: HXC.num('grey-7', 0x8b8b8b), emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.15 }); m.userData.hxAnchor = 'things.ring'; return m; })(),
+            today:  (function () { var m = new THREE.MeshStandardMaterial({ color: HXC.num('grey-11', 0xffffff), emissive: HXC.num('grey-11', 0xffffff), emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.1 }); m.userData.hxAnchor = 'page.accent'; return m; })(),
+            future: (function () { var m = new THREE.MeshStandardMaterial({ color: HXC.num('grey-10', 0xe1e1e1), transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0 }); m.userData.hxAnchor = 'things.rune'; return m; })()
         };
     }
     // ── GEMS formula ────────────────────────────────────────────────────
@@ -4898,6 +5409,9 @@ var RuneboardII = (function () {
                 m.userData.hxAnchor = anchor;
             });
             o.renderOrder = isGlass ? 2 : 1;
+            // The hexcube's cell is a library PART — the vessel assembles the
+            // 3×3 from it (hcAssemble); the part itself never shows.
+            if (subject === 'hexcube' && o.name === 'cell') o.visible = false;
         });
         // The per-mesh -90°X above assumes every bake arrives standing; some
         // parts don't (where the +90 lives varies by bake/exporter), and
@@ -5323,12 +5837,12 @@ var RuneboardII = (function () {
                 // Monochrome canon: bodies read as LIGHTNESS — fastest
                 // (Moon) brightest, slowest (Saturn) darkest.
                 var CYCLES = [
-                    { name: 'Moon',    period: 29,    color: 0xe1e1e1 },
-                    { name: 'Mercury', period: 88,    color: 0xc3c3c3 },
-                    { name: 'Venus',   period: 225,   color: 0xa7a7a7 },
-                    { name: 'Mars',    period: 687,   color: 0x979797 },
-                    { name: 'Jupiter', period: 4333,  color: 0x707070 },
-                    { name: 'Saturn',  period: 10000, color: 0x565656 }
+                    { name: 'Moon',    period: 29,    color: HXC.num('grey-10', 0xe1e1e1) },
+                    { name: 'Mercury', period: 88,    color: HXC.num('grey-9', 0xc3c3c3) },
+                    { name: 'Venus',   period: 225,   color: HXC.num('grey-8', 0xa7a7a7) },
+                    { name: 'Mars',    period: 687,   color: HXC.num('grey-7', 0x979797) },
+                    { name: 'Jupiter', period: 4333,  color: HXC.num('grey-6', 0x707070) },
+                    { name: 'Saturn',  period: 10000, color: HXC.num('grey-5', 0x565656) }
                 ];
                 if (!livePulse) refreshLivePulse();  // Portal-authoritative cycles
                 var day = (livePulse && livePulse.day != null) ? livePulse.day : sacredDay();
@@ -5395,7 +5909,7 @@ var RuneboardII = (function () {
                 // Flat lens = the dial itself. The 3×3-in-3×3 lives as
                 // dice on the Slab now, not welded to the artifact.
                 for (var k = 1; k <= 5; k++) {
-                    var lvlCol = new THREE.Color((HC_LEVEL_COLORS[HC_LEVELS[k]] || swatch('ui-7c4dff')));
+                    var lvlCol = new THREE.Color((HC_LEVEL_COLORS[HC_LEVELS[k]] || swatch('grey-6')));
                     var ringMat = new THREE.MeshStandardMaterial({
                         color: lvlCol, emissive: lvlCol, emissiveIntensity: 0.22,
                         metalness: 0.6, roughness: 0.25
@@ -5440,7 +5954,7 @@ var RuneboardII = (function () {
                 add(washerGeo(R, R - 0.08, 0.28, 0, Math.PI * 2));
                 add(washerGeo(r + 0.08, r, 0.28, 0, Math.PI * 2));
                 add(washerGeo(R - 0.06, r + 0.06, 0.05, 0, Math.PI * 2));
-                var sludge = new THREE.MeshStandardMaterial({ color: 0x020202, metalness: 0.55, roughness: 0.12 });
+                var sludge = new THREE.MeshStandardMaterial({ color: HXC.num('grey-1', 0x020202), metalness: 0.55, roughness: 0.12 });
                 var sl = add(washerGeo(R - 0.07, r + 0.07, 0.02, 0, Math.PI * 2), sludge);
                 sl.position.y = 0.085;
                 hydrateSpiralDice(grp, false, fetchForgeSpiralData);
@@ -5758,7 +6272,7 @@ var RuneboardII = (function () {
             }
             var dieGeo = new THREE.BoxGeometry(0.17, 0.10, 0.085);
             var wallGeo = new THREE.BoxGeometry(0.2, 0.14, 0.018);
-            var wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
+            var wallMat = new THREE.MeshStandardMaterial({ color: HXC.num('grey-11', 0xffffff), transparent: true, opacity: 0.3 });
             var nArcs = data.arcs.length;
             var arcSlot = 65 / nArcs;
             data.arcs.forEach(function (arc, ai) {
@@ -5893,7 +6407,7 @@ var RuneboardII = (function () {
                     if (mi >= 0) d.muted.splice(mi, 1); else d.muted.push(sel);
                     msg = (mi >= 0 ? 'unmute ' : 'mute ') + sel;
                 }
-                if (row === 2 && col === 0) msg = 'new journey: ▲ xo impress journeys/journey.md --name <name> --set Time.genesis=<YYYY-MM-DD>';
+                if (row === 2 && col === 0) msg = 'new journey: ▲ xo impress floppies/journeys/journey.md --name <name> --set Time.genesis=<YYYY-MM-DD>';
                 if (row === 2 && col === 1) {
                     var zi = (JOURNEY_ZOOMS.indexOf(d.window) + 1) % JOURNEY_ZOOMS.length;
                     d.window = JOURNEY_ZOOMS[zi]; msg = 'window ' + JOURNEY_ZOOM_LABEL[d.window];
@@ -5924,7 +6438,7 @@ var RuneboardII = (function () {
         if (d.solo === j.name) state.push('solo');
         if (d.muted.indexOf(j.name) >= 0) state.push('muted');
         if (d.offset) state.push('view ' + (d.offset > 0 ? '+' : '') + d.offset + 'd');
-        lbl.innerHTML = 'SubuGlass · ' + escapeHtml(j.title || j.name) + (j.primary ? ' ★' : '') +
+        lbl.innerHTML = escapeHtml(j.title || j.name) + (j.primary ? ' ★' : '') +
             '<div class="rb2-journey-sub">' + escapeHtml(where) + ' · ' + escapeHtml(span) +
             ' · track ' + (d.sel + 1) + '/' + all.length + ' · ' + (JOURNEY_ZOOM_LABEL[d.window] || d.window) +
             (state.length ? ' · ' + state.join(' · ') : '') + '</div>' +
@@ -6061,7 +6575,7 @@ var RuneboardII = (function () {
             // The playhead: today, one line down the front of every layer.
             var top = Y0 + journeys.length * (H + GAP);
             var head = new THREE.Mesh(new THREE.BoxGeometry(0.02, top - Y0 + 0.08, 0.02),
-                new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.9 }));
+                new THREE.MeshStandardMaterial({ color: HXC.num('grey-11', 0xffffff), emissive: HXC.num('grey-11', 0xffffff), emissiveIntensity: 0.9 }));
             var ah = ang(0);
             at(head, ah, 1.19, (Y0 + top) / 2);   // just outside the widest (bottom) layer
             head.visible = Math.abs(OFF) < HALF;  // today scrubbed out of the window → hide
@@ -6164,7 +6678,7 @@ var RuneboardII = (function () {
             });
             var dieGeo = new THREE.BoxGeometry(0.17, 0.10, 0.085);
             var wallGeo = new THREE.BoxGeometry(0.2, 0.14, 0.018);
-            var wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
+            var wallMat = new THREE.MeshStandardMaterial({ color: HXC.num('grey-11', 0xffffff), transparent: true, opacity: 0.3 });
             var segMats = {};
             var nArcs = Math.max(1, data.arcOrder.length);
             // LOC-weighted ribbon spacing — same mass model as the CLI spiral
@@ -6317,7 +6831,6 @@ var RuneboardII = (function () {
     // full-width in its own slot (rolling); focused on forge (making) or
     // hexcube/grimoire (placing) it travels into that washer's hole.
     var worldTotem = null;
-    var totemLog = [];   // CLI-in-step record of fullscreen clicks
     // Stack order = dot order, read top-down (index rises with Y, so the
     // array is bottom-up): portal · subu · spiral · pulse · hexcube ·
     // grimoire · [slab home] · forge. The Spiral sits right under SubuGlass
@@ -6466,10 +6979,10 @@ var RuneboardII = (function () {
             var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             renderer.setPixelRatio(window.devicePixelRatio || 1);
             renderer.setSize(W, H);
-            renderer.setClearColor(0x05080a, 0.96);
+            renderer.setClearColor(HXC.num('grey-1', 0x05080a), 0.96);
             container.appendChild(renderer.domElement);
 
-            var scene = new THREE.Scene();
+            var scene = HXC.track(new THREE.Scene());
             applyStudioLook(renderer, scene);   // tone curve + studio reflections + light balance
             var camera = new THREE.PerspectiveCamera(36, W / H, 0.1, 100);
 
@@ -6530,15 +7043,15 @@ var RuneboardII = (function () {
             slab.add(slabDice);
 
             // Clean-room rig — bright, even, white; brilliance over mood.
-            scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-            scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c4c0, 0.8));
-            var key = new THREE.DirectionalLight(0xffffff, 1.25);
+            scene.add(new THREE.AmbientLight(HXC.num('grey-11', 0xffffff), 0.5));
+            scene.add(new THREE.HemisphereLight(HXC.num('grey-11', 0xffffff), HXC.num('grey-9', 0xb8c4c0), 0.8));
+            var key = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 1.25);
             key.position.set(3, 6, 4); scene.add(key);
-            var fillL = new THREE.DirectionalLight(0xffffff, 0.5);
+            var fillL = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 0.5);
             fillL.position.set(-5, 1, 2); scene.add(fillL);
-            var fillB = new THREE.DirectionalLight(0xffffff, 0.4);
+            var fillB = new THREE.DirectionalLight(HXC.num('grey-11', 0xffffff), 0.4);
             fillB.position.set(0, 2, -5); scene.add(fillB);
-            var under = new THREE.PointLight(0x4ab8d0, 0.6, 12);
+            var under = new THREE.PointLight(HXC.num('072_92-0_104-214_7', 0x4ab8d0), 0.6, 12);
             under.position.set(0, -3, 2); scene.add(under);
 
             // Mark base opacities so the dim pass can scale them.
@@ -6622,9 +7135,9 @@ var RuneboardII = (function () {
                 var s = pickSubject();
                 var mi = worldTotem.hoverMesh ? tipInfoFor(worldTotem.hoverMesh) : null;
                 if (s) {
-                    // Log every pick, CLI-style — the running record of the walk.
-                    totemLog.unshift('\u25b3 ' + s + (mi && mi.title ? ' \u00b7 ' + mi.title : ''));
-                    if (totemLog.length > 24) totemLog.length = 24;
+                    // The walk's record goes to the Runeboard's terminal output (the
+                    // Portal transcript) — not a panel of its own over the world.
+                    portalEcho('\u25b3 ' + s + (mi && mi.title ? ' \u00b7 ' + mi.title : ''));
                 }
                 if (s && s !== worldTotem.focus) {
                     setSubject(s);
@@ -6636,7 +7149,6 @@ var RuneboardII = (function () {
                     var p2 = document.querySelector('#rb2 .rb2-pane-mylar');
                     if (p2) renderMylarPane(p2, s, '2d');
                 }
-                renderTotemTip();
             });
             // Scroll = dolly the world; never the page behind it.
             var worldDist = 6.4;
@@ -6652,21 +7164,9 @@ var RuneboardII = (function () {
             worldTotem.dolly = function (k) { worldDist = Math.max(2.8, Math.min(13, worldDist * k)); };
             worldTotem.resetCam = function () { eul.x = 0.12; eul.y = 0.6; worldDist = 6.4; worldTotem.flat = 0; };
             Lmnl3D.attach(worldTotem);
-            // Shared tip panel — hover info on top, the click log (CLI in
-            // step with the walk) beneath it.
-            var tipEl = document.createElement('div');
-            tipEl.className = 'rb2-mylar-tip rb2-totem-tip';
-            container.appendChild(tipEl);
             var lastTipMesh = null;
-            // The panel holds only the CLI-in-step LOG — hover info rides
-            // the mylar pane's own tip via HoverSync (same interaction,
-            // just driven from fullscreen).
-            function renderTotemTip() {
-                if (!worldTotem) return;
-                tipEl.innerHTML = totemLog.length
-                    ? '<div class="rb2-totem-log">' + totemLog.slice(0, 8).map(escapeHtml).join('\n') + '</div>' : '';
-                tipEl.classList.toggle('on', !!totemLog.length);
-            }
+            // Hover names itself on the bar (as in the Mylar); clicks are logged to the
+            // Runeboard's terminal output. No panel over the world.
             // Inbound sync — the mylar pane hovered something; light the
             // twin mesh inside the world.
             var totemSynced = null;
@@ -6713,7 +7213,7 @@ var RuneboardII = (function () {
                     lastTipMesh = worldTotem.hoverMesh;
                     var wki = lastTipMesh ? tipInfoFor(lastTipMesh) : null;
                     HoverSync.set(wki ? wki.title : null, worldTotem);
-                    renderTotemTip();
+                    setBarHint(wki ? wki.title : null, wki ? wki.sub : '', false);
                 }
                 renderer.domElement.style.cursor = worldTotem.hover && worldTotem.hover !== focus ? 'pointer' : '';
                 Object.keys(layers).forEach(function (s) {
@@ -6930,15 +7430,15 @@ var RuneboardII = (function () {
               '<path d="M1.8,10.5 A6.2,2.4 0 0 0 14.2,10.5" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
               '</svg>',
         // gems — the raw gem_values (jsonb), the Thing seen as its gems.
-        'gems': '<i class="ph ph-sketch-logo" style="font-size:15px;display:block;line-height:1"></i>',
+        'gems': '<i class="ph ph-sketch-logo" style="font-size:var(--font-size-label, 15px);display:block;line-height:1"></i>',
         // card — the Slab's focused Thing as a physical card (Phosphor club).
-        'card': '<i class="ph ph-fill ph-club" style="font-size:14px;display:block;line-height:1"></i>'
+        'card': '<i class="ph ph-fill ph-club" style="font-size:var(--font-size-label, 14px);display:block;line-height:1"></i>'
     };
     // The PILL wand — the view pill as keys, wearing the SAME glyphs as the
     // pill chips: one visual language for one meaning, key or pill.
     //   row 0: DNA | Gems | Card    row 1: 2D | Code | 3D    row 2: spare
     WANDS.pill = [
-        '<span class="rb2-ck-ic"><i class="ph ph-dna" style="font-size:15px;display:block;line-height:1"></i></span>',
+        '<span class="rb2-ck-ic"><i class="ph ph-dna" style="font-size:var(--font-size-label, 15px);display:block;line-height:1"></i></span>',
         '<span class="rb2-ck-ic">' + VIEW_GLYPHS.gems + '</span>',
         '<span class="rb2-ck-ic">' + VIEW_GLYPHS.card + '</span>',
         '<span class="rb2-ck-ic">' + VIEW_GLYPHS['2d'] + '</span>',
@@ -6985,7 +7485,7 @@ var RuneboardII = (function () {
         // mark it with the dna glyph (the Thing's woven strands), distinct from
         // the raw gems (sketch-logo, set on the Thing/Gems pair toggle).
         if (v === 'text' && (subject === 'slab' || subject === 'forge')) {
-            return '<i class="ph ph-dna" style="font-size:15px;display:block;line-height:1"></i>';
+            return '<i class="ph ph-dna" style="font-size:var(--font-size-label, 15px);display:block;line-height:1"></i>';
         }
         return VIEW_GLYPHS[v] || v;
     }
@@ -7075,7 +7575,7 @@ var RuneboardII = (function () {
     // Collapsed into 3 families: pulse+subu = cool, grimoire+hexcube = amber,
     // slab+forge+state = fire. The selected pill backing color-mixes from these.
     var SUBJECT_DOT_COLORS = {
-        portal:    swatch('ui-4ab8d0'),  // portal lens (spectraglyph wand kin)
+        portal:    swatch('072_92-0_104-214_7'),  // portal lens (spectraglyph wand kin)
         subuglass: swatch('rb-emerald'),   // pulse+subu family
         pulse:     swatch('rb-emerald'),
         hexcube:   swatch('dot-citrine'),  // grimoire+hexcube family
@@ -7131,7 +7631,7 @@ var RuneboardII = (function () {
         var prevLabel = prevLabelEl ? prevLabelEl.innerHTML : (function() {
             var light = document.documentElement.classList.contains('bp-palette-light');
             var n = current === 'compressed' ? 'RUNEBOARD' : currentSubject.toUpperCase();
-            var c = current === 'compressed' ? (light ? '#555' : '#666') : (light ? swatch('ui-1a1a1a') : '#fff');
+            var c = current === 'compressed' ? (light ? '#555' : '#666') : (light ? swatch('grey-2') : '#fff');
             var h = '';
             for (var i = 0; i < n.length; i++) h += '<span style="color:' + c + '">' + n[i] + '</span>';
             return '<span class="rb2-noise-l"></span><span class="rb2-noise-t">' + h + '</span><span class="rb2-noise-r"></span>';
@@ -7228,7 +7728,7 @@ var RuneboardII = (function () {
             var cid = focusedThing && focusedThing.document_id;
             if (!cid) {
                 pane.innerHTML = '<div class="rb2-mylar-content rb2-mylar-3d">' +
-                    '<div class="rb2-three-container" style="display:flex;align-items:center;justify-content:center;color:var(--swatch-ui-6e7a72, #6e7a72);font-size:11px;">focus a Thing to see its card</div></div>';
+                    '<div class="rb2-three-container" style="display:flex;align-items:center;justify-content:center;color:var(--swatch-grey-6, #6e7a72);font-size:var(--font-size-caption, 11px);">focus a Thing to see its card</div></div>';
                 return;
             }
             var cardLabel = (focusedThing.display_title || (focusedThing.gem_values || {}).onyx) || 'card';
@@ -7365,7 +7865,7 @@ var RuneboardII = (function () {
             // No live slab world yet — lazy-load dice world then re-render.
             if (typeof window.loadDiceWorld === 'function' && !window.__diceWorldLoaded) {
                 pane.innerHTML = 
-                    '<div class="rb2-mylar-content rb2-mylar-3d"><div class="rb2-three-container" style="display:flex;align-items:center;justify-content:center;color:var(--swatch-ui-6e7a72, #6e7a72);font-size:11px;">loading world…</div></div>';
+                    '<div class="rb2-mylar-content rb2-mylar-3d"><div class="rb2-three-container" style="display:flex;align-items:center;justify-content:center;color:var(--swatch-grey-6, #6e7a72);font-size:var(--font-size-caption, 11px);">loading world…</div></div>';
                 window.loadDiceWorld(function() {
                     var p2 = document.querySelector('#rb2 .rb2-pane-mylar');
                     if (p2) renderMylarPane(p2, subject, '3d');
@@ -7811,7 +8311,7 @@ var RuneboardII = (function () {
             // popup) — the dev-overlay chip paints into #rb2-dev-slot when present.
             var devOn = window.__lmnl2d || /(?:^|[?&])dev(?:[=&]|$)/.test(location.search);
             var devSlot = devOn
-                ? '<div id="rb2-dev-slot" style="font:11px/1.4 monospace;border-bottom:1px solid #333;padding-bottom:6px;margin-bottom:6px;user-select:text"></div>'
+                ? '<div id="rb2-dev-slot" style="font:11px/1.4 monospace;border-bottom:var(--border-thin, 1px) solid var(--swatch-grey-4, #333);padding-bottom:var(--space-1-5, 6px);margin-bottom:var(--space-1-5, 6px);user-select:text"></div>'
                 : '';
             if (devOn) setTimeout(function () { if (window.__devRepaint) window.__devRepaint(); }, 0);
             if (portalTranscript.length) {
@@ -7936,9 +8436,9 @@ var RuneboardII = (function () {
 
     var HC_LEVELS = ['Array', 'HexCube', 'Cube', 'Cluster', 'Set', 'Node'];
     var HC_LEVEL_COLORS = {
-        Array:    swatch('ui-aaaaaa'),
-        HexCube:  swatch('ui-7c4dff'),
-        Cube:     swatch('ui-00b4d8'),
+        Array:    swatch('grey-8'),
+        HexCube:  swatch('grey-6'),
+        Cube:     swatch('grey-8'),
         Cluster:  swatch('chrome-success'),
         Set:      swatch('page-accent'),
         Node:     swatch('page-link'),
@@ -8010,11 +8510,13 @@ var RuneboardII = (function () {
                 // No nav state (unauthed / fresh) — start at the root so
                 // the dial always renders.
                 if (!hexcubeNav) hexcubeNav = { hc_state: 0, hc_pos: { x: 0, y: 0 }, path: [] };
+                hcRefreshCells();
                 if (cb) cb(hexcubeNav);
             })
             .catch(function() {
                 hexcubeNavFetching = false;
                 if (!hexcubeNav) hexcubeNav = { hc_state: 0, hc_pos: { x: 0, y: 0 }, path: [] };
+                hcRefreshCells();
                 if (cb) cb(hexcubeNav);
             });
     }
@@ -8039,6 +8541,7 @@ var RuneboardII = (function () {
     var hcLastDrilled = null;
 
     function hcRerender() {
+        hcRefreshCells();
         if (currentSubject !== 'hexcube' || currentView !== '2d') return;
         var rb = document.getElementById('rb2');
         if (!rb) return;
@@ -8050,12 +8553,20 @@ var RuneboardII = (function () {
     function hcDrillInto(x, y) {
         if (!hexcubeNav) return;
         var nav = hexcubeNav;
+        if (nav.atArray) {
+            // Enter a hexcube from the shelf.
+            hexcubeNav = { hc_state: hcLevelState(), hc_pos: { x: x, y: y }, path: [], mode: nav.mode };
+            hcLastDrilled = null;
+            hcPostNav(hexcubeNav, hcRerender);
+            hcRerender();
+            return;
+        }
         if (nav.path.length >= 4) return; // already at max drillable depth
         hcLastDrilled = { x: x, y: y };
-        var newPath = nav.path.concat([{ state: nav.hc_state, pos: { x: x, y: y } }]);
+        var newPath = nav.path.concat([{ state: hcLevelState(), pos: { x: x, y: y } }]);
         hcPostNav({ hc_state: nav.hc_state, hc_pos: nav.hc_pos, path: newPath }, hcRerender);
         // Optimistic local update so pane feels instant
-        hexcubeNav = { hc_state: nav.hc_state, hc_pos: nav.hc_pos, path: newPath };
+        hexcubeNav = { hc_state: nav.hc_state, hc_pos: nav.hc_pos, path: newPath, mode: nav.mode };
         hcRerender();
     }
 
@@ -8063,18 +8574,231 @@ var RuneboardII = (function () {
     function hcGoBack() {
         if (!hexcubeNav) return;
         var nav = hexcubeNav;
-        if (!nav.path.length) return;
+        if (!nav.path.length) {
+            // Top of a hexcube — up to the shelf, where the drill picks a hexcube.
+            if (!nav.atArray) { hexcubeNav = { hc_state: nav.hc_state, hc_pos: nav.hc_pos, path: [], atArray: true, mode: nav.mode }; hcRerender(); }
+            return;
+        }
         hcLastDrilled = nav.path.length >= 2 ? nav.path[nav.path.length - 2].pos : null;
         var newPath = nav.path.slice(0, -1);
         hcPostNav({ hc_state: nav.hc_state, hc_pos: nav.hc_pos, path: newPath }, hcRerender);
-        hexcubeNav = { hc_state: nav.hc_state, hc_pos: nav.hc_pos, path: newPath };
+        hexcubeNav = { hc_state: nav.hc_state, hc_pos: nav.hc_pos, path: newPath, mode: nav.mode };
         hcRerender();
     }
+
+    // ── Things in the hexcube ────────────────────────────────────────────────
+    // A Thing lives at Loc.hc — position segments joined by '/', two trits
+    // each (x then y): '△△/▼△/▼▼'. A cell holds one Thing, so a level is at
+    // most nine. /api/things?hc=<address> returns one level inside it.
+    // HC_CELLS[address] = { 'xy': { '-1': thing, '0': thing, '1': thing } } — the
+    // level inside an address, by position and STATE (▼ sealed, △ active, ▲
+    // potential). 9 places × 3 states = 27 per level; a cell holds one Thing.
+    var HC_CELLS = {};
+    var HC_PENDING = {};
+    function hcSeg(i) { return hcGlyph(i % 3 - 1) + hcGlyph(Math.floor(i / 3) - 1); }
+    // An address starts at the ARRAY — this shelf (one per database) — then the
+    // hexcube, then cube › cluster › set › node: up to six levels, each a
+    // position in a state, the state inherited down the path.
+    var HC_ARRAY = '△△';
+    function hcLevels(nav) {
+        var lv = [{ s: 0, x: 0, y: 0 }];
+        if (nav.atArray) return lv;
+        lv.push({ s: nav.hc_state || 0, x: nav.hc_pos.x, y: nav.hc_pos.y });
+        nav.path.forEach(function (p) { lv.push({ s: p.state || 0, x: p.pos.x, y: p.pos.y }); });
+        return lv;
+    }
+    // Canonical: a state marker (s:) only where the state changes; the root starts △.
+    function hcCanon(lv) {
+        var prev = 0;
+        return lv.map(function (l) {
+            var pair = hcGlyph(l.x) + hcGlyph(l.y), seg = l.s !== prev ? hcGlyph(l.s) + ':' + pair : pair;
+            prev = l.s; return seg;
+        }).join('/');
+    }
+    // Parse an address back into levels with their effective states.
+    function hcParse(addr) {
+        var st = 0, T = { '▼': -1, '△': 0, '▲': 1 };
+        return String(addr || '').split('/').filter(Boolean).map(function (seg) {
+            if (seg.charAt(1) === ':') { st = T[seg.charAt(0)] || 0; seg = seg.slice(2); }
+            return { s: st, x: T[seg.charAt(0)] || 0, y: T[seg.charAt(1)] || 0 };
+        });
+    }
+    function hcSegs(nav) { return hcLevels(nav).map(function (l) { return hcGlyph(l.x) + hcGlyph(l.y); }); }
+    // hcAddr(nav, 0) = where you are; (nav, -1) = the level you're on ('.' at the root).
+    function hcAddr(nav, up) { var lv = hcLevels(nav); lv = lv.slice(0, lv.length + (up || 0)); return lv.length ? hcCanon(lv) : '.'; }
+    // The state layer you're in — the current level's state.
+    function hcLayer(nav) { var lv = hcLevels(nav); return lv[lv.length - 1].s; }
+    // The Thing in a level's cell (position pair) in a state, if any.
+    function hcCell(addr, pair, st) { var c = (HC_CELLS[addr] || {})[pair]; return c ? c[String(st)] || null : null; }
+    function hcCellStates(addr, pair) { var c = (HC_CELLS[addr] || {})[pair]; return c ? Object.keys(c).map(Number) : []; }
+    function hcTitle(t) { var g = t.gem_values || {}; return String(g.morganite || g.onyx || t.title || '').replace(/^wand-/, ''); }
+    function hcLabel(t) {
+        var g = t.gem_values || {}, kd = g.sapphire, b = g.turquoise || g.pearl || {};
+        if (kd === 'key' && b.title) return renderGlyphSpec(b.title);
+        return escapeHtml(hcTitle(t));
+    }
+    function hcLoad(addr, cb) {
+        if (HC_CELLS[addr] || HC_PENDING[addr]) { if (HC_CELLS[addr] && cb) cb(); return; }
+        HC_PENDING[addr] = true;
+        fetch('/api/things?hc=' + encodeURIComponent(addr) + '&limit=30')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                var m = {};
+                ((d && d.things) || []).forEach(function (t) {
+                    var lv = hcParse(((t.gem_values || {}).citrine || {}).hc || ''), last = lv[lv.length - 1];
+                    if (!last) return;
+                    var pair = hcGlyph(last.x) + hcGlyph(last.y);
+                    m[pair] = m[pair] || {};
+                    if (!m[pair][String(last.s)]) m[pair][String(last.s)] = t;
+                });
+                HC_CELLS[addr] = m; delete HC_PENDING[addr];
+                if (cb) cb();
+            })
+            .catch(function () { delete HC_PENDING[addr]; });
+    }
+    // Load every level along the path (for the names) and the one inside
+    // (for the drill wand), then repaint the wand and the bar.
+    function hcRefreshCells() {
+        if (!hexcubeNav) return;
+        var n = hcSegs(hexcubeNav).length;
+        var again = function () { hcPaintDrill(); hcBarSettle(); hcPaint3D(); };
+        for (var up = -n; up <= 0; up++) hcLoad(hcAddr(hexcubeNav, up), again);
+        hcPaintDrill(); hcBarSettle(); hcPaint3D();
+    }
+    // The Thing at the address you're on, and the names down the path.
+    function hcPathNames() {
+        if (!hexcubeNav) return [];
+        var lv = hcLevels(hexcubeNav), out = [];
+        for (var i = 1; i < lv.length; i++) {
+            var t = hcCell(hcCanon(lv.slice(0, i)), hcGlyph(lv[i].x) + hcGlyph(lv[i].y), lv[i].s);
+            if (t) out.push(hcTitle(t));
+        }
+        return out;
+    }
+    // The bar is the Runeboard's HUD: in the hexcube it names where you are.
+    function hcBarText() {
+        if (hexcubeNav && hexcubeNav.atArray) return 'ARRAY';
+        var names = hcPathNames();
+        if (!names.length) return null;
+        return names.slice(-2).join(' \u203a ').toUpperCase();
+    }
+    var hcBarLast = '';
+    function hcBarSettle() {
+        if (currentSubject !== 'hexcube' || !barFx || hcPeeking) return;
+        var t = hcBarText() || 'HEXCUBE';
+        if (t !== hcBarLast) { hcBarLast = t; barFx.settle(); }
+    }
+    // Hovering a drill key previews, on the bar, what it opens.
+    var hcPeeking = false;
+    document.addEventListener('pointerover', function (e) {
+        var k = e.target.closest && e.target.closest('#rb2 .rb2-pane-morganite .rb2-key:not(.mod)');
+        var child = null;
+        if (k && hexcubeNav) {
+            var row = k.closest('.rb2-row'), rows = row && row.parentNode ? row.parentNode.querySelectorAll('.rb2-row') : [];
+            var r = Array.prototype.indexOf.call(rows, row), ks = row ? row.querySelectorAll('.rb2-key:not(.mod)') : [];
+            var ci = Array.prototype.indexOf.call(ks, k), w = Math.floor(ci / 3), c = ci % 3;
+            if (r >= 0 && r <= 2 && wandRole(w) === 'drill') child = hcCell(hcAddr(hexcubeNav, 0), hcSeg(r * 3 + c), hcLevelState());
+        }
+        if (child && barFx) {
+            hcPeeking = true;
+            barFx.announce(hcTitle(child).toUpperCase(), SUBJECT_DOT_COLORS.hexcube || swatch('terminal-cursor'));
+        } else if (hcPeeking) {
+            hcPeeking = false; hcBarLast = ''; hcBarSettle();
+        }
+    });
+
+    // ── The hexcube in 3D: position as light, never text ─────────────────────
+    // The bake carries one `cell` part and seven level rings (ring_0 outermost
+    // … ring_6). The vessel assembles a level's 3×3 from the part inside the
+    // hole; the address lights it: your cell bright, cells holding a Thing
+    // glowing, empty cells faint; the rings light down to your depth.
+    var hc3d = null;
+    function hcAssemble(g) {
+        var tpl = g.getObjectByName('cell');
+        if (!tpl || !tpl.parent) { hc3d = null; return; }
+        g.updateMatrixWorld(true);
+        var size = new THREE.Box3().setFromObject(tpl).getSize(new THREE.Vector3());
+        var pitch = Math.max(size.x, size.z) * 1.25;
+        var origin = tpl.getWorldPosition(new THREE.Vector3());
+        var cells = {}, rings = [];
+        for (var i = 0; i < 9; i++) {
+            var x = i % 3 - 1, y = Math.floor(i / 3) - 1;
+            var c = tpl.clone();
+            c.material = Array.isArray(tpl.material) ? tpl.material.map(function (m) { return m.clone(); }) : tpl.material.clone();
+            c.visible = true;
+            c.name = 'cell_' + hcSeg(i);
+            tpl.parent.add(c);
+            var wp = origin.clone().add(new THREE.Vector3(x * pitch, 0, y * pitch));
+            c.position.copy(tpl.parent.worldToLocal(wp));
+            cells[hcSeg(i)] = c;
+        }
+        for (var k = 0; k < 7; k++) { var r = g.getObjectByName('ring_' + k); if (r) rings.push(r); }
+        hc3d = { cells: cells, rings: rings };
+        hcPaint3D();
+    }
+    function hcLight(mesh, glow, opacity) {
+        (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach(function (m) {
+            if (!m) return;
+            if (m.emissive && m.color) { m.emissive.copy(m.color); m.emissiveIntensity = glow; }
+            m.transparent = opacity < 1; m.opacity = opacity; m.depthWrite = opacity >= 1;
+            m.needsUpdate = true;
+        });
+    }
+    function hcPaint3D() {
+        if (!hc3d) return;
+        var nav = hexcubeNav || { hc_state: 0, hc_pos: { x: 0, y: 0 }, path: [] };
+        var segs = hcSegs(nav), here = segs[segs.length - 1], layer = hcLayer(nav);
+        var lvl = hcAddr(nav, -1);
+        // At the array you stand above the shelf: show its hexcubes, none yours yet.
+        if (nav.atArray) { lvl = hcAddr(nav, 0); here = null; }
+        var HERE_GLOW = { '-1': 0.9, '0': 1.6, '1': 2.4 };   // sealed · active · potential
+        Object.keys(hc3d.cells).forEach(function (sg) {
+            var on = sg === here, occ = !!hcCell(lvl, sg, layer), other = !occ && hcCellStates(lvl, sg).length > 0;
+            hcLight(hc3d.cells[sg], on ? HERE_GLOW[String(hcLevelState())] : occ ? 0.5 : other ? 0.15 : 0.04, on || occ ? 1 : other ? 0.45 : 0.25);
+            hc3d.cells[sg].scale.setScalar(on ? 1.08 : 1);
+        });
+        // Depth: ring_0 is the whole; your level's ring burns brightest.
+        var depth = segs.length;
+        hc3d.rings.forEach(function (r, k) { hcLight(r, k === depth ? 1.2 : k < depth ? 0.45 : 0.06, 1); });
+    }
+
+    // The drill wand shows the next 3×3 — what each key opens.
+    function hcPaintDrill() {
+        var rb = document.getElementById('rb2');
+        if (!rb || !hexcubeNav) return;
+        var here = hcAddr(hexcubeNav, 0), layer = hcLevelState();
+        var rows = rb.querySelectorAll('.rb2-pane-morganite .rb2-row');
+        for (var w = 0; w < rb2WandCount; w++) {
+            if (wandRole(w) !== 'drill') continue;
+            for (var r = 0; r < 3 && r < rows.length; r++) {
+                var ks = rows[r].querySelectorAll('.rb2-key:not(.mod)');
+                for (var c = 0; c < 3; c++) {
+                    var k = ks[w * 3 + c], sg = hcSeg(r * 3 + c), t = hcCell(here, sg, layer);
+                    if (!k) continue;
+                    var others = t ? [] : hcCellStates(here, sg);
+                    k.innerHTML = t ? '<span class="rb2-ck">' + hcLabel(t) + '</span>'
+                        : others.length ? '<span class="rb2-ck">' + others.sort().map(hcGlyph).join('') + '</span>'
+                        : wandCellLabel(wandLayers[w] || currentLayer, w, c, r);
+                    k.style.opacity = t ? '' : '0.35';
+                    k.title = t ? hcTitle(t) : others.length ? 'in another state: ' + others.sort().map(hcGlyph).join(' ') : '';
+                }
+            }
+        }
+    }
+    // A drill wand on the board needs the hexcube position — load it if it isn't.
+    document.addEventListener('rb2-layer-changed', function () {
+        setTimeout(function () {
+            var drill = false;
+            for (var w = 0; w < rb2WandCount; w++) if (wandRole(w) === 'drill') drill = true;
+            if (hexcubeNav) hcRefreshCells();
+            else if (drill) hcFetchNav(function () { hcRefreshCells(); });
+        }, 0);
+    });
 
     function renderHexcube2D(nav) {
         var depth = nav.path.length; // 0 = at HC level, 1 = Cube, 2 = Cluster, 3 = Set, 4 = Node
         var levelName = HC_LEVELS[Math.min(depth + 1, HC_LEVELS.length - 1)];
-        var color = HC_LEVEL_COLORS[levelName] || swatch('ui-7c4dff');
+        var color = HC_LEVEL_COLORS[levelName] || swatch('grey-6');
         var maxDepth = HC_LEVELS.length - 2; // 4 = we can drill 4 times from HC
 
         // Path breadcrumb — state glyph + each drilled position
@@ -8189,12 +8913,12 @@ var RuneboardII = (function () {
                 if (!livePulse) refreshLivePulse();  // Portal-authoritative cycles
                 var day = (livePulse && livePulse.day != null) ? livePulse.day : sacredDay();
                 var PLANETS = [
-                    { sym: '☽', name: 'Moon',    period: 29,   color: swatch('ui-cc88ff') },
-                    { sym: '☿', name: 'Mercury', period: 88,   color: swatch('ui-51bce6') },
-                    { sym: '♀', name: 'Venus',   period: 225,  color: swatch('ui-e6b051') },
-                    { sym: '♂', name: 'Mars',    period: 687,  color: swatch('ui-e66851') },
-                    { sym: '♃', name: 'Jupiter', period: 4333, color: swatch('ui-e6d151') },
-                    { sym: '♄', name: 'Saturn',  period: 10000,color: swatch('ui-8899cc') }
+                    { sym: '☽', name: 'Moon',    period: 29,   color: swatch('grey-8') },
+                    { sym: '☿', name: 'Mercury', period: 88,   color: swatch('grey-8') },
+                    { sym: '♀', name: 'Venus',   period: 225,  color: swatch('grey-9') },
+                    { sym: '♂', name: 'Mars',    period: 687,  color: swatch('grey-7') },
+                    { sym: '♃', name: 'Jupiter', period: 4333, color: swatch('grey-9') },
+                    { sym: '♄', name: 'Saturn',  period: 10000,color: swatch('068_88-0_078-270_0') }
                 ];
                 // When Portal has answered, its cycle table is the source of
                 // truth (canonical periods incl. Moon=29.5); look up by name.
@@ -8233,9 +8957,9 @@ var RuneboardII = (function () {
                             if (!pastD.length && !presD.length) return;
                             function dot(face, color) {
                                 var r = 5 + face * 0.45;
-                                return '<span title="d' + face + '" style="display:inline-block;width:' + (r * 2) + 'px;height:' + (r * 2) + 'px;border-radius:50%;background:' + color + ';opacity:0.85;vertical-align:middle;margin:0 3px;"></span>';
+                                return '<span title="d' + face + '" style="display:inline-block;width:' + (r * 2) + 'px;height:' + (r * 2) + 'px;border-radius:var(--radius-circle, 50%);background:' + color + ';opacity:0.85;vertical-align:middle;margin:0 var(--space-0-5, 3px);"></span>';
                             }
-                            var s = '<div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 0;">';
+                            var s = '<div style="display:flex;align-items:center;justify-content:center;gap:var(--space-2-5, 10px);padding:var(--space-1, 4px) 0;">';
                             s += '<span>' + pastD.map(function (f) { return dot(f, '#8b8b8b'); }).join('') + '</span>';
                             s += dot(8, '#ffffff');
                             s += '<span>' + presD.map(function (f) { return dot(f, '#e1e1e1'); }).join('') + '</span>';
@@ -8383,7 +9107,7 @@ var RuneboardII = (function () {
                 return '<div class="rb2-image-view">' +
                     '<div class="rb2-mylar-head"><span class="rb2-mylar-title">' + ititle + '</span></div>' +
                     '<img alt="' + ititle + '" loading="lazy" ' +
-                        'style="' + iar + 'width:100%;max-height:100%;object-fit:contain;background:#000;border-radius: var(--radius-md, 6px)" ' +
+                        'style="' + iar + 'width:100%;max-height:100%;object-fit:contain;background:var(--swatch-grey-0, #000);border-radius: var(--radius-md, 6px)" ' +
                         'src="' + escapeHtml(imgSrc) + '">' +
                 '</div>';
             }
@@ -8391,8 +9115,8 @@ var RuneboardII = (function () {
                 var vidSrc = '/video/' + focusedThing.document_id;
                 var vw = g.topaz && g.topaz.width;
                 var vh = g.topaz && g.topaz.height;
-                var arAttr = (vw && vh) ? ' style="aspect-ratio:' + vw + '/' + vh + ';width:100%;background:#000;border-radius: var(--radius-md, 6px)"'
-                                        : ' style="aspect-ratio:16/9;width:100%;background:#000;border-radius: var(--radius-md, 6px)"';
+                var arAttr = (vw && vh) ? ' style="aspect-ratio:' + vw + '/' + vh + ';width:100%;background:var(--swatch-grey-0, #000);border-radius: var(--radius-md, 6px)"'
+                                        : ' style="aspect-ratio:16/9;width:100%;background:var(--swatch-grey-0, #000);border-radius: var(--radius-md, 6px)"';
                 var vtitle = escapeHtml(focusedThing.display_title || g.onyx || 'video');
                 return '<div class="rb2-video-player">' +
                     '<div class="rb2-mylar-head"><span class="rb2-mylar-title">' + vtitle + '</span></div>' +
@@ -8528,7 +9252,7 @@ var RuneboardII = (function () {
                 cv.width = cv.height = 1;
                 _cprobeCtx = cv.getContext('2d', { willReadFrequently: true });
             }
-            _cprobeCtx.fillStyle = '#000';
+            _cprobeCtx.fillStyle = '#000';   // a literal on purpose: the probe's own reset
             _cprobeCtx.fillRect(0, 0, 1, 1);
             _cprobeCtx.fillStyle = css;
             _cprobeCtx.fillRect(0, 0, 1, 1);
@@ -8737,13 +9461,13 @@ var RuneboardII = (function () {
         var anyColor = false;
         for (var cw = 0; cw < wandLayers.length; cw++) {
             var cn = wandNameAt(cw);
-            if (cn === 'colorsel' || cn === 'colorsel2' || cn === 'colorsel3' || cn === 'coloradj') { anyColor = true; break; }
+            if (cn === 'colorsel' || cn === 'colorsel2' || cn === 'colorsel3' || cn === 'coloradj' || cn === 'colorchain') { anyColor = true; break; }
         }
         if (!anyColor) return;
         var rows = rb.querySelectorAll('.rb2-pane-morganite .rb2-row');
         var fams = HXColor.families();
-        var fam = (fams && fams[colorSel]) || [];
-        var d = HXColor.delta(colorSel);
+        var fam = (fams && colorSel && fams[colorSel]) || [];
+        var d = HXColor.delta(colorSel || '');
         for (var r = 0; r < 3; r++) {
             if (!rows[r]) continue;
             var keys = rows[r].querySelectorAll('.rb2-key:not(.mod)');
@@ -8751,6 +9475,14 @@ var RuneboardII = (function () {
                 var wand = Math.floor(c / 3), wc = c % 3, wr = r;
                 var el = keys[c];
                 var wn = wandNameAt(wand);
+                if (wn === 'colorchain') {
+                    var ck = el.querySelector('[data-ca]'), ca = ck ? ck.getAttribute('data-ca') : null;
+                    var whole = colorSel && colorSel.indexOf('pal:') === 0;
+                    var on = ca && ((ca === 'sw:' + colorSel) || (whole && ca.indexOf('sw:') === 0) || colorChain.path().indexOf(ca) >= 0);
+                    el.style.outline = on ? (ca.indexOf('sw:') === 0 ? '2px solid #e1e1e1' : '1px solid #e1e1e1') : '';
+                    el.style.outlineOffset = on ? '-2px' : '';
+                    continue;
+                }
                 if (wn !== 'colorsel' && wn !== 'colorsel2' && wn !== 'colorsel3' && wn !== 'coloradj') continue;
                 if (wn === 'colorsel' || wn === 'colorsel2' || wn === 'colorsel3') {
                     var ai = (wn === 'colorsel3' ? 18 : wn === 'colorsel2' ? 9 : 0) + wr * 3 + wc;
@@ -8888,24 +9620,24 @@ var RuneboardII = (function () {
     // subuglass→subu. Spectraglyph reads as the SubuGlass rim; the
     // symbol wands borrow their nearest kin.
     var WAND_COLORS = {
-        move:         swatch('ui-eedd88'),  // Grimoire core
-        charge:       swatch('ui-ff5533'),  // Forge core
-        coords:       swatch('ui-5577ff'),  // HexCube core
-        transport:    swatch('ui-8899cc'),  // Slab core
-        spectraglyph: swatch('ui-4ab8d0'),  // SubuGlass rim (portal lens)
-        subu:         swatch('ui-00d4ff'),  // SubuGlass core
+        move:         swatch('089_30-0_107-098_3'),  // Grimoire core
+        charge:       swatch('067_82-0_212-033_2'),  // Forge core
+        coords:       swatch('061_84-0_205-269_0'),  // HexCube core
+        transport:    swatch('068_88-0_078-270_0'),  // Slab core
+        spectraglyph: swatch('072_92-0_104-214_7'),  // SubuGlass rim (portal lens)
+        subu:         swatch('080_43-0_146-219_5'),  // SubuGlass core
         sym_portal:   swatch('rb-fire'),  // Portal citrine
-        sym_astro:    swatch('ui-00d4ff'),  // SubuGlass kin — planet symbols
-        sym_text:     swatch('ui-eedd88')   // Grimoire kin — typography
+        sym_astro:    swatch('080_43-0_146-219_5'),  // SubuGlass kin — planet symbols
+        sym_text:     swatch('089_30-0_107-098_3')   // Grimoire kin — typography
     };
     // Which wand occupies each column of a composed layer — keeps the
     // column tint honest about WHAT is on the keys, not just which layer.
     var LAYER_WAND_MAP = {
-        wands:   ['move', 'charge', 'coords'],
+        wands:   ['move', 'elemental', 'coords'],
         daw:     ['transport', 'spectraglyph', 'transport'],
         symbols: ['sym_portal', 'sym_astro', 'sym_text'],
         subu:    ['transport', 'subu', 'transport'],
-        color:   ['colorsel', 'colorsel2', 'coloradj'],
+        color:   ['colorchain', 'coloradj', 'colorpreview'],
         // Pill leads so 2 wands (mobile) = pill | world; camera arrives third.
         scene:   ['pill', 'camera', 'world3d']
     };
@@ -8914,16 +9646,16 @@ var RuneboardII = (function () {
     // by layer so the icon reads as "which layer is on the keys".
     var LAYER_COLORS = {
         wands:     swatch('rb-fire'),  // citrine — canonical default (mixed)
-        coords:    swatch('ui-d4af37'),  // gold — pure coords
+        coords:    swatch('076_65-0_139-091_1'),  // gold — pure coords
         daw:       swatch('page-accent'),  // accent orange — transport + spectraglyph
         subu:      swatch('rb-emerald'),  // emerald — transport + subu controls
         cycles:    swatch('rb-emerald'),  // emerald — Subu cycle planets
-        keyboard:  swatch('ui-1a1a1a'),  // ink — alpha letters
-        elemental: swatch('ui-6ec06e'),  // green — elemental glyphs
-        arrows:    swatch('ui-6ec6e0'),  // sky — nav arrows
-        binary:    swatch('ui-b15bd1'),  // amethyst — binary count
+        keyboard:  swatch('grey-2'),  // ink — alpha letters
+        elemental: swatch('073_53-0_141-144_0'),  // green — elemental glyphs
+        arrows:    swatch('078_11-0_092-219_2'),  // sky — nav arrows
+        binary:    swatch('062_11-0_188-316_0'),  // amethyst — binary count
         color:     swatch('page-accent'), // color knobs — wears the accent it tunes
-        scene:     swatch('ui-4ab8d0')    // camera/world — scene-glass blue
+        scene:     swatch('072_92-0_104-214_7')    // camera/world — scene-glass blue
     };
     function morganiteIcon(layer) {
         var color = LAYER_COLORS[layer] || swatch('rb-fire');
@@ -9034,11 +9766,12 @@ var RuneboardII = (function () {
         // Stamp the correct resting label: 'RUNEBOARD' when compressed (nothing selected),
         // current subject when in any expanded state.
         (function() {
+            if (barFx && barFx.settle) { barFx.settle(); return; }
             var lbl = document.getElementById('rb2-bar-label');
             if (!lbl) return;
             var light = document.documentElement.classList.contains('bp-palette-light');
             var lt = name === 'compressed' ? 'RUNEBOARD' : currentSubject.toUpperCase();
-            var lc = name === 'compressed' ? (light ? '#555' : '#666') : (light ? swatch('ui-1a1a1a') : swatch('terminal-cursor'));
+            var lc = name === 'compressed' ? (light ? '#555' : '#666') : (light ? swatch('grey-2') : swatch('terminal-cursor'));
             var h = '';
             for (var i = 0; i < lt.length; i++) h += '<span style="color:' + lc + '">' + lt[i] + '</span>';
             lbl.innerHTML = '<span class="rb2-noise-l"></span><span class="rb2-noise-t">' + h + '</span><span class="rb2-noise-r"></span>';
@@ -9114,10 +9847,12 @@ var RuneboardII = (function () {
 
         // Morganite auto-cycles the layers; Mylar locks the center wand to
         // the active subject; other states settle to the current layer.
+        // Once you've chosen wands (a set, a pip), they stay: no auto-cycle,
+        // and Mylar doesn't swap the center wand for the subject's.
         if (name === 'mylar' || name === 'mylar_solo') {
             stopGlyphCycle();
-            applyMylarWand(true);
-        } else if (name === 'morganite' && !window.BEING_NAME) {
+            if (wandPrefPinned) applyLayer(currentLayer); else applyMylarWand(true);
+        } else if (name === 'morganite' && !window.BEING_NAME && !wandPrefPinned) {
             startGlyphCycle();
         } else {
             stopGlyphCycle();
@@ -9210,7 +9945,4 @@ window.WAND_GLYPHS = window.WAND_GLYPHS || {
 window.renderRunes = window.renderRunes || function() {};
 
 console.log('[RuneboardII] runeboard_II.js loaded');
-
-
-
 ```

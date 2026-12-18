@@ -1,29 +1,30 @@
 ---
-Name: "nav-menu"
-Kind: "chip"
+Name: nav-menu
+Kind: chip
+Body:
+  title: 'Chip: init-nav-menu'
 Mark:
-  type: "vanilla_js"
-  category: "general"
+  category: general
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
+  type: vanilla_js
 Data:
   load_order: 200
-Access:
-  visibility: "public"
-Link:
-  crown: "a15e2131-cea3-41d4-abc2-113f9c7ab885"
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "forge"
 Loc:
   world:
-    - "all"
+  - all
+Time:
+  created: 2026-06-21T21:53:45.254084737+00:00
+  edited: 1797126173
+Access:
+  visibility: public
+Link:
+  summoner: forge
 ---
 
 # nav-menu
 
-Floppy extracted from hexlet's live chip (1cc1d67b-8d26-4aca-a6de-9d806cdc32ba) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/nav-menu.js`. Source title: Chip: init-nav-menu
+The exact body served at `/init/chips/nav-menu.js`.
 
 ```javascript
 // init-nav-menu — decoupled nav/threshold menu chip (footer/header/menu use).
@@ -42,18 +43,18 @@ hexlet serves at `/init/chips/nav-menu.js`. Source title: Chip: init-nav-menu
     style.id = 'hx-nav-menu-style';
     style.textContent =
       '.hx-nav-menu{width:100%;text-align:left;}' +
-      '.hx-nav-group{margin-bottom:1.5rem;}' +
-      '.hx-nav-group-label{display:flex;align-items:center;gap:0.5rem;color:#888;' +
-      'font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.6rem;' +
-      'padding-bottom:0.35rem;border-bottom:1px solid rgba(255,255,255,0.1);}' +
-      '.hx-nav-group-label i{font-size:1rem;color:var(--accent);}' +
-      '.hx-nav-domains{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.5rem;}' +
+      '.hx-nav-group{margin-bottom:var(--space-6, 1.5rem);}' +
+      '.hx-nav-group-label{display:flex;align-items:center;gap:var(--space-2, 0.5rem);color:var(--swatch-grey-7, #888);' +
+      'font-size:var(--font-size-caption, 0.7rem);text-transform:uppercase;letter-spacing:var(--tracking-wider, 0.1em);margin-bottom:var(--space-2-5, 0.6rem);' +
+      'padding-bottom:var(--space-1-5, 0.35rem);border-bottom:var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 10%, transparent);}' +
+      '.hx-nav-group-label i{font-size:var(--font-size-md, 1rem);color:var(--accent);}' +
+      '.hx-nav-domains{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2, 0.5rem);}' +
       '.hx-nav-domains li{margin:0;padding:0;}' +
-      '.hx-nav-link{display:flex;align-items:center;gap:0.65rem;color:#ccc;' +
-      'text-decoration:none;font-size:0.85rem;padding:0.7rem 0.9rem;min-height:2.6rem;' +
-      'border:1px solid rgba(255,255,255,0.08);border-radius: var(--radius-md, 6px);transition:all 0.2s;' +
-      'background:rgba(255,255,255,0.02);}' +
-      '.hx-nav-link i{font-size:1.1rem;color:var(--accent);flex-shrink:0;}' +
+      '.hx-nav-link{display:flex;align-items:center;gap:var(--space-2-5, 0.65rem);color:var(--swatch-grey-9, #ccc);' +
+      'text-decoration:none;font-size:var(--font-size-label, 0.85rem);padding:var(--space-3, 0.7rem) var(--space-3-5, 0.9rem);min-height:2.6rem;' +
+      'border:var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 8%, transparent);border-radius: var(--radius-md, 6px);transition:all var(--duration-normal, 0.2s);' +
+      'background:color-mix(in srgb, var(--swatch-grey-11, #ffffff) 2%, transparent);}' +
+      '.hx-nav-link i{font-size:var(--font-size-md, 1.1rem);color:var(--accent);flex-shrink:0;}' +
       '.hx-nav-link:hover{color:var(--accent);border-color:var(--accent);}';
     document.head.appendChild(style);
   }

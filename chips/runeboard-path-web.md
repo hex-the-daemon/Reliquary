@@ -1,31 +1,34 @@
 ---
 Name: runeboard-path-web
 Kind: chip
+Body:
+  title: Runeboard path-web filler — fills addr-grid with hostname/being/ring on web pages
 Mark:
-  category: init
   content_type: application/javascript
-  injection_target: head
-  is_active: true
-  type: vanilla_js
-Access:
-  tags:
-  - portal
-  - init
-  - runeboard
-  - legacy-shim
-  visibility: public
-Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
+Data:
+  load_order: 115
 Loc:
   world:
-    - "being"
-    - "vessel"
+  - being
+  - vessel
+Time:
+  edited: 1797130618
+  epoch: 1777652804
+  sacred-day: 327
+  sacred-day-created: 327
+Access:
+  tags:
+  - init
+  - runeboard
+  - web
+  visibility: public
+Link:
+  summoner: lumen
 ---
 
 # runeboard-path-web
 
-Legacy `terminal.js` stub shims — RB2 (runeboard_II) is sovereign, the old `init-runeboard.js` render functions never load anymore. No-ops `renderRunes`/`renderHeaderSegments` (loads before `terminal.js`) to prevent the `ReferenceError` that would otherwise crash `setState` and kill click + terminal wiring.
+The exact body served at `/init/chips/runeboard-path-web.js`.
 
 ```javascript
 // Legacy terminal.js stubs — RB2 is sovereign, old init-runeboard.js render
@@ -68,7 +71,7 @@ window.renderBothGrids = window.renderBothGrids || function(){};
 //       also override grid-template-columns).
 
 (function() {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
   var WORLD = (typeof window !== "undefined" && window.WORLD_NAME) || "";
   var IS_3D_WORLD = (WORLD === "portal" || WORLD === "cosmostack" || WORLD === "decks");
   if (IS_3D_WORLD) return;
@@ -79,8 +82,8 @@ window.renderBothGrids = window.renderBothGrids || function(){};
   // recursive ladder, just relabeled organism→atom for the Ring tree.
   var DEPTH_LABELS = ['Org', 'Sys', 'Orgn', 'Tiss', 'Cell', 'Mol', 'Atm'];
   var DEPTH_COLORS = [
-    swatch('ui-f1c40f'), swatch('terminal-cursor'), swatch('ui-9b59b6'),
-    swatch('ui-27ae60'), swatch('ache-identity'), swatch('ui-e74c3c'), swatch('ui-3498db')
+    swatch('grey-9'), swatch('terminal-cursor'), swatch('grey-6'),
+    swatch('grey-7'), swatch('ache-identity'), swatch('grey-7'), swatch('grey-7')
   ];
   var DEPTH_SLOTS = 7;
 
@@ -223,13 +226,13 @@ window.renderBothGrids = window.renderBothGrids || function(){};
       '.surface-indicator .addr-grid.rbpath-web {',
       '  display: grid !important;',
       '  grid-template-columns: 1fr !important;',
-      '  row-gap: 6px;',
+      '  row-gap: var(--space-1-5, 6px);',
       '  align-items: stretch;',
       '}',
       '.rbpath-info {',
       '  display: grid;',
       '  grid-template-columns: repeat(3, 1fr);',
-      '  gap: 4px;',
+      '  gap: var(--space-1, 4px);',
       '  align-items: center;',
       '}',
       '.rbpath-info-col .addr-path {',
@@ -240,43 +243,43 @@ window.renderBothGrids = window.renderBothGrids || function(){};
       '.rbpath-glyph {',
       '  display: grid;',
       '  grid-template-columns: repeat(7, 1fr);',
-      '  gap: 2px;',
-      '  border-top: 1px solid rgba(255,255,255,0.08);',
-      '  padding-top: 4px;',
+      '  gap: var(--space-0-5, 2px);',
+      '  border-top: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 8%, transparent);',
+      '  padding-top: var(--space-1, 4px);',
       '}',
       '.rbpath-cell {',
       '  display: flex;',
       '  flex-direction: column;',
       '  align-items: center;',
       '  justify-content: center;',
-      '  padding: 2px 0;',
+      '  padding: var(--space-0-5, 2px) 0;',
       '  border-radius: var(--radius-sm, 3px);',
       '  cursor: pointer;',
-      '  transition: background 0.1s, transform 0.08s;',
+      '  transition: background 0.1s, transform 0.08s /* token: art */;',
       '  user-select: none;',
       '}',
-      '.rbpath-cell:hover { background: rgba(255,255,255,0.08); }',
+      '.rbpath-cell:hover { background: color-mix(in srgb, var(--swatch-grey-11, #ffffff) 8%, transparent); }',
       '.rbpath-cell:not(.rbpath-empty):active { transform: scale(0.92); }',
       '.rbpath-cell.rbpath-active {',
-      '  background: rgba(167,167,167,0.18);',
-      '  box-shadow: inset 0 0 0 1px rgba(167,167,167,0.4);',
+      '  background: color-mix(in srgb, var(--swatch-grey-8, #a7a7a7) 18%, transparent);',
+      '  box-shadow: inset 0 0 0 1px rgba(167,167,167,0.4) /* token: art */;',
       '}',
       '.rbpath-cell.rbpath-empty { cursor: default; opacity: 0.3; }',
-      '.rbpath-cell-glyph { font-size: 13px; line-height: 1; font-weight: 600; }',
+      '.rbpath-cell-glyph { font-size: var(--font-size-sm, 13px); line-height: 1; font-weight: var(--font-weight-semibold, 600); }',
       '.rbpath-cell-label {',
-      '  font-size: 7px;',
+      '  font-size: var(--font-size-2xs, 7px);',
       '  opacity: 0.55;',
       '  text-transform: uppercase;',
-      '  letter-spacing: 0.04em;',
-      '  margin-top: 1px;',
+      '  letter-spacing: var(--tracking-wide, 0.04em);',
+      '  margin-top: var(--space-px, 1px);',
       '}',
       /* Mobile: keep the path visible (init-styles hides #addr-grid below 500px).
          The id+class is still beaten by the @media rule, so re-state it here. */
       '@media (max-width: 500px) {',
       '  #addr-grid.rbpath-web { display: grid !important; }',
       '  .rbpath-cell-label { display: none; }',
-      '  .rbpath-cell-glyph { font-size: 11px; }',
-      '  .rbpath-info-col .addr-path { font-size: 10px; }',
+      '  .rbpath-cell-glyph { font-size: var(--font-size-caption, 11px); }',
+      '  .rbpath-info-col .addr-path { font-size: var(--font-size-xs, 10px); }',
       '}'
     ].join('\n');
     document.head.appendChild(s);
@@ -401,7 +404,4 @@ window.renderBothGrids = window.renderBothGrids || function(){};
 
   console.log("◇ Runeboard path nav active (world=" + WORLD + ", rings=" + getRings().length + ", being=" + IS_BEING + ")");
 })();
-
-
-
 ```

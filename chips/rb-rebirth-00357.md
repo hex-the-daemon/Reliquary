@@ -1,27 +1,27 @@
 ---
-Name: "rb-rebirth-00357"
-Kind: "chip"
+Name: rb-rebirth-00357
+Kind: chip
 Mark:
-  type: "js"
-  category: "init"
+  category: init
+  content_type: application/javascript
   is_active: true
-  content_type: "application/javascript"
-Access:
-  visibility: "public"
-Link:
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
+  type: js
 Loc:
-  realm: "portal"
+  realm: portal
   world:
-    - "all"
+  - all
+Time:
+  edited: 1797185215
+  sacred-day: 389
+Access:
+  visibility: public
+Link:
+  summoner: portal
 ---
 
 # rb-rebirth-00357
 
-Floppy extracted from hexlet's live chip (2618476e-d7bf-4c9e-aab5-4209c6660dd2) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/rb-rebirth-00357.js`. Source title: rb-rebirth-00357
+The exact body served at `/init/chips/rb-rebirth-00357.js`.
 
 ```javascript
 /* rb-rebirth-00357.js — Rebirth board, Day 00357.
@@ -32,7 +32,7 @@ hexlet serves at `/init/chips/rb-rebirth-00357.js`. Source title: rb-rebirth-003
  * the (empty) mylar pane open wider.
  */
 (function () {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
     'use strict';
 
     var WHITE = {
@@ -55,33 +55,33 @@ hexlet serves at `/init/chips/rb-rebirth-00357.js`. Source title: rb-rebirth-003
             '    width: ' + WHITE.width + 'px;',
             '    background: ' + WHITE.bg + ';',
             '    border-radius: ' + WHITE.radius + 'px;',
-            '    box-shadow: 0 8px 28px rgba(0,0,0,0.18);',
-            '    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;',
+            '    box-shadow: var(--shadow-soft, 0 8px 28px rgba(0,0,0,0.18));',
+            '    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif /* token: art */;',
             '    display: flex;',
             '    flex-direction: column;',
             '    overflow: hidden;',
-            '    z-index: 9000;',
+            '    z-index: calc(var(--z-top, 9999) - 999);',
             '}',
             // input — the surface, fills the pill at the white one's height
             '#rbr-input {',
             '    height: ' + WHITE.inputH + 'px;',
-            '    padding: 0 18px;',
+            '    padding: 0 var(--space-4, 18px);',
             '    display: flex;',
             '    align-items: center;',
-            '    font-size: 15px;',
-            '    color: #111;',
+            '    font-size: var(--font-size-label, 15px);',
+            '    color: var(--swatch-grey-2, #111);',
             '    outline: none;',
             '}',
             '#rbr-input:empty::before {',
             '    content: attr(data-placeholder);',
-            '    color: var(--swatch-ui-b8b8b8);',
+            '    color: var(--swatch-grey-9, #c3c3c3);',
             '}',
             // mylar — empty content pane, opens downward via the handle
             '#rbr-mylar {',
             '    height: ' + WHITE.mylarMin + 'px;',
             '    overflow: auto;',
-            '    background: var(--swatch-ui-f5f5f5);',
-            '    border-top: 1px solid var(--swatch-ui-ececec);',
+            '    background: var(--swatch-grey-11, #ffffff);',
+            '    border-top: var(--border-thin, 1px) solid var(--swatch-grey-10, #e1e1e1);',
             '}',
             // handle — grab bar at the bottom, drag down to pull mylar open
             '#rbr-handle {',
@@ -98,9 +98,9 @@ hexlet serves at `/init/chips/rb-rebirth-00357.js`. Source title: rb-rebirth-003
             '    width: 40px;',
             '    height: 4px;',
             '    border-radius: var(--radius-xs, 2px);',
-            '    background: var(--swatch-ui-d0d0d0);',
+            '    background: var(--swatch-grey-9, #c3c3c3);',
             '}',
-            '#rb-rebirth.dragging #rbr-handle::before { background: var(--swatch-ui-9aa39c); }'
+            '#rb-rebirth.dragging #rbr-handle::before { background: var(--swatch-grey-8, #a7a7a7); }'
         ].join('\n');
         var s = document.createElement('style');
         s.id = 'rbr-styles';

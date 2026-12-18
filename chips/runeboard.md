@@ -1,36 +1,36 @@
 ---
-Name: "runeboard"
-Kind: "chip"
+Name: runeboard
+Kind: chip
+Body:
+  title: Runeboard UI rendering, grid navigation, tap detection
 Mark:
-  type: "vanilla_js"
-  category: "init"
-  content_type: "application/javascript"
-  complexity_level: "module"
+  category: init
+  complexity_level: module
+  content_type: application/javascript
+  type: vanilla_js
 Data:
   load_order: 120
-Access:
-  tags:
-    - "portal"
-    - "init"
-    - "runeboard"
-    - "ui"
-    -
-      visibility: "public"
-  visibility: "public"
-Link:
-  amulet:
-    - "0b67eea6-7b9d-4cfa-8dda-7e80a4332b30"
-  summoner: "portal"
 Loc:
   world:
-    - "portal"
-    - "cosmostack"
+  - portal
+  - cosmostack
+Time:
+  edited: 1797130618
+Access:
+  tags:
+  - portal
+  - init
+  - runeboard
+  - ui
+  - visibility: public
+  visibility: public
+Link:
+  summoner: portal
 ---
 
 # runeboard
 
-Floppy extracted from hexlet's live chip (5b578398-3f13-495a-ab67-13e56050b1e5) on 2026-12-02 -- the exact body
-hexlet serves at `/init/chips/runeboard.js`. Source title: Runeboard UI rendering, grid navigation, tap detection
+The exact body served at `/init/chips/runeboard.js`.
 
 ```javascript
  /* init-runeboard.js - Runeboard UI rendering and navigation
@@ -123,7 +123,7 @@ hexlet serves at `/init/chips/runeboard.js`. Source title: Runeboard UI renderin
  function renderWandGrid() {
      var html = "";
      WAND_RUNES.forEach(function(rune, index) {
-  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--swatch-' + n).trim(); };
+  var swatch = window.swatch || function (n) { return getComputedStyle(document.documentElement).getPropertyValue((/^\d{3}_\d{2}-/.test(n) ? '--color-' : '--swatch-') + n).trim(); };
          html += renderWandRune(rune, index);
      });
      document.getElementById("wand-grid").innerHTML = html;
@@ -819,9 +819,9 @@ hexlet serves at `/init/chips/runeboard.js`. Source title: Runeboard UI renderin
  // =============================================
 
  var LEVEL_LABELS = ['State', 'Array', 'HexCube', 'Cube', 'Cluster', 'Set', 'Node'];
- var LEVEL_COLORS = [swatch('ui-f1c40f'), swatch('terminal-cursor'), swatch('ui-9b59b6'), swatch('ui-27ae60'), swatch('ache-identity'), swatch('ui-e74c3c'), swatch('ui-3498db')];
+ var LEVEL_COLORS = [swatch('grey-9'), swatch('terminal-cursor'), swatch('grey-6'), swatch('grey-7'), swatch('ache-identity'), swatch('grey-7'), swatch('grey-7')];
  // State colors match RuneBoard mode colors: Earth=blue, Air=white, Fire=orange
- var STATE_COLORS = { "▼": swatch('ui-6495ed'), "△": swatch('terminal-cursor'), "▲": swatch('ui-ff8c00'), "T": swatch('ui-6495ed'), "0": swatch('terminal-cursor'), "1": swatch('ui-ff8c00') };
+ var STATE_COLORS = { "▼": swatch('grey-7'), "△": swatch('terminal-cursor'), "▲": swatch('grey-8'), "T": swatch('grey-7'), "0": swatch('terminal-cursor'), "1": swatch('grey-8') };
 
  var addressTypewriter = {
      isTypingGlyph: true,
@@ -956,7 +956,7 @@ hexlet serves at `/init/chips/runeboard.js`. Source title: Runeboard UI renderin
      if (!indicator) return;
 
      var stateGlyph = { "-1": "▼", "0": "△", "1": "▲" }[String(hexcube.state)] || "△";
-     var stateColor = STATE_COLORS[stateGlyph] || swatch('ui-f1c40f');
+     var stateColor = STATE_COLORS[stateGlyph] || swatch('grey-9');
      indicator.style.setProperty("--surface-state-color", stateColor);
  }
 

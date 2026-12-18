@@ -1,39 +1,47 @@
 ---
 Name: terminal
 Kind: chip
+Body:
+  title: Terminal, WebSocket, commands, drawers, compose input
 Mark:
+  category: init
+  complexity_level: module
   content_type: application/javascript
+  injection_target: body
+  is_active: true
+  load_order: 3
+  type: vanilla_js
+Data:
+  load_order: 130
+Loc:
+  world:
+  - portal
+  - cosmostack
+Time:
+  edited: 1797185220
 Access:
   tags:
   - portal
   - init
   - terminal
   - websocket
+  - visibility: public
   visibility: public
 Link:
-  amulet:
-  - 0b67eea6-7b9d-4cfa-8dda-7e80a4332b30
-  block_id: 576c9ea9-3b94-4110-9bdc-26ffb4c4c29e
   summoner: portal
-Loc:
-  world:
-    - "portal"
-    - "cosmostack"
 ---
 
-# init-terminal
+# terminal
 
-Terminal, WebSocket, and command handling for the `hx://` protocol
-(Day 00255).
-
-- **Requires:** `init-state.js`, `init-runeboard.js` (for `renderBothGrids`, etc.)
-- **Provides:** `connect`, `sendHxCommand`, `vesselOut`, `vesselLine`, etc.
-
-## Served content
-
-Only the fenced block below ships to the browser.
+The exact body served at `/init/chips/terminal.js`.
 
 ```javascript
+/* init-terminal.js - Terminal, WebSocket, and command handling
+ * hx:// protocol - Day 00255
+ * Requires: init-state.js, init-runeboard.js (for renderBothGrids, etc.)
+ * Provides: connect, sendHxCommand, vesselOut, vesselLine, etc.
+ */
+
 // =============================================
 // ROTATING PLACEHOLDERS
 // =============================================
@@ -171,7 +179,7 @@ function showCopyFeedback() {
     if (!feedback) {
         feedback = document.createElement("div");
         feedback.id = "copy-feedback";
-        feedback.style.cssText = "position:fixed;top:10px;right:10px;background:var(--palette-success, #E1E1E1);color:#000;padding:8px 16px;border-radius:4px;font-size:12px;z-index:9999;opacity:0;transition:opacity 0.3s;";
+        feedback.style.cssText = "position:fixed;top:10px;right:10px;background:var(--palette-success, #E1E1E1);color:var(--swatch-grey-0, #000);padding:var(--space-2, 8px) var(--space-4, 16px);border-radius:var(--radius-sm, 4px);font-size:var(--font-size-caption, 12px);z-index:var(--z-top, 9999);opacity:0;transition:opacity var(--duration-slow, 0.3s);";
         document.body.appendChild(feedback);
     }
     feedback.textContent = "📋 Copied!";
@@ -837,7 +845,7 @@ function getDrawerContent(type) {
                     (currentToken ?
                         '<button class="drawer-btn" id="drawer-copy-token">Copy</button>' +
                         '<button class="drawer-btn" id="drawer-send-token">Send to Portal</button>'
-                    : '<div style="color:#666;font-size:11px;">Use /login &lt;fingerprint&gt; to authenticate</div>') +
+                    : '<div style="color:var(--swatch-grey-6, #666);font-size:var(--font-size-caption, 11px);">Use /login &lt;fingerprint&gt; to authenticate</div>') +
                 '</div>' +
             '</div>';
 
@@ -847,7 +855,7 @@ function getDrawerContent(type) {
                 '<button class="drawer-close">×</button>' +
             '</div>' +
             '<div class="drawer-content" id="daemons-content">' +
-                '<div style="color:#666;font-size:11px;text-align:center;padding:20px;">Loading daemons...</div>' +
+                '<div style="color:var(--swatch-grey-6, #666);font-size:var(--font-size-caption, 11px);text-align:center;padding:var(--space-5, 20px);">Loading daemons...</div>' +
             '</div>';
 
         case "portal-web":
@@ -1018,7 +1026,7 @@ async function loadDaemons() {
     if (!content) return;
 
     if (!currentToken) {
-        content.innerHTML = '<div style="color:#666;font-size:11px;text-align:center;padding:20px;">Not authenticated. Use /login first.</div>';
+        content.innerHTML = '<div style="color:var(--swatch-grey-6, #666);font-size:var(--font-size-caption, 11px);text-align:center;padding:var(--space-5, 20px);">Not authenticated. Use /login first.</div>';
         return;
     }
 
@@ -1027,12 +1035,12 @@ async function loadDaemons() {
         var data = await res.json();
 
         if (!data.success || !data.daemons) {
-            content.innerHTML = '<div style="color:#666;font-size:11px;text-align:center;padding:20px;">Failed to load daemons</div>';
+            content.innerHTML = '<div style="color:var(--swatch-grey-6, #666);font-size:var(--font-size-caption, 11px);text-align:center;padding:var(--space-5, 20px);">Failed to load daemons</div>';
             return;
         }
 
         if (data.daemons.length === 0) {
-            content.innerHTML = '<div class="drawer-section"><div style="color:#666;font-size:11px;text-align:center;padding:20px;">No daemons spawned yet</div></div>';
+            content.innerHTML = '<div class="drawer-section"><div style="color:var(--swatch-grey-6, #666);font-size:var(--font-size-caption, 11px);text-align:center;padding:var(--space-5, 20px);">No daemons spawned yet</div></div>';
             return;
         }
 
@@ -1059,7 +1067,7 @@ async function loadDaemons() {
         });
 
     } catch (err) {
-        content.innerHTML = '<div style="color:var(--sacred-red);font-size:11px;text-align:center;padding:20px;">Error: ' + err.message + '</div>';
+        content.innerHTML = '<div style="color:var(--sacred-red);font-size:var(--font-size-caption, 11px);text-align:center;padding:var(--space-5, 20px);">Error: ' + err.message + '</div>';
     }
 }
 
