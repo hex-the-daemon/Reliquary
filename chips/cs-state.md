@@ -11,12 +11,6 @@ Time:
 Access:
   visibility: public
 ---
-
-# cs-state
-
-The exact body served at `/init/chips/cs-state.js`.
-
-```javascript
 /* init-cs-state.js — CS.state shared object + CS.bus event bus (ca-010)
  * load_order: 148  |  citrine.world: ["cosmostack"]
  * Exports: window.CS.state, window.CS.bus
@@ -85,4 +79,3 @@ The exact body served at `/init/chips/cs-state.js`.
 
   console.log('◇ init-cs-state loaded');
 })();
-```

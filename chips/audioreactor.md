@@ -18,12 +18,6 @@ Access:
 Link:
   summoner: lumen
 ---
-
-# audioreactor
-
-The exact body served at `/init/chips/audioreactor.js`.
-
-```javascript
 // init-audioreactor.js — Decoupled audio energy provider
 // citrine.world: ["all"] — any world can use it
 // topaz.load_order: 45 (after wisps, before state)
@@ -147,4 +141,3 @@ The exact body served at `/init/chips/audioreactor.js`.
   console.log('🎤 AudioReactor chip loaded (inactive — call AudioReactor.start())');
 
 })();
-```

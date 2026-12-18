@@ -13,12 +13,6 @@ Time:
 Access:
   visibility: public
 ---
-
-# cs-geometry
-
-The exact body served at `/init/chips/cs-geometry.js`.
-
-```javascript
 // init-cs-geometry.js — Platonic net layout math for Cosmostack
 // Pure geometry: polygonVerts, BFS net layout, subdivision collectors, pack utils
 // load_order: 110 (after cs-constants at 100, before init-cosmostack at 150)
@@ -477,4 +471,3 @@ window.CS = window.CS || {};
 
   console.log('\u25c7 cs-geometry loaded');
 })();
-```

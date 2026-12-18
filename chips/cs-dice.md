@@ -13,12 +13,6 @@ Time:
 Access:
   visibility: public
 ---
-
-# cs-dice
-
-The exact body served at `/init/chips/cs-dice.js`.
-
-```javascript
 // init-cs-dice.js — Cosmostack die view transitions
 // Exports: window.CS.dice
 // Deps: THREE (CDN), window.CS (cs-constants)
@@ -490,4 +484,3 @@ The exact body served at `/init/chips/cs-dice.js`.
 
   console.log('◇ cs-dice loaded');
 })();
-```

@@ -22,12 +22,6 @@ Time:
 Access:
   visibility: public
 ---
-
-# shellchain
-
-The exact body served at `/init/chips/shellchain.js`.
-
-```javascript
 // init-shellchain.js — Ordered chain navigation primitive (si-002)
 // load_order: 95 | worlds: all
 //
@@ -97,4 +91,3 @@ The exact body served at `/init/chips/shellchain.js`.
 
   window.Shellchain = { walk: walk, walkChain: walkChain, fromIndex: fromIndex };
 })();
-```

@@ -11,12 +11,6 @@ Time:
 Access:
   visibility: public
 ---
-
-# ws-bridge
-
-The exact body served at `/init/chips/ws-bridge.js`.
-
-```javascript
 /* init-ws-bridge.js — CS.bus → Portal /hx WebSocket bridge (ca-016)
  * load_order: 160  |  citrine.world: ["cosmostack"]
  *
@@ -97,4 +91,3 @@ The exact body served at `/init/chips/ws-bridge.js`.
 
   console.log('◇ init-ws-bridge loaded — CS.bus → Portal /hx bridge active');
 })();
-```
