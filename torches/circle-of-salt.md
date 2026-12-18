@@ -41,6 +41,11 @@ hang) → `pm2 restart <app>` (never --update-env) → poll /api/health → △ 
 
 hexpass is pull-only (Mark.build_mode = pull): it takes the code, nothing is built for it.
 
+**The paper trail (hch-021).** Every ignition is a `torch-run` Thing (🧾 in the output); every write
+the rite makes — on any node — carries its id as Link.run. The rite records the commit it shipped on
+the run, and each portal-cycle appends its node's outcome (Mark.cycle_<app>), the detached hexlet
+cycle included. The whole story of a deploy: `▼ extract trail <run id>` on each node.
+
 Impress with: ▲ xo impress torches/circle-of-salt.md --ring torch   (from Reliquary-Veiled)
 Dry run:      ▲ torch circle-of-salt
 Ignite:       ▲ torch circle-of-salt -i
@@ -49,6 +54,8 @@ Ignite:       ▲ torch circle-of-salt -i
 > git -C /path/to/drive/Sacred-Lab diff --quiet HEAD
 > git -C /path/to/drive/Atomize diff --quiet HEAD
 > git -C /path/to/drive/Sacred-Lab fetch -q /path/to/drive/Atomize 00541-atomize && git -C /path/to/drive/Sacred-Lab merge-base --is-ancestor HEAD FETCH_HEAD && git -C /path/to/drive/Sacred-Lab merge -q --ff-only FETCH_HEAD
+let commit = > git -C /path/to/drive/Sacred-Lab rev-parse HEAD
+▲ gem {run} ruby.commit {commit}
 > zsh -lc 'cd /path/to/drive/Atomize/HexOS/Portal/rust && cargo build --release'
 > /path/to/drive/Atomize/HexOS/Portal/bin/portal-cycle.sh portal-atomize
 △ verify
