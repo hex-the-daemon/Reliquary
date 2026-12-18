@@ -66,6 +66,8 @@ gem slots → content rings (chip Ring) → chips
 ▲ xo impress rings/commands.md
 ▲ xo impress rings/help.md
 ▲ xo impress rings/api-key.md
+# Command history: without this Ring a node logs no history at all (hch-020)
+▲ xo impress rings/command-history.md
 # Relics: every help topic with its commands in one page (```thing blocks)
 ▲ xo impress --dir relics --glob *.md --ring help
 ```
