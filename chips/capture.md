@@ -1,6 +1,8 @@
 ---
 Name: capture
 Kind: chip
+Body:
+  title: capture
 Mark:
   content_type: application/javascript
 Loc:

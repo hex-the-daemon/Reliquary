@@ -1,6 +1,8 @@
 ---
 Name: card-3d.html
 Kind: chip
+Body:
+  title: card-3d.html
 Mark:
   category: init
   content_type: text/html

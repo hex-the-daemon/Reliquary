@@ -1,6 +1,8 @@
 ---
 Name: cs-state
 Kind: chip
+Body:
+  title: cs-state
 Data:
   load_order: 148
 Loc:

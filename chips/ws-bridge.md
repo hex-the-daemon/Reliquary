@@ -1,6 +1,8 @@
 ---
 Name: ws-bridge
 Kind: chip
+Body:
+  title: ws-bridge
 Data:
   load_order: 160
 Loc:

@@ -4,7 +4,11 @@ Kind: chip
 Body:
   title: Runeboard DOM scaffold for standalone worlds
 Mark:
+  category: init
   content_type: application/javascript
+  injection_target: head
+  is_active: true
+  type: vanilla_js
 Data:
   load_order: 110
 Loc:

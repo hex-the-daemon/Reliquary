@@ -4,7 +4,11 @@ Kind: chip
 Body:
   title: Runeboard path-web filler — fills addr-grid with hostname/being/ring on web pages
 Mark:
+  category: init
   content_type: application/javascript
+  injection_target: head
+  is_active: true
+  type: vanilla_js
 Data:
   load_order: 115
 Loc:

@@ -1,6 +1,8 @@
 ---
 Name: card-3d
 Kind: chip
+Body:
+  title: card-3d
 Mark:
   category: init
   content_type: application/javascript

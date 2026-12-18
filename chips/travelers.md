@@ -1,6 +1,8 @@
 ---
 Name: travelers
 Kind: chip
+Body:
+  title: travelers
 Mark:
   content_type: application/javascript
 Time:

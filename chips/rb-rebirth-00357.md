@@ -1,6 +1,8 @@
 ---
 Name: rb-rebirth-00357
 Kind: chip
+Body:
+  title: rb-rebirth-00357
 Mark:
   category: init
   content_type: application/javascript

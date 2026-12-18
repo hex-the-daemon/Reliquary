@@ -1,9 +1,12 @@
 ---
 Name: cosmoscale
 Kind: chip
+Body:
+  title: cosmoscale
 Mark:
   category: general
   content_type: application/javascript
+  injection_target: head
   is_active: true
   type: vanilla_js
 Data:
@@ -14,6 +17,10 @@ Loc:
 Time:
   edited: 1796176215
 Access:
+  tags:
+  - portal
+  - init
+  - cosmoscale
   visibility: public
 Link:
   summoner: forge

@@ -1,6 +1,8 @@
 ---
 Name: things-gateway
 Kind: chip
+Body:
+  title: things-gateway
 Mark:
   category: init
   content_type: application/javascript

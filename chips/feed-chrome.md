@@ -1,6 +1,8 @@
 ---
 Name: feed-chrome
 Kind: chip
+Body:
+  title: feed-chrome
 Mark:
   category: init
   content_type: text/css

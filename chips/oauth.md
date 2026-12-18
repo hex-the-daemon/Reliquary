@@ -1,6 +1,8 @@
 ---
 Name: oauth
 Kind: chip
+Body:
+  title: oauth
 Mark:
   category: init
   content_type: text/css

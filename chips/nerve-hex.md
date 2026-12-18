@@ -1,6 +1,8 @@
 ---
 Name: nerve-hex
 Kind: chip
+Body:
+  title: nerve-hex
 Mark:
   category: domain
   type: nerve_node

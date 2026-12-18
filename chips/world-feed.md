@@ -6,6 +6,7 @@ Body:
 Mark:
   category: general
   content_type: application/javascript
+  injection_target: head
   is_active: true
   type: vanilla_js
 Data:
@@ -17,6 +18,11 @@ Time:
   created: 2026-06-21T20:50:20.307809538+00:00
   edited: 1797126169
 Access:
+  tags:
+  - portal
+  - init
+  - world
+  - feed
   visibility: public
 Link:
   summoner: forge
