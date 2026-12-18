@@ -8,7 +8,7 @@ Mark:
   realm: portal
   status: planned
   ssh_host: hexpass
-  build_mode: copy:hexperiment
+  build_mode: pull   # hch-015: Linux, no builder — takes the code, nothing is built or copied for it
   proto_boot: true
   repo_paths:
   - ~/HEXCRAFT/Sacred-Lab
