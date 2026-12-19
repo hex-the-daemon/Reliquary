@@ -36,6 +36,11 @@ chips after its own restart; hexlet before its (this torch runs on hexlet's daem
 Reliquary is no longer committed every deploy: it is the deliberate public record and bring-up
 source — refresh it with `▼ extract chip --all` when you mean to.
 
+**What every Portal needs (Day 00558).** Right after the chips, Atomize pushes ring
+`primordial-00558` the same way — the torches any Portal needs to come up, stay postured and be
+undone (bring-up, the seed-* torches, spawn/teardown-node, revert-run, this rite). The ring's own
+Thing travels first so every member lands in it. Day-stamped: a later day's set is a new ring.
+
 portal-cycle.sh = pm2 spawn probe (throwaway `--version`, catches the post-update dyld
 hang) → `pm2 restart <app>` (never --update-env) → poll /api/health → △ align. hexlet is
 --detach'd; its restart+health result lands in ~/.hexcraft/logs/portal-cycle-portal-hexlet.log.
@@ -66,6 +71,8 @@ let commit = > git -C /path/to/drive/Sacred-Lab rev-parse HEAD
 ▲ mesh deploy
 > /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-hexperiment
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexperiment --ring chip --relic --url http://127.0.0.1:3334'
+> HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexperiment --ring primordial-00558 --relic --url http://127.0.0.1:3334'
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexlet --ring chip --relic --url http://127.0.0.1:3333'
+> HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexlet --ring primordial-00558 --relic --url http://127.0.0.1:3333'
 > /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-hexlet --detach
 ```
