@@ -27,4 +27,5 @@ secret db_password = > grep '^HEXCRAFT_DB_PASSWORD=' "{home}/HEXCRAFT/Sacred-Lab
 > pm2 delete portal-{name} >/dev/null 2>&1; pm2 save >/dev/null; echo "pm2: portal-{name} gone"
 > PGPASSWORD="{db_password}" dropdb -h localhost -U {db_admin} --if-exists "{name}" && echo "dropped database {name}"
 > test -d "{tree}" && rm -rf "{tree}" && echo "removed {tree}" || echo "no folder at {tree}"
+> rm -f "{home}/.hexcraft/secrets/mesh-secret-{name}" && echo "forgot its mesh secret"
 ```

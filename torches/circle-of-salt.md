@@ -41,6 +41,12 @@ source — refresh it with `▼ extract chip --all` when you mean to.
 undone (bring-up, the seed-* torches, spawn/teardown-node, revert-run, this rite). The ring's own
 Thing travels first so every member lands in it. Day-stamped: a later day's set is a new ring.
 
+**Ymir, the stranger (Day 00558).** `▲ mesh deploy` pulls and builds every node in THIS
+Portal's `mesh-node` ring — Ymir is there now (spawn-node registers each child with the
+deployer). The rite cycles it and pushes it `primordial-00558` only: Ymir holds what a Portal
+needs, not hexlet's chips. It keeps its own mesh secret; Atomize reaches it through
+`~/.hexcraft/secrets/mesh-secret-ymir` (ref `mesh-secret-node`).
+
 portal-cycle.sh = pm2 spawn probe (throwaway `--version`, catches the post-update dyld
 hang) → `pm2 restart <app>` (never --update-env) → poll /api/health → △ align. hexlet is
 --detach'd; its restart+health result lands in ~/.hexcraft/logs/portal-cycle-portal-hexlet.log.
@@ -70,6 +76,8 @@ let commit = > git -C /path/to/drive/Sacred-Lab rev-parse HEAD
 ▼ backup
 ▲ mesh deploy
 > /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-hexperiment
+> /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-ymir
+> HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push ymir --ring primordial-00558 --relic --url http://127.0.0.1:3337'
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexperiment --ring chip --relic --url http://127.0.0.1:3334'
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexperiment --ring primordial-00558 --relic --url http://127.0.0.1:3334'
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexlet --ring chip --relic --url http://127.0.0.1:3333'

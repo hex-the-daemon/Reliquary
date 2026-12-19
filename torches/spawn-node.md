@@ -37,6 +37,7 @@ default repo = "git@github.com:you/portal.git"
 default branch = "main"
 default root = "/path/to/drive"
 default domains = "[]"
+default deployer = "hexlet"   # the Portal whose ▲ mesh deploy (Circle of Salt) builds every node
 default sign_identity = "CDAA0290AD67A51D8776CE7F33AD112881084F5B"
 let home = > printf %s ~
 let user = > id -un
@@ -46,6 +47,7 @@ let portal = "{tree}/HexOS/Portal"
 let reliquary = "{root}/Reliquary"
 let bin = "{portal}/rust/target/release/hexos-portal"
 let sock = "{home}/.hexcraft/portal-{name}.sock"
+let deployer_sock = "{home}/.hexcraft/portal-{deployer}.sock"
 let pm2 = > command -v pm2
 secret db_password = > grep '^HEXCRAFT_DB_PASSWORD=' "{home}/HEXCRAFT/Sacred-Lab/.env" | cut -d= -f2-
 secret mesh_secret = > openssl rand -hex 32
@@ -107,12 +109,19 @@ a command or torch fails, so a failed bring-up halts this rite too.
 A node finds the domains it serves on its own row in the `mesh-node` ring
 (`Mark.domains` — its Being subdomains spawn under the wildcard). The new
 node gets that ring and its row; then this Portal records the same row, so
-the parent can find its child on the mesh.
+the parent can find its child on the mesh — and so does the **deployer** (default
+`hexlet`), whose `▲ mesh deploy` is what pulls and builds every node. A node only this
+Portal knows is never deployed: Ymir, spawned from Atomize, fell two migrations behind
+that way (Day 00558). Last, the new node's own mesh secret is kept for the senders in
+`~/.hexcraft/secrets/mesh-secret-{name}` (0600; see ref `mesh-secret-node`) — a
+sovereign node refuses the shared secret. Kept only if absent: a resumed run
+(`from=`, `only=`) draws a new `mesh_secret` it never gave the node; teardown-node removes it.
 
 ```portal registry
 > HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {reliquary}/rings/mesh-node.md'
 > HX_SOCKET="{sock}" HEXCRAFT_DB_NAME={name} hx '▲ xo impress {reliquary}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}'
-▲ xo impress {reliquary}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}
+▲ xo impress {reliquary}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}> HX_SOCKET="{deployer_sock}" HEXCRAFT_DB_NAME={deployer} hx '▲ xo impress {reliquary}/scrolls/mesh-nodes/node.md --ring mesh-node --name {name} --set Loc.host={hearth_host} --set Loc.port={port} --set Loc.ssh_host={ssh_host} --set Loc.repo_paths=["{tree}"] --set Mark.domains={domains} --set Mark.hearth={hearth}'
+> umask 077 && mkdir -p "{home}/.hexcraft/secrets" && { [ -e "{home}/.hexcraft/secrets/mesh-secret-{name}" ] || printf %s "{mesh_secret}" > "{home}/.hexcraft/secrets/mesh-secret-{name}"; }
 ```
 
 ## 6 · Keep it
