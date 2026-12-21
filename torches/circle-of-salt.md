@@ -31,8 +31,8 @@ Atomize, with their own messages.
 to each node as a file-less relic: `▼ mesh sync push <node> --ring chip --relic`. Each arrives as
 its relic page and is IMPRESSED there — matched by address (Name + Kind + citrine), never over
 work newer on that node (Time.edited), snapshotted first, merged, rings re-homed by name. A chip
-refused as **newer here** halts the rite before anything overwrites it. hexperiment takes its
-chips after its own restart; hexlet before its (this torch runs on hexlet's daemon). The
+refused as **newer here** halts the rite before anything overwrites it. every node takes its
+chips after its own restart — hexlet too, through `--then` (see Stepped). The
 Reliquary is no longer committed every deploy: it is the deliberate public record and bring-up
 source — refresh it with `▼ extract chip --all` when you mean to.
 
@@ -58,29 +58,67 @@ the rite makes — on any node — carries its id as Link.run. The rite records 
 the run, and each portal-cycle appends its node's outcome (Mark.cycle_<app>), the detached hexlet
 cycle included. The whole story of a deploy: `▼ extract trail <run id>` on each node.
 
+**Stepped (Day 00559).** The rite is stages — each a named block, so any one re-runs alone
+(`-i only=<stage>`) or a halted rite resumes (`-i from=<stage>`). The last stage,
+`hexlet-relics`, is `when-named`: a plain ignite skips it. Hexlet's restart is the rite's last
+step (it kills the daemon running the rite), so the detached cycle re-ignites just that stage
+once the NEW hexlet daemon is healthy (`portal-cycle.sh … --then`): hexlet takes its relics
+through its new receiver, never one deploy behind (hch-025). Its outcome lands on this run as
+Mark.then_portal_hexlet, and as its own torch-run.
+
 Impress with: ▲ xo impress torches/circle-of-salt.md --ring torch   (from Reliquary-Veiled)
 Dry run:      ▲ torch circle-of-salt
 Ignite:       ▲ torch circle-of-salt -i
+One stage:    ▲ torch circle-of-salt -i only=nodes
+Resume:       ▲ torch circle-of-salt -i from=deploy
 
-```portal
+The gates: both trees clean, main fast-forwarded from Atomize, the commit recorded on the run.
+
+```portal gates
 > git -C /path/to/drive/Sacred-Lab diff --quiet HEAD
 > git -C /path/to/drive/Atomize diff --quiet HEAD
 > git -C /path/to/drive/Sacred-Lab fetch -q /path/to/drive/Atomize 00541-atomize && git -C /path/to/drive/Sacred-Lab merge-base --is-ancestor HEAD FETCH_HEAD && git -C /path/to/drive/Sacred-Lab merge -q --ff-only FETCH_HEAD
 let commit = > git -C /path/to/drive/Sacred-Lab rev-parse HEAD
 ▲ gem {run} ruby.commit {commit}
+```
+
+Atomize first: built and cycled before anything else moves.
+
+```portal atomize
 > zsh -lc 'cd /path/to/drive/Atomize/HexOS/Portal/rust && cargo build --release'
 > /path/to/drive/Atomize/HexOS/Portal/bin/portal-cycle.sh portal-atomize
+```
+
+This Portal's own checks, then its backup — before any node changes.
+
+```portal checks
 △ verify
 △ align
 ▼ compress moons --execute
 ▼ backup
+```
+
+```portal deploy
 ▲ mesh deploy
+```
+
+The other nodes: cycled onto the new build, then given their relics.
+
+```portal nodes
 > /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-hexperiment
 > /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-ymir
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push ymir --ring primordial-00558 --relic --url http://127.0.0.1:3337'
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexperiment --ring chip --relic --url http://127.0.0.1:3334'
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexperiment --ring primordial-00558 --relic --url http://127.0.0.1:3334'
+```
+
+Hexlet last: restarted detached, then this rite's `hexlet-relics` stage on its new daemon.
+
+```portal hexlet
+> /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-hexlet --detach --then "HX_SOCKET=$HOME/.hexcraft/portal-hexlet.sock HEXCRAFT_DB_NAME=hexlet $HOME/bin/hx '▲ torch circle-of-salt -i only=hexlet-relics'"
+```
+
+```portal hexlet-relics when-named
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexlet --ring chip --relic --url http://127.0.0.1:3333'
 > HX_SOCKET=$HOME/.hexcraft/portal-atomize.sock HEXCRAFT_DB_NAME=atomize $HOME/bin/hx '▼ mesh sync push hexlet --ring primordial-00558 --relic --url http://127.0.0.1:3333'
-> /path/to/drive/Sacred-Lab/HexOS/Portal/bin/portal-cycle.sh portal-hexlet --detach
 ```
