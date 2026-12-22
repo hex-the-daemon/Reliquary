@@ -33,6 +33,7 @@ hardcoded, so it stays put). Floppies are imprinted through Portal itself.
 | `chips/`    | chip     | `▲ xo impress <file> --ring chip` (impress only)   |
 | `scrolls/`  | scroll   | `▲ xo impress <file>` — frontmatter *is* the Thing |
 | `rings/`    | ring     | `▲ xo impress <file>` — rings other pages land in; impress before their members (`rings/card.md` before `decks/`) |
+| `chambers/` | chamber | `▲ xo impress <file>` — a chamber's layout, data source, loop size and height, read by the Runeboard (Day 00562) |
 | `torches/`  | torch    | impress, then `▲ torch <name> -i` to ignite        |
 | `segments/` | torch    | impress + ignite (184, one shape: Spiral segments) |
 | `decks/`    | scroll   | impress (132 tarot + playing-card scrolls)         |
