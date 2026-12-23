@@ -5,7 +5,7 @@ Body:
   title: Google Tag Manager configuration — container ID and settings
 Mark:
   service: google-tag-manager
-  container_id: GTM-KJRXKPQH
+  container_id: ""
   proto_boot: true
 Access:
   visibility: public
@@ -22,11 +22,13 @@ to a `data-gtm-id` script attribute, then logs "No GTM container ID
 configured" and loads nothing.
 
 `visibility: public` so anonymous visitors' `/api/things` can see it — the ID
-ships in every page's HTML anyway. Every node (dev + scratch included) reports
-into this one container — Hex's call, Day 00542.
+ships in every page's HTML anyway.
 
-Extracted from hexlet's live Thing aaebe6d1 (Day 00542); hexlet-only
-`diamond.box/crown/amulet/boot_ring` UUIDs stripped. This markdown lands in
-Body.body — harmless now that the ID lives in Mark.
+**Blank out of the box (Day 00562).** A fresh Portal reports nowhere until its
+own container is set: `▲ gem <gtm-config id> ruby.container_id GTM-XXXXXXX`.
+Both consumers skip a blank id — the chip loads nothing, the server emits no
+tag. hexlet's own container id lives in its DB, not in this seed (Day 00542 had
+every node report into hexlet's container; Hex, Day 00562: each Portal sets its
+own key).
 
 Impress with: `▲ xo impress chips/gtm-config.md --ring chip`
