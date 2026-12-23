@@ -6,7 +6,7 @@ Body:
 Mark:
   content_type: application/javascript
 Time:
-  edited: 1797485439
+  edited: 1797983550
 Access:
   tags:
   - portal
@@ -145,7 +145,7 @@ var RuneboardII = (function () {
             mylar: true
         },
         morganite: {
-            height: 306, radius: 18,
+            height: 240, radius: 18,   // keys out: bar + keys, no spare band (Day 00562; was 306)
             showMorganite: true, expanded: false
         },
         expanded: {
@@ -478,6 +478,19 @@ var RuneboardII = (function () {
                         scenePillKey(sri0, swc0);
                         e.preventDefault(); return;
                     }
+                    // Cycles layer on SubuGlass: a planet key picks the cycle the glass is cut by.
+                    if ((wname === 'subu' || currentLayer === 'cycles') && currentSubject !== 'subuglass' &&
+                        SUBU_PLANET_GLYPHS.indexOf(((wandKey.querySelector('.rb2-daw') || wandKey).textContent || '').trim()) >= 0) {
+                        // A planet away from SubuGlass opens it, cut by that cycle.
+                        var pg = ((wandKey.querySelector('.rb2-daw') || wandKey).textContent || '').trim();
+                        setSubject('subuglass');
+                        subuCycleKey(pg);
+                        e.preventDefault(); return;
+                    }
+                    if (currentSubject === 'subuglass' &&
+                        subuCycleKey(((wandKey.querySelector('.rb2-daw') || wandKey).textContent || '').replace(/[\uFE0E\uFE0F]/g, '').trim())) {
+                        e.preventDefault(); return;
+                    }
                     // DAW layer on SubuGlass: transport/spectraglyph play the journey stack.
                     if ((wname === 'transport' || wname === 'spectraglyph') && currentSubject === 'subuglass') {
                         journeyDawKey(wname, sri0, swc0);
@@ -660,8 +673,13 @@ var RuneboardII = (function () {
             else rbUf.style.setProperty('--rb2-w', ufw + 'px');
         }
         fetchAndFocus(docId, function () {
-            if (current !== 'mylar' && current !== 'mylar_solo') {
-                transitionTo('mylar_solo');
+            // A box opens the Thing WITH the scene wands (Day 00559): camera | subject | world,
+            // so you can turn what you're gazing at. Content + keyboard, not content alone.
+            if (currentLayer !== 'scene') { columnFace = []; currentLayer = 'scene'; }
+            if (current !== 'mylar' && current !== 'mylar_input') {
+                transitionTo('mylar');
+            } else {
+                applyLayer('scene', true);
             }
             setSubject('slab');
             var fgAsset = (focusedThing && focusedThing.gem_values) || {};
@@ -958,7 +976,7 @@ var RuneboardII = (function () {
         currentView = SUBJECT_DEFAULT_VIEW[subject];
         // In Mylar the center wand follows the subject; otherwise switch to
         // the subject's default glyph layer.
-        var pinned = wandPrefPinned || (currentLayer === 'scene' || currentLayer === 'color');
+        var pinned = wandsHeld();
         if (current === 'mylar' || current === 'mylar_solo') {
             // Control layers (scene/color) stay mounted across subject
             // changes — prev/next must not rip the wands out of your hands.
@@ -1288,8 +1306,10 @@ var RuneboardII = (function () {
         '    border-bottom: var(--border-thin, 1px) solid color-mix(in srgb, var(--swatch-grey-11, #ffffff) 6%, transparent);',
         '    justify-content: space-between;',
         '}',
+        // Day 00561: no box of its own — the pane (.rb2-pane-mylar) is the
+        // frame; content just flows in it.
         '.rb2-mylar-content {',
-        '    padding: var(--space-1-5, 6px) var(--space-3, 12px) var(--space-2-5, 10px);',
+        '    padding: 0; margin: 0; background: none; border: 0; box-shadow: none; border-radius: 0;',
         '    font-size: var(--font-size-sm, 13px);',
         '}',
         // Persistent floating bar — always visible from morganite state up,
@@ -1305,6 +1325,12 @@ var RuneboardII = (function () {
         '    cursor: grab;',
         '}',
         '#rb2.dragging #rb2-bar { cursor: grabbing; }',
+        // Day 00561 (Hex): the Runeboard is ONE unit — only #rb2 carries a
+        // surface and shadow. The bar, the body and the Mylar pane sit flat
+        // on it (each had its own background, radius and drop shadow, so the
+        // board read as stacked pieces).
+        '#rb2 #rb2-bar, #rb2 #rb2-body, #rb2 .rb2-pane-mylar, #rb2 .rb2-mylar-content, #rb2 .rb2-feed-card { box-shadow: none !important; background: transparent !important; }',
+        'html.bp-palette-light #rb2 #rb2-bar { box-shadow: none !important; background: transparent !important; }',
         // Only show LED row in expanded states; in compressed the label IS the face
         '#rb2-bar-top { display: none; }',
         '#rb2.morganite #rb2-bar-top, #rb2.expanded #rb2-bar-top, #rb2.has-mylar #rb2-bar-top { display: flex; }',
@@ -1794,6 +1820,14 @@ var RuneboardII = (function () {
         // Planchette wisps — floating frames over the feed, UNDER the
         // runeboard (#rb2 z:101). Selection = white + thicker; hover =
         // orange, trails the pointer. They work in tandem.
+        'html.rb2-dice-open #rb2-planchette, html.rb2-dice-open #rb2-planchette-hov, html.rb2-dice-open #rb2-blip { display: none !important; }',
+        'html:not(.rb2-dice-open) #dc-hud { display: none !important; }',
+        '.rb2-dice-row { padding: var(--space-1, 4px) 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }',
+        '.rb2-dice-die { font-size: var(--font-size-caption, 11px); opacity: .6; }',
+        '.rb2-dice-title { font-weight: 600; }',
+        '.rb2-dice-sub { font-size: var(--font-size-caption, 11px); opacity: .75; white-space: normal; }',
+        '.rb2-dice-acts { display: flex; gap: var(--space-1, 4px); margin-top: var(--space-1, 4px); flex-wrap: wrap; }',
+        '.rb2-dice-act { font: inherit; font-size: var(--font-size-caption, 11px); padding: 2px var(--space-2, 8px); border-radius: var(--radius-sm, 4px); border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }',
         '#rb2-planchette {',
         '    position: absolute; display: none; pointer-events: none; z-index: calc(var(--z-sticky, 100) - 10);',
         '    border: 3px solid rgba(255,255,255,.92) /* token: art */; border-radius: var(--radius-lg, 8px);',
@@ -2060,6 +2094,7 @@ var RuneboardII = (function () {
         }, { passive: true });
 
         console.log('[RuneboardII] mounted in compressed state');
+        fetchChambers();   // chamber Things (spiral-as-thing) before any totem or column lays out
 
         // Discovery chain: the `wands` meta-ring lists whatever wand
         // rings exist right now — one look-up yields the updated list,
@@ -2078,7 +2113,7 @@ var RuneboardII = (function () {
                 LAYERS.color   = composeWands('colorchain', 'coloradj', 'colorpreview');
                 if (typeof rebuildSetLayers === 'function') rebuildSetLayers();
                 LAYERS.scene   = composeWands('camera', 'sym_astro', 'world3d');
-                if (current === 'mylar' || current === 'mylar_solo') applyMylarWand(false);
+                if ((current === 'mylar' || current === 'mylar_solo') && !wandsHeld()) applyMylarWand(false);
                 else if (LAYERS[currentLayer]) applyLayer(currentLayer, false);
             });
         }
@@ -2534,7 +2569,7 @@ var RuneboardII = (function () {
                 // The pip names how this column's wand reads in this set.
                 var role = wandRole(i), wn = wandNameAt(i);
                 pip.dataset.role = role || '';
-                pip.title = (wn || '') + (role ? ' \u00b7 ' + role : '');
+                pip.title = (WAND_DISPLAY[wn] || wn || '') + (role ? ' \u00b7 ' + role : '');
                 pip.classList.remove('active');
             });
             // Apply wand color tint to each wand column's keys
@@ -2595,6 +2630,7 @@ var RuneboardII = (function () {
         function settleText()  {
             if (current === 'compressed') return 'RUNEBOARD';
             if (barHint) return barHint;
+            if (typeof diceWorldOpen !== 'undefined' && diceWorldOpen) return 'DICE WORLD';   // inside the Slab (Day 00562)
             if (currentSubject === 'hexcube' && typeof hcBarText === 'function') return hcBarText() || 'HEXCUBE';
             return currentSubject.toUpperCase();
         }
@@ -3453,7 +3489,7 @@ var RuneboardII = (function () {
     WANDS.world3d = [
         '<i class="ph ph-caret-left"></i>', '<i class="ph ph-crosshair-simple"></i>', '<i class="ph ph-caret-right"></i>',
         '', '<span class="rb2-ck">fs</span>', '',
-        '<span class="rb2-ck rb2-ck-dim">enter</span>', '<span class="rb2-ck rb2-ck-dim">roll</span>', '<span class="rb2-ck rb2-ck-dim">smash</span>'
+        '<span class="rb2-ck">enter</span>', '<span class="rb2-ck">roll</span>', '<span class="rb2-ck">smash</span>'
     ];
 
     var SUBJECT_WAND = {
@@ -3466,6 +3502,9 @@ var RuneboardII = (function () {
         forge:      'elemental',
         spiral:     'elemental'
     };
+    // The wands in your hands stay (Day 00559, one rule for every path): a chosen set/pip, or a
+    // control layer (scene/color) — Mylar doesn't swap the center wand for the subject's.
+    function wandsHeld() { return wandPrefPinned || currentLayer === 'scene' || currentLayer === 'color'; }
     function applyMylarWand(animate) {
         var center = SUBJECT_WAND[currentSubject] || 'spectraglyph';
         LAYERS._mylar = composeWands('transport', center, 'transport');
@@ -3512,6 +3551,11 @@ var RuneboardII = (function () {
         });
     }
     // How column wandIdx's wand reads right now (null = it has one meaning).
+    // What a wand is called on hover — its code name is an implementation
+    // detail ("pill" = the view pill as keys, Day 00562).
+    var WAND_DISPLAY = { pill: 'views', world3d: 'world', sym_astro: 'astro', sym_portal: 'portal glyphs',
+                         sym_text: 'text glyphs', colorsel: 'colors', colorsel2: 'colors', colorsel3: 'colors',
+                         coloradj: 'color adjust', colorpreview: 'color preview', colorchain: 'color chain' };
     function wandRole(wandIdx) {
         var nm = wandNameAt(wandIdx), lay = wandLayers[wandIdx] || currentLayer;
         if (!nm) return null;
@@ -4255,9 +4299,15 @@ var RuneboardII = (function () {
     // ONE asset-list fetch per page — every chamber resolve shares it (the
     // response carries full base64 GLB bodies; refetching it per subject was
     // most of the first-fullscreen wait).
-    var assetListPromise = null;
+    // whm-004 (Day 00562): the asset list refreshes after 5 minutes, and parsed
+    // bakes are cached by subject + the asset's content hash — a re-baked mesh
+    // (new content_cid, same subject) is fetched and parsed fresh, an unchanged
+    // one never twice. (Keyed by subject alone, a changed mesh needed a reload.)
+    var assetListPromise = null, assetListAt = 0;
     function fetchAssetList() {
+        if (assetListPromise && Date.now() - assetListAt > 5 * 60 * 1000) assetListPromise = null;
         if (!assetListPromise) {
+            assetListAt = Date.now();
             assetListPromise = fetch('/api/things?sapphire=asset&limit=500')
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (d) { return (d && d.things) || []; })
@@ -4285,14 +4335,20 @@ var RuneboardII = (function () {
     // (ideally during the post-first-paint prewarm); consumers get a clone.
     var bakeTemplates = {};   // subject → Promise<THREE.Object3D|null>
     function bakedTemplate(subject) {
-        if (bakeTemplates[subject]) return bakeTemplates[subject];
-        bakeTemplates[subject] = resolveSubjectAsset(subject, null).then(function (t) {
+        // Forge is a procedural glass column (Day 00561): its old baked washer
+        // sat inside the column and hid it. No bake → the Mylar and the totem
+        // both build the column (buildDivisionGroup 'forge').
+        if (subject === 'forge' || subject === 'spiral' || subject === 'pulse') return Promise.resolve(null);
+        return resolveSubjectAsset(subject, null).then(function (t) {
             if (!t) return null;
             var g = t.gem_values || {}, ru = g.ruby || {};
             var p = g.turquoise || g.pearl || {};
             if (!p.body) return null;
+            var cid = (g.topaz && g.topaz.content_cid) || g.cid || ((t.document_id || '') + '@' + (t.updated_at || t.created_at || ''));
+            var key = subject + ':' + cid;
+            if (bakeTemplates[key]) return bakeTemplates[key];
             var houdini = !!(ru.source && ru.source.indexOf('world_houdini') !== -1);
-            return new Promise(function (res) {
+            bakeTemplates[key] = new Promise(function (res) {
                 loadGLTFStack(function () {
                     if (!window.THREE || !THREE.GLTFLoader) { res(null); return; }
                     new THREE.GLTFLoader().parse(b64ToArrayBuffer(p.body), '',
@@ -4300,8 +4356,8 @@ var RuneboardII = (function () {
                         function () { res(null); });
                 });
             });
+            return bakeTemplates[key];
         }).catch(function () { return null; });
-        return bakeTemplates[subject];
     }
     // Clone a template with per-instance materials — tuning/dim/retint on
     // one scene's copy must never leak into another's.
@@ -4350,13 +4406,407 @@ var RuneboardII = (function () {
     // hits arrive in ray order (nearest first) — the nearest mesh of the
     // highest weight class wins.
     function pickBest(hits) {
-        var best = null, bw = -1;
+        var best = null, bw = -1, bp = null;
         for (var i = 0; i < hits.length; i++) {
-            if (!hits[i].object.isMesh) continue;
+            if (!hits[i].object.isMesh || hits[i].object.userData.columnWall) continue;   // column glass is pass-through
             var w = pickWeight(hits[i].object);
-            if (w > bw) { bw = w; best = hits[i].object; if (w === 2) break; }
+            if (w > bw) { bw = w; best = hits[i].object; bp = hits[i].point; if (w === 2) break; }
         }
+        pickBest.point = bp;    // where the winning ray landed (the calendar ring reads its day from it)
         return best;
+    }
+
+    // ── Calendar ring: a point on a journey arc is a DAY (Day 00561) ──
+    // Hover names the day under the pointer; click opens △ day N — the day
+    // read back from its moments — in the Slab.
+    function journeyHit(o, wp) {
+        var ref = o && o.userData && o.userData.journeyRef;
+        if (!ref || !wp || !o.parent) return null;
+        var lp = o.parent.worldToLocal(wp.clone());
+        var a = Math.atan2(ref.zs * lp.z, lp.x);
+        var d = ref.A - a;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        var rel = Math.round(ref.OFF + d * ref.W / (ref.zs * Math.PI * 2));
+        var j = ref.j;
+        var day = rel - (j.started ? -j.day : j.days_until_start);
+        if (day < 0 || (j.length != null && day > j.length)) return null;
+        return { day: day, rel: rel, j: j };
+    }
+    function journeyDayTip(h) {
+        var g = String(h.j.genesis || '').split('-');
+        var date = '';
+        if (g.length === 3) {
+            var dt = new Date(+g[0], +g[1] - 1, +g[2] + h.day);
+            date = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        }
+        var lens = (typeof subuLens !== 'undefined' && subuLens.cycle) || 'Moon';
+        var P = lens === 'Year' ? 365.25 : lens === 'Day' ? 1 : null;
+        (h.j.cycles || []).forEach(function (c) { if (P == null && c.name === lens) P = c.period; });
+        var cyc = (P && P > 1) ? ' · ' + lens + ' ' + (Math.floor((h.day - 1) / P) + 1) + ', day ' + (h.day - Math.floor(Math.floor((h.day - 1) / P) * P)) : '';
+        var when = h.rel === 0 ? 'today' : (h.rel < 0 ? (-h.rel) + ' days ago' : 'in ' + h.rel + ' days');
+        return { title: 'day ' + h.day + (date ? ' · ' + date : ''), sub: when + cyc + ' · click: read the day' };
+    }
+    // ── The dice world: the inside of the Slab (Day 00562) ─────────────
+    // The fullscreen totem is the outside (the chambers as artifacts); the
+    // dice world is where you go in. Enter from the Slab (enter key, or click
+    // the focused Slab again); Esc comes back out. One world runs at a time:
+    // the totem pauses while the dice world has the screen, and vice versa.
+    var diceWorldOpen = false;
+    var diceWandSaved = null;
+    function renderDiceMylar(pane) {
+        if (threedState) teardown3D();
+        if (worldDocked) restoreWorldCanvas();
+        if (!pane.querySelector('.rb2-tray-host')) {
+            if (trayDocked) undockCardTray();
+            pane.classList.remove('rb2-mylar-glass');
+            pane.innerHTML = '<div class="rb2-mylar-content">' +
+                '<div class="rb2-dice-caption" style="color:var(--swatch-grey-7, #8b8b8b);font-size:var(--font-size-caption, 11px);margin:var(--space-1, 4px) 0">dice world \u00b7 roll on the world wand \u00b7 Esc to come back to the Slab</div>' +
+                '<div class="rb2-dice-landed"></div>' +
+                '<div class="rb2-tray-host"></div></div>';
+        }
+        if (!trayDocked) dockCardTray(pane.querySelector('.rb2-tray-host'));
+        renderDiceLanded(pane);
+    }
+    // What the last roll landed on — every settled die's face, what it means,
+    // and its doors (enter · smash · …) as buttons. Same handlers as the card.
+    function renderDiceLanded(pane) {
+        var box = pane && pane.querySelector('.rb2-dice-landed');
+        if (!box) return;
+        var dice = (window.DC && window.DC.dice) || [], rows = [];
+        dice.forEach(function (die) {
+            if (!die.settled || die.landedFace < 0 || !die.group || !die.group.visible) return;
+            var ld = die.landing && die.landing.face === die.landedFace ? die.landing : null;
+            var fi = window.DC.getFaceInfo ? window.DC.getFaceInfo(die, die.landedFace) : null;
+            var title = (ld && ld.title) || (fi && fi.onyx !== 'empty' && (fi.title || fi.onyx)) || ('face ' + (die.landedFace + 1));
+            var acts = ld && ld.actions && ld.actions.length ? ld : (window.DC.hoverActionsForFace ? window.DC.hoverActionsForFace(fi, die) : null);
+            rows.push({ die: die, name: die.cube ? (die.cube.title || die.cube.onyx) : (die.solid && die.solid.solid) || 'die',
+                        title: title, sub: (ld && ld.subtitle) || '', acts: acts });
+        });
+        if (!rows.length) { box.innerHTML = ''; return; }
+        var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+        box.innerHTML = rows.map(function (r, i) {
+            var btns = (r.acts && r.acts.actions || []).map(function (a) {
+                return '<button class="rb2-dice-act" data-i="' + i + '" data-k="' + esc(a.key) + '">' + esc(a.label) + '</button>';
+            }).join('');
+            return '<div class="rb2-dice-row"><div class="rb2-dice-die">' + esc(r.name) + ' \u00b7 face ' + (r.die.landedFace + 1) + '</div>' +
+                '<div class="rb2-dice-title">' + esc(r.title) + '</div>' +
+                (r.sub ? '<div class="rb2-dice-sub">' + esc(r.sub).replace(/\n/g, '<br>') + '</div>' : '') +
+                (btns ? '<div class="rb2-dice-acts">' + btns + '</div>' : '') + '</div>';
+        }).join('');
+        box.querySelectorAll('.rb2-dice-act').forEach(function (b) {
+            b.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var r = rows[+b.getAttribute('data-i')], h = r && r.acts && r.acts.handlers && r.acts.handlers[b.getAttribute('data-k')];
+                if (!h) return;
+                if (window.DC.hideLandedCard) window.DC.hideLandedCard(r.die);
+                h();
+            });
+        });
+    }
+    var diceLandedTimer = 0, diceMylarAutoAt = 0;
+    function refreshDiceLanded(e) {
+        if (!diceWorldOpen) return;
+        clearTimeout(diceLandedTimer);
+        diceLandedTimer = setTimeout(function () {
+            // A roll's result shows in the Mylar — open it (once per roll) if only the keys are out.
+            if (e && e.type === 'dc-landing' && current !== 'mylar' && current !== 'mylar_input' && current !== 'mylar_solo' &&
+                Date.now() - diceMylarAutoAt > 5000) {
+                diceMylarAutoAt = Date.now();
+                transitionTo('mylar');
+                var dp = document.querySelector('#rb2 .rb2-pane-mylar');
+                if (dp) renderDiceMylar(dp);
+                return;
+            }
+            renderDiceLanded(document.querySelector('#rb2 .rb2-pane-mylar'));
+        }, 120);
+    }
+    window.addEventListener('dc-landing', refreshDiceLanded);
+    window.addEventListener('dice-landed', refreshDiceLanded);
+    // A die's address between the Slab and the dice world: what it is, by name.
+    function slabDieKey(die) {
+        var cb = die.cube || {};
+        return [cb.subuRole || '', cb.onyx || '', cb.title || '', (die.solid && die.solid.solid) || ''].join('|');
+    }
+    // The dice world loads quietly once the Slab has focus — paused, unseen —
+    // so the Slab can carry its opening dice. cb(…) once the set has settled.
+    var slabPreloading = false;
+    function preloadSlabDice(cb) {
+        if (typeof window.loadDiceWorld !== 'function' || slabPreloading) return;
+        slabPreloading = true;
+        window.loadDiceWorld(function () {
+            if (!diceWorldOpen && window.DC && window.DC.pause) window.DC.pause();
+            waitDiceStable(function () { if (!diceWorldOpen && window.DC && window.DC.pause) window.DC.pause(); cb(); });
+        });
+    }
+    // The opening set arrives in parts (some dice wait on solids) — wait until
+    // the count holds still.
+    function waitDiceStable(cb) {
+        var last = -1, still = 0, tries = 0;
+        (function poll() {
+            var DCx = window.DC, n = (DCx && DCx.dice) ? DCx.dice.length : 0;
+            if (n > 0 && n === last) still++; else still = 0;
+            last = n;
+            if (still >= 3 || tries++ > 80) return cb();
+            setTimeout(poll, 250);
+        })();
+    }
+    // Inside the dice world, go into the die the Slab named: its whole-die
+    // door when it has one (Grimoire, segments, decks), else its top face's.
+    function enterDieInWorld(key) {
+        var DCx = window.DC; if (!DCx) return;
+        function go() {
+            var die = (DCx.dice || []).filter(function (d) { return slabDieKey(d) === key; })[0];
+            if (!die) { if (typeof logEvent === 'function') logEvent('that die isn\u2019t in the dice world now'); return; }
+            var face = die.landedFace >= 0 ? die.landedFace : DCx.getTopFace(die);
+            window.dispatchEvent(new CustomEvent('dice-landed', { detail: {
+                solid: die.solid && die.solid.solid, face: face, faces: die.solid && die.solid.faces,
+                sacredFace: DCx.getBottomFace ? DCx.getBottomFace(die) : face,
+                cube: die.cube ? die.cube.onyx : null, isScaleCube: die.isScaleCube, die: die } }));
+            setTimeout(function () {
+                var h = (die.landing && die.landing.face === face && die.landing.handlers) || {};
+                var fn = h.enterDie || h.enter;
+                if (DCx.hideLandedCard) DCx.hideLandedCard(die);
+                if (fn) fn();
+                if (typeof logEvent === 'function') logEvent('\u25b6 enter \u00b7 ' + ((die.cube && (die.cube.title || die.cube.onyx)) || 'die'));
+            }, 60);
+        }
+        if (DCx.phase !== 'home' && DCx.enterHomePhase) { DCx.enterHomePhase(); waitDiceStable(go); } else go();
+    }
+    function enterDiceWorld(opts) {
+        if (diceWorldOpen) return;
+        var dieKey = opts && opts.die;
+        if (!dieKey) { if (typeof logEvent === 'function') logEvent('the dice world opens from a die on the Slab \u2014 click one'); return; }
+        if (typeof window.loadDiceWorld !== 'function') {
+            if (typeof logEvent === 'function') logEvent('the dice world opens from a Being page');
+            return;
+        }
+        diceWorldOpen = true;
+        document.documentElement.classList.add('rb2-dice-open');   // planchette + blip step aside
+        // The dice world is driven by the scene wands (views | camera | world) —
+        // whatever set was up goes back on exit.
+        if (currentLayer !== 'scene') {
+            diceWandSaved = { layer: currentLayer, faces: columnFace.slice() };
+            columnFace = []; currentLayer = 'scene';
+            applyLayer('scene', true);
+            document.dispatchEvent(new CustomEvent('rb2-layer-changed'));
+        }
+        if (current === 'compressed') transitionTo('morganite');
+        if (typeof logEvent === 'function') logEvent('\u25b6 enter \u00b7 the Slab opens into the dice world \u2014 Esc to come back');
+        // The totem up? Dive into the Slab while the dice world loads; it
+        // shows once both are done (whichever finishes last).
+        var dived = !(worldTotem && worldTotem.dive && worldTotem.container && worldTotem.container.isConnected), loaded = false;
+        function arrive() {
+            if (!dived || !loaded || !diceWorldOpen) return;
+            showDiceWorld();
+            // The totem steps aside once the dice world has faded in over it.
+            setTimeout(function () { if (diceWorldOpen && worldTotem && worldTotem.pause) worldTotem.pause(); }, 520);
+        }
+        if (!dived) worldTotem.dive(function () { dived = true; arrive(); });
+        window.loadDiceWorld(function () { loaded = true; arrive(); });
+        function showDiceWorld() {
+            var wc = document.getElementById('world-canvas');
+            if (!wc) return;
+            // On Being pages the canvas lives inside a container with its own
+            // stacking context, where no z-index can lift it over the page — so
+            // it rides on <body> while open and goes home on exit.
+            if (wc.parentNode !== document.body) {
+                wc.__rb2Home = { parent: wc.parentNode, next: wc.nextSibling };
+                document.body.appendChild(wc);
+            }
+            // Being pages keep #world-canvas as an invisible, click-through
+            // placeholder (opacity 0, pointer-events none) — the dice world needs
+            // it seen and touchable while open; the inline style is restored on exit.
+            if (wc.__rb2Style == null) wc.__rb2Style = wc.getAttribute('style') || '';
+            wc.style.display = 'block';
+            wc.style.transition = 'opacity .45s ease-out';
+            wc.style.opacity = '0';
+            requestAnimationFrame(function () { requestAnimationFrame(function () { wc.style.opacity = '1'; }); });
+            wc.classList.add('dc-world-open');     // the dice chips' keys and door cards come alive
+            wc.style.pointerEvents = 'auto';
+            wc.style.zIndex = '99000';            // over the page …
+            var rbOn = document.getElementById('rb2');  // … and the Runeboard stays over it
+            if (rbOn) { if (rbOn.__rb2Z == null) rbOn.__rb2Z = rbOn.style.zIndex || ''; rbOn.style.zIndex = '99500'; }
+            // The dice world's own overlays (HUD, cards, panels) ride the popover
+            // layers — lift those layers with it while it's open.
+            document.documentElement.style.setProperty('--z-popover', '99050');
+            document.documentElement.style.setProperty('--z-sticky', '99020');
+            if (window.DC && window.DC.resume) window.DC.resume();
+            if (!diceCamHome && window.DC && window.DC.camera && window.DC.controls)
+                diceCamHome = { pos: window.DC.camera.position.clone(), target: window.DC.controls.target.clone() };
+            window.dispatchEvent(new Event('resize'));
+            var dp = document.querySelector('#rb2 .rb2-pane-mylar');
+            if (dp) renderDiceMylar(dp);
+            if (barFx) barFx.announce('DICE WORLD', swatch('terminal-cursor')); else updateRb2Bar();
+            enterDieInWorld(dieKey);
+        }
+    }
+    function exitDiceWorld() {
+        if (!diceWorldOpen) return;
+        diceWorldOpen = false;
+        document.documentElement.classList.remove('rb2-dice-open');
+        if (window.DC && window.DC.phase !== 'home' && window.DC.enterHomePhase) { try { window.DC.enterHomePhase(); } catch (e) {} }
+        if (diceWandSaved && currentLayer === 'scene') {
+            columnFace = diceWandSaved.faces; currentLayer = diceWandSaved.layer;
+            applyLayer(currentLayer, true);
+            document.dispatchEvent(new CustomEvent('rb2-layer-changed'));
+        }
+        diceWandSaved = null;
+        if (window.DC && window.DC.pause) window.DC.pause();
+        if (window.DC && window.DC.hideAllCards) { try { window.DC.hideAllCards(); } catch (e) {} }
+        var wc = document.getElementById('world-canvas');
+        if (wc) {
+            wc.classList.remove('dc-world-open');
+            if (wc.__rb2Style != null) { wc.setAttribute('style', wc.__rb2Style); wc.__rb2Style = null; }
+            wc.style.zIndex = '0'; wc.style.display = 'none';
+            var home = wc.__rb2Home;
+            if (home && home.parent && home.parent.isConnected) {
+                home.parent.insertBefore(wc, home.next && home.next.parentNode === home.parent ? home.next : null);
+            }
+            wc.__rb2Home = null;
+        }
+        var rbOff = document.getElementById('rb2');
+        if (rbOff && rbOff.__rb2Z != null) { rbOff.style.zIndex = rbOff.__rb2Z; rbOff.__rb2Z = null; }
+        document.documentElement.style.removeProperty('--z-popover');
+        document.documentElement.style.removeProperty('--z-sticky');
+        if (trayDocked) undockCardTray();
+        var cardTrayEl = findCardTray(); if (cardTrayEl) cardTrayEl.style.display = 'none';
+        var xp = document.querySelector('#rb2 .rb2-pane-mylar');
+        if (xp) renderMylarPane(xp, currentSubject, currentView);
+        if (worldTotem && worldTotem.surface) worldTotem.surface();
+        if (worldTotem && worldTotem.resume) worldTotem.resume();
+        if (barFx) barFx.announce(currentSubject.toUpperCase(), SUBJECT_DOT_COLORS[currentSubject] || swatch('terminal-cursor')); else updateRb2Bar();
+        if (typeof logEvent === 'function') logEvent('\u25c0 back out to the totem');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !diceWorldOpen) return;
+        var DCx = window.DC, busy = false;
+        if (DCx && DCx.landedCards && DCx.landedCards.length) busy = true;
+        if (DCx && DCx.dice) DCx.dice.forEach(function (d) { if (d.activeWisp && d.activeWisp.state === 'anchored') busy = true; });
+        if (busy) return;              // let the dice world close its card first
+        exitDiceWorld(); e.preventDefault(); e.stopPropagation();
+    }, true);
+    window.rb2DiceWorld = { enter: enterDiceWorld, exit: exitDiceWorld, isOpen: function () { return diceWorldOpen; },
+        focusSlab: function () { setSubject('slab'); updateRb2Bar(); },
+        slabDieAt: function (i) { return worldTotem && worldTotem.slabDieAt ? worldTotem.slabDieAt(i) : null; },
+        state: function () { var w = worldTotem; return { totem: !!w, focus: w && w.focus, slabDice: w && w.slabDice ? w.slabDice() : 0, raf: w && w.raf, diving: !!(w && w.diving && w.diving()),
+            opacity: w && w.container.style.opacity, shown: !!(document.getElementById('world-canvas') || {}).classList && document.getElementById('world-canvas').classList.contains('dc-world-open') }; } };
+
+    // ── enter · roll · smash — one grammar for every chamber (dib-013, dwc-010) ──
+    //   enter = go into what you're on · roll = a chance pick from it ·
+    //   smash = break it into its parts.
+    // Inside the dice world the verbs are the dice world's own (doors, rolls,
+    // smashes on the landed dice). Each chamber reads them in its own terms;
+    // anything without a meaning yet says so instead of doing nothing.
+    function pickRandom(list) { return list && list.length ? list[Math.floor(Math.random() * list.length)] : null; }
+    function diceKey(code) { window.dispatchEvent(new KeyboardEvent('keydown', { code: code, key: code === 'Space' ? ' ' : code, bubbles: true })); }
+    function diceLanded(handler) {
+        var lcs = (window.DC && window.DC.landedCards) || [];
+        for (var i = 0; i < lcs.length; i++) {
+            var h = lcs[i].actionHandlers || {};
+            if (handler === 'enter' && (h.enter || lcs[i].enterFn)) {
+                var fn = h.enter || lcs[i].enterFn;
+                if (window.DC.hideLandedCard) window.DC.hideLandedCard(lcs[i].die);
+                fn(); return true;
+            }
+            if (handler === 'smash' && h.smash) {
+                if (window.DC.hideLandedCard) window.DC.hideLandedCard(lcs[i].die);
+                h.smash(); return true;
+            }
+        }
+        return false;
+    }
+    var JOURNEY_LENS_ORDER = ['Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon', 'Day'];
+    function worldVerb(verb) {
+        var say = function (m) { if (typeof logEvent === 'function') logEvent(verb + ' \u00b7 ' + m); };
+        if (diceWorldOpen) {
+            if (verb === 'roll') { diceKey('Space'); return say('the dice'); }
+            if (verb === 'enter') { if (!diceLanded('enter')) say('roll first \u2014 a landed die offers its door'); return; }
+            if (verb === 'smash') { if (!diceLanded('smash')) say('nothing landed to smash'); return; }
+        }
+        var s = currentSubject;
+        if (s === 'slab') {
+            // The Slab's dice are the doors: roll = a chance pick among them.
+            if (verb === 'roll') {
+                var DCr = window.DC, pool = (DCr && DCr.dice) ? DCr.dice.filter(function (d) { return d.mesh; }) : [];
+                if (!pool.length) return say('the Slab\u2019s dice are still arriving');
+                var pick = pickRandom(pool);
+                say((pick.cube && (pick.cube.title || pick.cube.onyx)) || 'a die');
+                return enterDiceWorld({ die: slabDieKey(pick) });
+            }
+            return say('click a die on the Slab to go into it');
+        }
+        if (s === 'subuglass' || s === 'pulse') {
+            var j = (typeof subuJourney === 'function') ? subuJourney() : null;
+            var today = (j && j.day) || sacredDay();
+            if (verb === 'enter') return openDayInPlace(today);
+            if (verb === 'roll') return openDayInPlace(1 + Math.floor(Math.random() * today));
+            if (verb === 'smash') {   // one cycle finer — the period breaks into its parts
+                var cur = subuLens.cycle, i = JOURNEY_LENS_ORDER.indexOf(cur);
+                var next = JOURNEY_LENS_ORDER[Math.min(JOURNEY_LENS_ORDER.length - 1, i < 0 ? 5 : i + 1)];
+                if (s === 'pulse') setSubject('subuglass');
+                subuLens.cycle = next;
+                try { localStorage.setItem('rb2.subuCycle', next); } catch (e) {}
+                rerenderIfActive('subuglass');
+                return say(cur + ' \u2192 ' + next);
+            }
+        }
+        if (s === 'spiral' || s === 'forge' || s === 'grimoire') {
+            if (verb === 'enter') {
+                if (focusedThing && focusedThing.document_id) return openThingInPlace(focusedThing.document_id);
+                return say('focus a piece first (click it)');
+            }
+            if (verb === 'roll') {
+                var fetcher = s === 'spiral' ? fetchSpiralGaps : (s === 'forge' ? fetchForgeSpiralData : fetchGrimoireSpiralData);
+                return fetcher().then(function (data) {
+                    var ids = [];
+                    if (data && data.segs) Object.keys(data.segs).forEach(function (k) {
+                        (data.segs[k] || []).forEach(function (g) { if (g.doc && (s !== 'spiral' || !g.done)) ids.push(g.doc); });
+                    });
+                    var id = pickRandom(ids);
+                    if (id) openThingInPlace(id); else say('nothing to pick');
+                });
+            }
+            if (verb === 'smash') { sceneSetView('text'); return say('its parts, as text'); }
+        }
+        if (s === 'hexcube') {
+            if (verb === 'enter') { if (typeof hcDrillInto === 'function') { hcEnsure(); hcDrillInto(0, 0); paintElemental(); } return; }
+            if (verb === 'roll') { if (typeof hcDrillInto === 'function') { hcEnsure(); hcDrillInto(Math.floor(Math.random() * 3) - 1, Math.floor(Math.random() * 3) - 1); paintElemental(); } return; }
+        }
+        say('no meaning here yet');
+    }
+    // The dice world's camera on the camera wand: orbit, tilt, zoom, reset.
+    var diceCamHome = null;
+    function diceOrbit(dTheta, dPhi, zoomK) {
+        var DCx = window.DC; if (!DCx || !DCx.camera || !DCx.controls) return;
+        var c = DCx.controls, cam = DCx.camera, n = 16, i = 0;
+        (function step() {
+            if (i++ >= n) return;
+            var off = cam.position.clone().sub(c.target);
+            var sph = new THREE.Spherical().setFromVector3(off);
+            sph.theta += (dTheta || 0) / n;
+            sph.phi = Math.max(0.15, Math.min(c.maxPolarAngle || 1.5, sph.phi + (dPhi || 0) / n));
+            if (zoomK) sph.radius = Math.max(c.minDistance || 1, Math.min(c.maxDistance || 60, sph.radius * Math.pow(zoomK, 1 / n)));
+            cam.position.copy(c.target).add(new THREE.Vector3().setFromSpherical(sph));
+            c.update();
+            requestAnimationFrame(step);
+        })();
+    }
+    function diceCamReset() {
+        var DCx = window.DC; if (!DCx || !DCx.camera || !DCx.controls || !diceCamHome) return;
+        DCx.camera.position.copy(diceCamHome.pos); DCx.controls.target.copy(diceCamHome.target); DCx.controls.update();
+    }
+
+    function openDayInPlace(day) {
+        focusedThing = null; focusedGemsWant = null;
+        slabTermCmd = '\u25b3 day ' + day;
+        if (typeof logEvent === 'function') logEvent('\u25b6 ' + slabTermCmd);
+        if (current !== 'mylar' && current !== 'mylar_input') transitionTo('mylar');
+        setSubject('slab');
+        currentView = 'text';
+        updateRb2Bar();
+        var pane = document.querySelector('#rb2 .rb2-pane-mylar');
+        if (pane) renderMylarPane(pane, 'slab', 'text');
     }
 
     // ── Hover sync — one hovered identity across every live lens ──────
@@ -4379,6 +4829,10 @@ var RuneboardII = (function () {
     function tipInfoFor(obj) {
         var o = obj;
         while (o) {
+            if (o.userData && o.userData.journeyRef && pickBest.point) {
+                var jh = journeyHit(o, pickBest.point);
+                if (jh) return journeyDayTip(jh);
+            }
             if (o.userData && o.userData.tip) return o.userData.tip;
             if (o.userData && o.userData.ringName) return { title: o.userData.ringName, sub: 'ring' };
             o = o.parent;
@@ -4394,6 +4848,16 @@ var RuneboardII = (function () {
             slab: ['The Slab', 'tray — dice rest here']
         };
         if (NAMES[n]) return { title: NAMES[n][0], sub: NAMES[n][1] };
+        // A bake's unnamed parts (Blender/Houdini defaults: 'Cylinder',
+        // 'Cylinder_1', 'Cube.002' …) are the chamber's own vessel — name the
+        // chamber, the same name a click already gives (Day 00561).
+        if (/^(cylinder|cube|plane|circle|mesh|torus|sphere|object|disc|ring)([._ ]?\d+)*$/i.test(n) || !n) {
+            var co = obj, ck = null;
+            while (co && !ck) { ck = co.userData && co.userData.subjectKey; co = co.parent; }
+            ck = ck || currentSubject;
+            var cdef = (typeof PUCK_DEFS !== 'undefined' && PUCK_DEFS[ck]) || null;
+            if (cdef) return { title: cdef.label || ck, sub: 'chamber vessel' };
+        }
         // Baked vessel's OWN track node — hit when no live overlay arc
         // covers this exact point (thin/empty subtrees leave gaps in the
         // ring-tree overlay). This is the static Houdini bake's internal
@@ -4479,8 +4943,19 @@ var RuneboardII = (function () {
                 document.querySelectorAll('.rb2-ck[data-ca="' + a + '"]').forEach(function (el) { el.classList.add('rb2-ck-selected'); });
             });
         }
-        function show(info, isPin) {
+        // A mesh that stands for a Thing (gap die, segment band, ring arc —
+        // userData.doc) belongs to that Thing's own spaces, not the Runeboard
+        // title (Day 00561, Hex): hover only highlights it, click opens it in
+        // the Thing / GEMS lenses exactly like a feed card. Calendar meshes
+        // (day gems, cycle tracks, today) are not Things and keep the bar.
+        function docOf(obj) {
+            var o = obj;
+            while (o) { if (o.userData && o.userData.doc) return o.userData.doc; o = o.parent; }
+            return null;
+        }
+        function show(info, isPin, obj) {
             if (!state.container || !state.container.isConnected) return;
+            if (obj && docOf(obj)) { setBarHint(null, '', false); return; }
             setBarHint(info ? info.title : null, info ? info.sub : '', isPin);
         }
         function pick(e) {
@@ -4503,7 +4978,7 @@ var RuneboardII = (function () {
                 var ki = m ? tipInfoFor(m) : null;
                 HoverSync.set(ki ? ki.title : null, state);
             }
-            if (!pinned) show(m ? tipInfoFor(m) : null, false);
+            if (!pinned) show(m ? tipInfoFor(m) : null, false, m);
         });
         // Inbound sync — another lens hovered something; light our twin.
         var synced = null;
@@ -4512,13 +4987,13 @@ var RuneboardII = (function () {
             if (!state.container || !state.container.isConnected) return;
             if (synced && synced !== hovered && synced !== pinned) setHighlight(synced, false);
             synced = null;
-            if (!k) { if (!pinned) show(hovered ? tipInfoFor(hovered) : null, false); return; }
+            if (!k) { if (!pinned) show(hovered ? tipInfoFor(hovered) : null, false, hovered); return; }
             state.scene.traverse(function (o) {
                 if (synced || !o.isMesh) return;
                 var i = tipInfoFor(o);
                 if (i && i.title === k) synced = o;
             });
-            if (synced) { setHighlight(synced, true); if (!pinned) show(tipInfoFor(synced), false); }
+            if (synced) { setHighlight(synced, true); if (!pinned) show(tipInfoFor(synced), false, synced); }
         });
         dom.addEventListener('click', function (e) {
             if (moved > 6) return;   // drag, not a pick
@@ -4529,7 +5004,12 @@ var RuneboardII = (function () {
                 setHighlight(pinned, true);
                 setWireframe(pinned, true);
                 pulseAnchor(pinned, true);
-                show(tipInfoFor(pinned), true);
+                var pinDoc = docOf(pinned);
+                if (pinDoc) { openThingInPlace(pinDoc); return; }
+                var pinDay = journeyHit(pinned, pickBest.point);
+                if (pinDay) { openDayInPlace(pinDay.day); return; }
+                if (pinned.userData.day) { openDayInPlace(pinned.userData.day); return; }
+                show(tipInfoFor(pinned), true, pinned);
                 // Bring the color wand forward if a selected mesh actually
                 // has an anchor to show and we're not already looking at it
                 // — the whole point of the click-to-select is discovery, so
@@ -4540,7 +5020,7 @@ var RuneboardII = (function () {
                 }
             } else {
                 pulseAnchor(null, false);
-                show(hovered ? tipInfoFor(hovered) : null, false);
+                show(hovered ? tipInfoFor(hovered) : null, false, hovered);
             }
         });
     }
@@ -4574,15 +5054,16 @@ var RuneboardII = (function () {
             // SubuGlass's own division is a full tank — under its baked GLB
             // twin that reads as a double render. Instead the slab nests IN
             // the tank's hole, scaled to fit through it.
-            var puckSubject = (subject === 'subuglass' || subject === 'spiral' || subject === 'grimoire' || subject === 'hexcube') ? 'slab' : subject;
+            var puckSubject = (subject === 'subuglass' || subject === 'grimoire' || subject === 'hexcube') ? 'slab' : subject;
             var puck = (typeof buildDivisionGroup === 'function')
                 ? buildDivisionGroup(puckSubject, PUCK_DEFS[puckSubject] || PUCK_DEFS.slab) : null;
             if (puck) {
                 if (subject === 'subuglass' || subject === 'grimoire' || subject === 'hexcube') { puck.scale.setScalar(0.7); PUCK_TOP = 0.02; }
-                if (subject === 'spiral') { puck.scale.setScalar(0.6); PUCK_TOP = 0.02; }
                 scene.add(puck);
             }
-            cam.position.set(0, 1.1, 3.2);
+            // Column chambers stand taller — start the camera further back.
+            if (subject === 'forge' || subject === 'pulse' || subject === 'spiral') cam.position.set(0, 1.5, 4.6);
+            else cam.position.set(0, 1.1, 3.2);
             controls.target.set(0, 0.5, 0);
             threedState = { container: container, renderer: renderer, camera: cam, scene: scene, controls: controls, raf: null, glbSubject: subject };
             applyLensCamera(threedState, !!glbFlat);
@@ -4652,9 +5133,7 @@ var RuneboardII = (function () {
                         // spiral's container). Hydrate directly onto the
                         // puck, already stably mounted via scene.add(puck)
                         // above, so there's no race to lose this time.
-                        if (subject === 'spiral' && puck) hydrateSpiralDice(puck, true);
                         if (subject === 'grimoire' && puck) hydrateSpiralDice(puck, true, fetchGrimoireSpiralData);
-                        if (subject === 'pulse' && puck) hydrateTimeSpiralDice(puck, true, fetchPulseTimeSpiralData);
                         // Docked pane has no procedural fallback for
                         // subuglass at all otherwise (unlike buildDivisionGroup's
                         // own 'subuglass' case, used by the fullscreen totem's
@@ -4662,7 +5141,6 @@ var RuneboardII = (function () {
                         // nothing added here, genuinely blank on any instance
                         // without the real bake (Vacuum, Atomize).
                         if (subject === 'subuglass' && puck) hydrateJourneyStack(puck, true, false, true);
-                        if (subject === 'forge' && puck) hydrateSpiralDice(puck, true, fetchForgeSpiralData);
                     })
                     .catch(fail);
             } else {
@@ -4984,9 +5462,12 @@ var RuneboardII = (function () {
         // enforced flat — so switching lenses is a continuous camera
         // move, never a rebuild.
         var camera = new THREE.PerspectiveCamera(flat ? 16 : 34, W / H, 0.1, 100);
+        // Column chambers (Day 00561) stand tall — aim at the column's middle.
+        var tallCol = (subjectKey === 'forge' || subjectKey === 'pulse' || subjectKey === 'spiral');
         if (flat) camera.position.set(0, 9.5, 0.9);
+        else if (tallCol) camera.position.set(0, 2.0, 4.9);
         else camera.position.set(0, 1.6, 4.2);
-        camera.lookAt(0, 0, 0);
+        camera.lookAt(0, tallCol && !flat ? 0.4 : 0, 0);
 
         // Division geometry — the single artifact, alone in its space.
         var puck = buildDivisionGroup(subjectKey || 'portal', def);
@@ -4996,9 +5477,9 @@ var RuneboardII = (function () {
         // progress-arc (removed above in case 'pulse') with per-instance
         // ticked rings for all six bodies, at the exact same radii the
         // old rings used. CLI→command→json→math→3D, built tonight.
-        if (subjectKey === 'pulse' && window.Cosmoscale) {
-            window.Cosmoscale.buildAllPulseCyclesTotem(THREE, puck);
-        }
+        // (Day 00561: the Pulse column — buildDivisionGroup 'pulse' — carries
+        // every cycle's instances now; Cosmoscale's ticked rings would draw a
+        // second Pulse over it.)
 
         // Inner core glow — flat disc, visible through washer holes
         var coreGeom = new THREE.CylinderGeometry(0.45, 0.45, 0.004, 48);
@@ -5228,26 +5709,87 @@ var RuneboardII = (function () {
     }
 
     // ── Subu glob census — the one source of glob truth ────────────────
-    // Megas of 365 over the 10,000 days, the live mega cracked open into
-    // past / today / future, plus the 145-subu remainder. Shared by the
-    // procedural washer AND the baked-GLB overlay so the lenses can't drift.
-    function subuGlobCensus() {
-        var DAY = sacredDay(), SPAN = 10000, MEGA = 365;
-        var globs = [];
-        var nMega = Math.floor(SPAN / MEGA);
-        var liveMega = Math.floor((DAY - 1) / MEGA);
-        for (var mi = 0; mi < nMega; mi++) {
-            var m0 = mi * MEGA + 1, m1 = (mi + 1) * MEGA;
-            if (mi === liveMega) {
-                if (DAY - m0 > 0) globs.push({ n: DAY - m0, kind: 'past' });
-                globs.push({ n: 1, kind: 'today' });
-                if (m1 - DAY > 0) globs.push({ n: m1 - DAY, kind: 'future' });
-            } else {
-                globs.push({ n: MEGA, kind: mi < liveMega ? 'past' : 'future' });
-            }
+    // The glass shows ONE calendar (the DAW's selected journey) cut by ONE
+    // cycle (the lens): ☽ Moon → a gem per lunation, ☿ Mercury → per 88 d,
+    // ♄ Saturn → one, ☉ → every day a subu. The live cycle is cracked open
+    // into past / today / future. Journey + cycles come from Portal
+    // (/api/pulse/journeys — journeys and cycles are Things, mig 017); until
+    // it answers, the built-in calendar and a 29.5-day Moon stand in.
+    // Shared by the procedural washer AND the baked-GLB overlay so the
+    // lenses can't drift. (Day 00561: was megas of 365 — ~28 gems — and the
+    // overlay read stale GEMS dice frozen on the world Thing, 6 gems.)
+    var SUBU_CYCLE_GLYPHS = { '☽': 'Moon', '☿': 'Mercury', '♀': 'Venus', '♂': 'Mars', '♃': 'Jupiter', '♄': 'Saturn', '☉': 'Day', '♁': 'Year', '⊕': 'Year' };
+    // Every planet glyph on any SubuGlass wand belongs to the lens — never to
+    // navigation (Day 00561: on the subu layer the planet wand fell through to
+    // the transport handlers). Uranus outlasts the journey: noted, not a lens.
+    var SUBU_PLANET_GLYPHS = '☉☽☿♀♁⊕♂♃♄⛢';
+    var subuLens = (function () {
+        var st = { cycle: 'Moon' };
+        try { var s = localStorage.getItem('rb2.subuCycle'); if (s) st.cycle = s; } catch (e) {}
+        var q = new URLSearchParams(location.search).get('cycle');
+        if (q) st.cycle = q.charAt(0).toUpperCase() + q.slice(1).toLowerCase();
+        return st;
+    })();
+    var subuJourneys = null;            // /api/pulse/journeys, once loaded
+    function subuJourney() {
+        if (!subuJourneys || !subuJourneys.length) return null;
+        var sel = (typeof journeyDaw !== 'undefined' && journeyDaw) ? journeyDaw.sel : 0;
+        return subuJourneys[sel] || subuJourneys.filter(function (j) { return j.primary; })[0] || subuJourneys[0];
+    }
+    function subuLoadJourneys() {
+        if (subuJourneys) return;
+        fetchJourneyStack().then(function (all) {
+            subuJourneys = all || [];
+            if (subuJourneys.length) rerenderIfActive('subuglass');
+        });
+    }
+    // Cycles layer on SubuGlass: a planet key picks the lens. True if handled.
+    function subuCycleKey(glyph) {
+        if (!glyph || SUBU_PLANET_GLYPHS.indexOf(glyph) < 0) return false;
+        var name = SUBU_CYCLE_GLYPHS[glyph];
+        if (!name) {
+            if (typeof logEvent === 'function') logEvent('subu · ' + glyph + ' outlasts this journey — no lens');
+            return true;
         }
-        if (SPAN - nMega * MEGA > 0) {
-            globs.push({ n: SPAN - nMega * MEGA, kind: liveMega >= nMega ? 'past' : 'future' });
+        var j = subuJourney();
+        if (name !== 'Day' && name !== 'Year' && j && j.cycles && !j.cycles.some(function (c) { return c.name === name; })) {
+            if (typeof logEvent === 'function') logEvent('subu · no ' + name + ' cycle on ' + j.name);
+            return true;
+        }
+        subuLens.cycle = name;
+        try { localStorage.setItem('rb2.subuCycle', name); } catch (e) {}
+        if (typeof logEvent === 'function') logEvent('subu · lens ' + glyph + ' ' + name);
+        rerenderIfActive('subuglass');
+        return true;
+    }
+    function subuGlobCensus() {
+        subuLoadJourneys();
+        var j = subuJourney();
+        var DAY = (j && j.day != null) ? j.day : sacredDay();
+        var SPAN = (j && j.length) || window.HexJourney.length || 10000;
+        var name = subuLens.cycle, P = 1;
+        if (name === 'Year') {
+            P = 365.25;
+        } else if (name !== 'Day') {
+            var cy = null;
+            ((j && j.cycles) || []).forEach(function (c) { if (c.name === name) cy = c; });
+            if (!cy && j && j.cycles && j.cycles.length) { cy = j.cycles[0]; name = cy.name; }
+            P = cy ? cy.period : 29.5;
+            if (!cy) name = 'Moon';
+        }
+        var total = Math.ceil(SPAN / P);
+        var globs = [];
+        for (var k = 0; k < total; k++) {
+            var s0 = Math.floor(k * P) + 1, s1 = Math.min(SPAN, Math.floor((k + 1) * P));
+            if (s1 < s0) continue;
+            var n = s1 - s0 + 1, idx = k + 1;
+            if (DAY > s1) globs.push({ n: n, kind: 'past', idx: idx });
+            else if (DAY < s0) globs.push({ n: n, kind: 'future', idx: idx });
+            else {
+                if (DAY - s0 > 0) globs.push({ n: DAY - s0, kind: 'past', idx: idx, live: true });
+                globs.push({ n: 1, kind: 'today', idx: idx, live: true });
+                if (s1 - DAY > 0) globs.push({ n: s1 - DAY, kind: 'future', idx: idx, live: true });
+            }
         }
         var past = [], future = [], today = null;
         globs.forEach(function (g) {
@@ -5255,7 +5797,73 @@ var RuneboardII = (function () {
             else if (g.kind === 'past') past.push(g);
             else future.push(g);
         });
-        return { globs: globs, past: past, future: future, today: today, DAY: DAY, MEGA: MEGA };
+        return { globs: globs, past: past, future: future, today: today, DAY: DAY,
+                 MEGA: P, period: P, cycle: name, total: total, span: SPAN, journey: j ? j.name : null };
+    }
+    function subuGemTip(g, census) {
+        var unit = census.cycle === 'Day' ? 'day ' + g.idx : (census.cycle === 'Year' ? 'year ' : census.cycle + ' ') + g.idx + ' of ' + census.total;
+        return { title: unit + ' — ' + g.kind + (g.live ? ' (live)' : ''),
+                 sub: g.n + (g.n === 1 ? ' day' : ' days') + (census.journey ? ' · ' + census.journey : '') };
+    }
+    // Pack one half-tank of gems in time order: columns walk the arc, rows
+    // stack across the band, and the cell shrinks to fit any count — 1 gem
+    // for Saturn, 10,000 for days. t = radial fraction of the band, s = gem
+    // size as a fraction of the band width. midOverBand = mid-radius / band.
+    function packSubuArc(list, a0, a1, midOverBand, P) {
+        var n = list.length, out = [];
+        if (!n) return out;
+        var L = Math.abs(a1 - a0) * midOverBand;            // arc length in band widths
+        var rows = Math.max(1, Math.min(n, Math.round(1 / Math.sqrt(L / n))));
+        var cols = Math.ceil(n / rows);
+        var cell = Math.min(1 / rows, L / cols);
+        list.forEach(function (g, i) {
+            var col = Math.floor(i / rows), row = i % rows;
+            var frac = Math.max(0.15, Math.cbrt(Math.min(1, g.n / P)));   // a cracked live cycle is smaller
+            out.push({ g: g, a: a0 + (a1 - a0) * ((col + 0.5) / cols),
+                       t: 0.08 + 0.84 * ((row + 0.5) / rows),
+                       s: Math.min(0.083, cell * 0.42) * frac, i: i });
+        });
+        return out;
+    }
+    // Draw packed gems into `parent`. place(a, t) → Vector3 in the parent's
+    // frame; band = band width in that frame. Past a few hundred gems they go
+    // into one InstancedMesh per kind (10,000 Meshes would stall the frame).
+    function drawSubuGems(parent, packed, geo, MATS, band, place, census) {
+        if (!packed.length) return;
+        if (packed.length <= 400) {
+            packed.forEach(function (p) {
+                var gd = new THREE.Mesh(geo, MATS[p.g.kind]);
+                gd.userData.gem = true;
+                gd.userData.tip = subuGemTip(p.g, census);
+                gd.frustumCulled = false;
+                gd.renderOrder = 1;
+                gd.scale.setScalar(Math.max(band * 0.004, p.s * band));   // floor relative to the tank (the baked frame is ~0.02 units wide)
+                gd.position.copy(place(p.a, p.t));
+                gd.rotation.set(p.i * 0.7, p.i * 1.3, 0);
+                parent.add(gd);
+            });
+            return;
+        }
+        var byKind = {};
+        packed.forEach(function (p) { (byKind[p.g.kind] = byKind[p.g.kind] || []).push(p); });
+        Object.keys(byKind).forEach(function (kind) {
+            var list = byKind[kind];
+            var im = new THREE.InstancedMesh(geo, MATS[kind], list.length);
+            var m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3();
+            list.forEach(function (p, i) {
+                e.set(p.i * 0.7, p.i * 1.3, 0); q.setFromEuler(e);
+                var sc = Math.max(band * 0.003, p.s * band);
+                m.compose(place(p.a, p.t), q, v.set(sc, sc, sc));
+                im.setMatrixAt(i, m);
+            });
+            im.instanceMatrix.needsUpdate = true;
+            im.userData.gem = true;
+            im.userData.tip = { title: list.length + ' ' + (census.cycle === 'Day' ? 'days' : census.cycle + ' cycles') + ' — ' + kind,
+                                sub: (census.journey || 'journey') + ' · ' + census.total + ' in all' };
+            im.frustumCulled = false;
+            im.renderOrder = 1;
+            parent.add(im);
+        });
     }
     function subuGlobMats() {
         // Monochrome canon: kind reads as LIGHTNESS + finish, not hue —
@@ -5510,6 +6118,15 @@ var RuneboardII = (function () {
                 discs[0].m.renderOrder = 2;
             }
         }
+        // The tank IS SubuGlass's cylinder: it fades like the column walls —
+        // faint when focused, full glass otherwise (Day 00561).
+        tanks.forEach(function (tm) {
+            (Array.isArray(tm.material) ? tm.material : [tm.material]).forEach(function (mt) {
+                if (!mt) return;
+                if (mt.userData.o0 == null) mt.userData.o0 = mt.transparent ? mt.opacity : 1;
+                mt.userData.columnWall = true;
+            });
+        });
         var box = new THREE.Box3();
         (tanks.length ? tanks : [group]).forEach(function (m) { box.union(localBox(m)); });
         var c = box.getCenter(new THREE.Vector3());
@@ -5557,41 +6174,20 @@ var RuneboardII = (function () {
                 });
             })
             .catch(function () {});
-        // Tank gems: the world Thing's GEMS dice (topaz.past/present) — each
-        // die rendered as ITS platonic solid, resting mid-tank. Falls back to
-        // the day-census megas if the world carries no dice.
-        fetch('/api/things?sapphire=world&limit=50')
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (j) {
-                var w = null;
-                ((j && j.things) || []).forEach(function (t) {
-                    var g = t.gem_values || {};
-                    if ((g.morganite || g.onyx) === 'subuglass') w = g;
-                });
-                var tz = (w && w.topaz) || {};
-                var pastD = (tz.past && tz.past.dice) || [];
-                var presD = (tz.present && tz.present.dice) || [];
-                if (pastD.length || presD.length) {
-                    presD.forEach(function (face, i) {
-                        die(MATS.future, face, 0.12 + (Math.PI - 0.24) * ((i + 1) / (presD.length + 1)), 0.05, 0, i)
-                            .userData.tip = { title: 'd' + face + ' — present', sub: 'GEMS die · period capacity ' + presD.reduce(function (a, b) { return a * b; }, 1) + ' (n=' + (tz.present && tz.present.n || '?') + ')' };
-                    });
-                    pastD.forEach(function (face, i) {
-                        die(MATS.past, face, Math.PI + 0.12 + (Math.PI - 0.24) * ((i + 1) / (pastD.length + 1)), -0.05, 0, i)
-                            .userData.tip = { title: 'd' + face + ' — past', sub: 'GEMS die · period capacity ' + pastD.reduce(function (a, b) { return a * b; }, 1) + ' (n=' + (tz.past && tz.past.n || '?') + ')' };
-                    });
-                } else {
-                    census.future.forEach(function (g, i) {
-                        die(MATS.future, 12, 0.12 + (Math.PI - 0.24) * ((i + 0.5) / census.future.length), 0.05, 0, i)
-                            .userData.tip = { title: g.n + ' days — future', sub: 'mega subu' };
-                    });
-                    census.past.forEach(function (g, i) {
-                        die(MATS.past, 12, Math.PI + 0.12 + (Math.PI - 0.24) * ((i + 0.5) / census.past.length), -0.05, 0, i)
-                            .userData.tip = { title: g.n + ' days — past', sub: 'mega subu' };
-                    });
-                }
-            })
-            .catch(function () {});
+        // Tank gems: the selected journey cut by the lens cycle (shared
+        // census + packer with the procedural washer). Day 00561: these used
+        // to come from GEMS dice frozen on the world Thing (6 dice for
+        // 10,000 days, written once on Jul 23 and never updated).
+        var olGeo = new THREE.DodecahedronGeometry(1, 0);
+        function olArc(list, a0, a1, ys) {
+            var packed = packSubuArc(list, a0, a1, R_MID / (Ro - Ri), census.period);
+            drawSubuGems(host, packed, olGeo, MATS, (Ro - Ri) * 0.7, function (a, t) {
+                var rr = Ri + (Ro - Ri) * t;
+                return new THREE.Vector3(c.x + Math.cos(a) * rr, Y, c.z - (Math.sin(a) * rr + ys * S));
+            }, census);
+        }
+        olArc(census.future, 0.12, Math.PI - 0.12, 0.05);
+        olArc(census.past, Math.PI + 0.12, Math.PI * 2 - 0.12, -0.05);
     }
 
     // ── Grimoire rings — the rooted donut over the baked vessel ────────
@@ -5699,10 +6295,31 @@ var RuneboardII = (function () {
                 m.frustumCulled = false;
                 m.renderOrder = 1;
                 m.userData.ringName = node.name;
+                if (node.id) m.userData.doc = node.id;
                 m.userData.tip = { title: node.name, sub: 'depth ' + depth + ' · ' + (node.member_count || 0) + ' direct things' };
                 ringHost.add(m);
                 var children = kids[node.name] || [];
                 if (!children.length) return;
+                // dwc-009 (Day 00562): at the last band the tree is cut — say so.
+                // A bright cap rides the arc's outer edge and the tip counts the
+                // rings below it (cycle-safe: a same-Named child can recur).
+                if (depth + 1 >= BANDS) {
+                    var seen = {}, hidden = 0;
+                    (function count(n) {
+                        (kids[n.name] || []).forEach(function (c) {
+                            if (seen[c.name]) return;
+                            seen[c.name] = 1; hidden++; count(c);
+                        });
+                    })(node);
+                    m.userData.tip.sub += ' · ⋯ ' + hidden + ' deeper ring' + (hidden === 1 ? '' : 's') + ' not shown';
+                    var capMat = new THREE.MeshBasicMaterial({ color: HXC.num('grey-11', 0xffffff), transparent: true, opacity: 0.85 });
+                    var cap = new THREE.Mesh(bakeArcGeo(r1 + 0.03, r1 + 0.008, 0.12, -a1 + 0.008, -a0 - 0.008), capMat);
+                    cap.frustumCulled = false; cap.renderOrder = 1;
+                    cap.userData.ringName = node.name; cap.userData.tip = m.userData.tip;
+                    if (node.id) cap.userData.doc = node.id;
+                    ringHost.add(cap);
+                    return;
+                }
                 var total = 0;
                 children.forEach(function (c) { total += weight(c); });
                 var a = a0;
@@ -5772,6 +6389,8 @@ var RuneboardII = (function () {
                 // (depthWrite is off), which reads as overlap flicker.
                 var tankGlass = glassMat.clone();
                 tankGlass.side = THREE.FrontSide;
+                tankGlass.userData.o0 = tankGlass.opacity;
+                tankGlass.userData.columnWall = true;     // fades like the column walls (Day 00561)
                 add(washerGeo(R, r, H, Math.PI, Math.PI * 2), tankGlass).renderOrder = 2;
                 // Rim sits just PROUD of the glass (R + 0.008): at exactly R its
                 // outer wall was the same cylinder as the tank's, and the two
@@ -5792,22 +6411,14 @@ var RuneboardII = (function () {
                 // Tanks: past lives in the solid half, future in the glass
                 // half. Today floats in the middle — right over the hole,
                 // so it's on the slab the moment the slab comes.
+                // Gems: the selected journey cut by the lens cycle, packed
+                // in time order across each half (band r 0.55 → R 1.35).
                 function placeArc(list, a0, a1) {
-                    list.forEach(function (g, i) {
-                        var gd = new THREE.Mesh(sgGeo, GLOB_MATS[g.kind]);
-                        gd.userData.gem = true;
-                        gd.userData.tip = { title: g.n + ' days — ' + g.kind, sub: 'subu glob' };
-                        gd.frustumCulled = false;
-                        gd.renderOrder = 1;
-                        gd.scale.setScalar(Math.max(0.02, 0.066 * Math.cbrt(g.n / census.MEGA)));
-                        var ga = a0 + (a1 - a0) * ((i + 0.5) / list.length);
-                        // Two staggered rows — globs clear each other, no
-                        // overlap flicker in the glass.
-                        var gr = (i % 2 === 0) ? 0.625 : 0.755;
-                        gd.position.set(Math.cos(ga) * gr, 0.02, Math.sin(ga) * gr);
-                        gd.rotation.set(i * 0.7, i * 1.3, 0);
-                        grp.add(gd);
-                    });
+                    var packed = packSubuArc(list, a0, a1, (R + r) / 2 / (R - r), census.period);
+                    drawSubuGems(grp, packed, sgGeo, GLOB_MATS, R - r, function (a, t) {
+                        var rr = r + (R - r) * t;
+                        return new THREE.Vector3(Math.cos(a) * rr, 0.02, Math.sin(a) * rr);
+                    }, census);
                 }
                 placeArc(census.past, Math.PI + 0.12, Math.PI * 2 - 0.12);
                 placeArc(census.future, 0.12, Math.PI - 0.12);
@@ -5828,80 +6439,10 @@ var RuneboardII = (function () {
                 hydrateJourneyStack(grp, false);
             })(); break;
             case 'pulse': (function () {
-                // The heartbeat — current cycles as a donut chart. Six
-                // concentric rings (Moon innermost → Saturn outermost,
-                // solar-system order): dim glass track + a lit arc showing
-                // how far through its period today sits. The beating dome
-                // at the center is now.
-                add(new THREE.CylinderGeometry(R, R, 0.10, 80), [rimMat, glassMat, glassMat]);
-                // Monochrome canon: bodies read as LIGHTNESS — fastest
-                // (Moon) brightest, slowest (Saturn) darkest.
-                var CYCLES = [
-                    { name: 'Moon',    period: 29,    color: HXC.num('grey-10', 0xe1e1e1) },
-                    { name: 'Mercury', period: 88,    color: HXC.num('grey-9', 0xc3c3c3) },
-                    { name: 'Venus',   period: 225,   color: HXC.num('grey-8', 0xa7a7a7) },
-                    { name: 'Mars',    period: 687,   color: HXC.num('grey-7', 0x979797) },
-                    { name: 'Jupiter', period: 4333,  color: HXC.num('grey-6', 0x707070) },
-                    { name: 'Saturn',  period: 10000, color: HXC.num('grey-5', 0x565656) }
-                ];
-                if (!livePulse) refreshLivePulse();  // Portal-authoritative cycles
-                var day = (livePulse && livePulse.day != null) ? livePulse.day : sacredDay();
-                // CYCLES order (Moon…Saturn) matches △ pulse json's cycles[].
-                var pulseCycles = (livePulse && livePulse.cycles) || null;
-                // Progress-fill arc per body REPLACED (Day 425) by
-                // Cosmoscale's per-instance ticked rings (initPuck calls
-                // buildAllPulseCyclesTotem after this group is built) \u2014
-                // track rings stay as the physical base each tick-ring
-                // sits on; the old single smooth arcMat progress-fill is
-                // gone, not just hidden.
-                CYCLES.forEach(function (c, ci) {
-                    var r0 = 0.82 + ci * 0.0875, r1 = r0 + 0.0675;
-                    var track = add(washerGeo(r1, r0, 0.05, 0, Math.PI * 2), glassMat);
-                    track.position.y = 0.05;
-                    track.userData.tip = { title: c.name + ' track', sub: c.period + '-day cycle' };
-                });
-                // Cycles Dice: the COMPLETED cycles — one die per finished
-                // round, sized by its period. Smash one and it reveals its
-                // days, which are just subu. (The old inner glass ring +
-                // seat that held them are gone — the heart holds them now.)
-                var done = [];
-                CYCLES.forEach(function (c, ci) {
-                    var lc = pulseCycles ? pulseCycles[ci] : null;
-                    var k = lc ? lc.completed : Math.floor(day / c.period);
-                    for (var di = 0; di < k; di++) done.push(c);
-                });
-                var pgGeo = new THREE.DodecahedronGeometry(1, 0);
-                // Completed cycles FLOAT at the center of the chamber —
-                // the heart holds every finished round, the way the today
-                // subu floats over the SubuGlass hole. Phyllotaxis packing:
-                // rounds spiral out from the heart as they accumulate.
-                var roundNo = {};
-                done.forEach(function (c, i) {
-                    roundNo[c.name] = (roundNo[c.name] || 0) + 1;
-                    var dm = new THREE.MeshStandardMaterial({
-                        color: c.color, emissive: c.color, emissiveIntensity: 0.35,
-                        roughness: 0.35, metalness: 0.15
-                    });
-                    dm.userData.hxAnchor = 'ache.system';
-                    var d = new THREE.Mesh(pgGeo, dm);
-                    d.userData.tip = { title: c.name + ' round ' + roundNo[c.name], sub: 'completed cycle \u00b7 ' + c.period + ' days' };
-                    d.scale.setScalar(Math.min(0.085, 0.045 * Math.cbrt(c.period / 29)));
-                    var pa = i * 2.39996;
-                    var pr = 0.085 * Math.sqrt(i);
-                    d.position.set(Math.cos(pa) * pr, 0.18 + (i % 3) * 0.05, Math.sin(pa) * pr);
-                    d.rotation.set(i * 0.8, i * 1.1, 0);
-                    d.frustumCulled = false;
-                    grp.add(d);
-                });
-                // Ribbon proof-of-derived-source (Day 441): Pulse has no
-                // baked GLB, so it always renders here via buildDivisionGroup
-                // -- the mountGlb-path wiring added for this chamber never
-                // fires for 'pulse' (BAKED['pulse'] is falsy), same reason
-                // 'spiral' below calls hydrateSpiralDice directly instead of
-                // relying on the baked-template branch. Fire-and-forget, same
-                // pattern as case 'spiral' -- grp is already mounted by the
-                // time the async fetch resolves.
-                hydrateTimeSpiralDice(grp, false, fetchPulseTimeSpiralData);
+                // Day 00561 (Hex): a column — one loop per cycle (Moon at the
+                // floor → Saturn on top), each cut into its instances. Was a
+                // donut of six rings plus a time spiral.
+                hydratePulseColumn(grp, glassMat);
             })(); break;
             case 'hexcube': (function () {
                 // Rings only — the five levels as concentric washers in
@@ -5949,23 +6490,16 @@ var RuneboardII = (function () {
                 sBore.renderOrder = 2;
                 break;
             case 'forge': (function () {
-                // Infinity-pool washer — the channel holds the black
-                // sludge that Things are made of.
-                add(washerGeo(R, R - 0.08, 0.28, 0, Math.PI * 2));
-                add(washerGeo(r + 0.08, r, 0.28, 0, Math.PI * 2));
-                add(washerGeo(R - 0.06, r + 0.06, 0.05, 0, Math.PI * 2));
-                var sludge = new THREE.MeshStandardMaterial({ color: HXC.num('grey-1', 0x020202), metalness: 0.55, roughness: 0.12 });
-                var sl = add(washerGeo(R - 0.07, r + 0.07, 0.02, 0, Math.PI * 2), sludge);
-                sl.position.y = 0.085;
-                hydrateSpiralDice(grp, false, fetchForgeSpiralData);
+                // Day 00561 (Hex): Forge is a COLUMN — its Things stand
+                // inside a glass cylinder, one loop per level, levels
+                // stacked; the wall is as tall as the loops it holds. Was a
+                // washer with a spiral winding inward (hydrated twice).
+                hydrateForgeColumn(grp, glassMat);
             })(); break;
             case 'spiral':
-                // The spiral to the center — as a washer, space inside.
-                // Real data rides it: every gap is a die (subu container)
-                // seated on the ribbon — clear glass = open, filled = done.
-                // The ribbon itself is ghost glass: the lit dice strand IS
-                // The Spiral; the form is just its guide.
-                hydrateSpiralDice(grp);
+                // Day 00561 (Hex): a column — one loop per arc, its gaps
+                // inside the glass (was a ribbon winding to the centre).
+                hydrateSpiralColumn(grp, glassMat);
                 break;
             default:
                 add(new THREE.CylinderGeometry(R, R, 0.3, 80), [rimMat, glassMat, glassMat]);
@@ -6030,7 +6564,7 @@ var RuneboardII = (function () {
                 .then(function (j) {
                     if (!j) return acc;
                     acc = acc.concat(j.things || []);
-                    if (j.next_cursor && depth < 2 && (j.things || []).length) {
+                    if (j.next_cursor && depth < 14 && (j.things || []).length) {
                         return page(j.next_cursor, acc, depth + 1);
                     }
                     return acc;
@@ -6050,6 +6584,7 @@ var RuneboardII = (function () {
                         segName[segment] = (info && info.name) || segment;
                     }
                     segs[segment].push({
+                        doc: t.document_id || '',
                         onyx: gv.morganite || gv.onyx || '',
                         // 'done' status normalization matches the CLI
                         // (spiral.rs): done/closed/entombed all read as
@@ -6094,6 +6629,21 @@ var RuneboardII = (function () {
     // instead of one lumped synthetic die per ring. "Every public thing"
     // was the actual ask -- a single mass-weighted die per ring answered
     // "how much is in here" but not "show me each one."
+    // Map with a cap on how many promises run at once; results keep input order.
+    function poolMap(items, limit, fn) {
+        return new Promise(function (resolve) {
+            var out = new Array(items.length), next = 0, done = 0;
+            if (!items.length) return resolve(out);
+            function launch() {
+                if (next >= items.length) return;
+                var i = next++;
+                Promise.resolve().then(function () { return fn(items[i], i); })
+                    .then(function (v) { out[i] = v; }, function () { out[i] = undefined; })
+                    .then(function () { done++; if (done === items.length) resolve(out); else launch(); });
+            }
+            for (var k = 0; k < Math.min(limit, items.length); k++) launch();
+        });
+    }
     var grimoireSpiralPromise = null;
     function fetchGrimoireSpiralData() {
         if (grimoireSpiralPromise) return grimoireSpiralPromise;
@@ -6116,19 +6666,22 @@ var RuneboardII = (function () {
                 });
                 var segNames = Object.keys(segArc);
                 if (!segNames.length) return null;
-                // One /members fetch per segment ring, real Things included.
-                return Promise.all(segNames.map(function (rn) {
+                // One /members fetch per segment ring, real Things included —
+                // at most 4 in flight (Day 00562): ~490 at once filled every
+                // connection the browser has to the host, and the rest of the
+                // page (opening a Thing, a die's door) waited minutes behind them.
+                return poolMap(segNames, 4, function (rn) {
                     return fetch('/api/things/rings/' + encodeURIComponent(rn) + '/members?limit=500')
                         .then(function (r) { return r.ok ? r.json() : null; })
                         .then(function (mj) { return (mj && mj.members) || []; })
                         .catch(function () { return []; });
-                })).then(function (memberLists) {
+                }).then(function (memberLists) {
                     var segs = {}, segSars = {};
                     segNames.forEach(function (rn, i) {
                         var members = memberLists[i];
                         segs[rn] = members.length
                             ? members.map(function (m) {
-                                return { onyx: m.name || m.description || rn, done: false, loc: 1 };
+                                return { doc: m.id ? String(m.id) : '', onyx: m.name || m.description || rn, done: false, loc: 1 };
                             })
                             // Ring has a real member_count but /members came back
                             // empty (visibility-filtered, fetch failed) -- still
@@ -6231,7 +6784,8 @@ var RuneboardII = (function () {
                         return {
                             name: name,
                             total: Math.max(1, (lc && lc.total) || 1),
-                            completed: (lc && lc.completed) || 0
+                            completed: (lc && lc.completed) || 0,
+                            period: (lc && lc.period) || 0
                         };
                     })
                 };
@@ -6555,10 +7109,15 @@ var RuneboardII = (function () {
                 // rel = days relative to today (negative = past)
                 var startRel = j.started ? -j.day : j.days_until_start;
                 var endRel = j.length != null ? startRel + j.length : W / 2;  // open-ended: fade half a turn ahead
-                if (j.started) arc(startRel, 0, y, pastMat, { title: title, sub: where + ' · ' + span });
-                arc(Math.max(0, startRel), endRel, y, futMat, { title: title + ' — ahead', sub: where + ' · ' + span });
-                // Ticks: the journey's first cycle (its own Moon) instance boundaries.
-                var c = (j.cycles || [])[0];
+                var pa = j.started ? arc(startRel, 0, y, pastMat, { title: title, sub: where + ' · ' + span }) : null;
+                var fa = arc(Math.max(0, startRel), endRel, y, futMat, { title: title + ' — ahead', sub: where + ' · ' + span });
+                [pa, fa].forEach(function (m) { if (m) m.userData.journeyRef = { j: j, A: A_TODAY, zs: zs, W: W, OFF: OFF }; });
+                // Ticks: the glass's lens cycle (☽ ☿ ♀ ♂ … , ♁ = years) — the ring
+                // and the gems inside it are cut by the same calendar (Day 00561).
+                var lensName = (typeof subuLens !== 'undefined' && subuLens.cycle) || 'Moon';
+                var c = lensName === 'Year' ? { name: 'Year', period: 365.25 } : (lensName === 'Day' ? { name: 'Day', period: 1 } : null);
+                (j.cycles || []).forEach(function (cc) { if (!c && cc.name === lensName) c = cc; });
+                c = c || (j.cycles || [])[0];
                 if (c && c.period > 0 && (c.period / W) * TWO_PI * Ro > 0.03) {
                     var tickMat = new THREE.MeshStandardMaterial({ color: dim, emissive: dim, emissiveIntensity: 0.6, transparent: true, opacity: 0.7 });
                     var d0 = startRel + c.period * Math.max(1, Math.ceil((OFF - HALF - startRel) / c.period));
@@ -6598,7 +7157,7 @@ var RuneboardII = (function () {
     var forgeSpiralPromise = null;
     function fetchForgeSpiralData() {
         if (forgeSpiralPromise) return forgeSpiralPromise;
-        forgeSpiralPromise = fetch('/api/things?status=entombed&limit=200')
+        forgeSpiralPromise = fetch('/api/things?' + chamberQueryString('forge', 'status=entombed') + '&limit=200')
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) {
                 var things = (j && j.things) || [];
@@ -6612,7 +7171,7 @@ var RuneboardII = (function () {
                         segName[kind] = kind;
                         segSars[kind] = 0;
                     }
-                    segs[kind].push({ onyx: t.display_title || t.title || kind, done: true, loc: 1 });
+                    segs[kind].push({ doc: t.document_id || '', onyx: t.display_title || t.title || kind, done: true, loc: 1 });
                 });
                 var arcOrder = Object.keys(segArc).sort();
                 var order = arcOrder.slice();
@@ -6620,6 +7179,159 @@ var RuneboardII = (function () {
             })
             .catch(function () { return null; });
         return forgeSpiralPromise;
+    }
+
+    // ── Chamber columns (Day 00561) — content inside a glass cylinder ──
+    // A chamber's content stands INSIDE its glass wall: one loop per level,
+    // levels stacked upward, the wall as tall as the loops it holds (capped
+    // at maxH so the totem's stack never collides — the levels thin out).
+    // levels = [[item…]…]; item = { L (oklch lightness), state: 'done' |
+    // 'live' | 'open', tip, doc? (opens the Thing), day? (opens △ day N) }.
+    // The wall is pass-through glass: never picked, never highlighted.
+    // Tallest a column may stand, per chamber — the totem's headroom is derived
+    // from it, so a column never reaches the chamber above (Day 00561).
+    var COLUMN_MAX_H = { forge: 0.62, pulse: 0.78, spiral: 1.15 };
+    // spiral-as-thing (Day 00562): a column chamber is a Thing — Kind chamber,
+    // Name = the chamber — holding Mark.layout, Link.data_source (things |
+    // derived), Data.max_h / per_loop / source {query, group_by, derived} and
+    // Loc.chamber_order. The values above are the fallback for a node without
+    // chamber Things; once they arrive, the Things win.
+    var chamberThings = {}, chambersPromise = null;
+    function fetchChambers() {
+        if (chambersPromise) return chambersPromise;
+        chambersPromise = fetch('/api/things?sapphire=chamber&limit=50')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+                ((j && j.things) || []).forEach(function (th) {
+                    var g = th.gem_values || {}, n = g.morganite || g.onyx;
+                    if (n) chamberThings[n] = g;
+                });
+                Object.keys(chamberThings).forEach(function (n) {
+                    var d = chamberThings[n].topaz || {};
+                    if (typeof d.max_h === 'number') COLUMN_MAX_H[n] = d.max_h;
+                });
+                return chamberThings;
+            })
+            .catch(function () { return chamberThings; });
+        return chambersPromise;
+    }
+    function chamberData(n) { return (chamberThings[n] && chamberThings[n].topaz) || {}; }
+    function chamberQueryString(n, fallback) {
+        var q = (chamberData(n).source || {}).query;
+        if (!q || typeof q !== 'object') return fallback;
+        return Object.keys(q).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
+    }
+    function buildColumn(grp, glassMat, levels, opts) {
+        opts = opts || {};
+        levels = levels.filter(function (l) { return l && l.length; });
+        if (!levels.length) return;
+        var R_IN = 1.08, R_WALL = 1.3, Y0 = 0.02;
+        var LEVEL_H = Math.min(0.11, (opts.maxH || 0.62) / levels.length);
+        var wallH = levels.length * LEVEL_H + 0.04;
+        var wallMat = glassMat.clone();
+        wallMat.side = THREE.FrontSide;          // DoubleSide transparent glass flickers on itself
+        // Record the glass's own opacity: the totem scales opacity from o0, and
+        // a wall that arrives after the layer was built had none → read as 1,
+        // so a focused column went opaque (Day 00561).
+        wallMat.userData.o0 = wallMat.opacity;
+        wallMat.userData.columnWall = true;      // the totem fades it the OTHER way round
+        var wall = new THREE.Mesh(new THREE.CylinderGeometry(R_WALL, R_WALL, wallH, 72, 1, true), wallMat);
+        wall.position.y = Y0 + wallH / 2;
+        wall.renderOrder = 2; wall.frustumCulled = false;
+        wall.userData.columnWall = true;
+        grp.add(wall);
+        var mats = {};
+        function mat(L, state) {
+            var k = Math.round(L) + state;
+            if (mats[k]) return mats[k];
+            var col = new THREE.Color(cssProbe('oklch(' + L.toFixed(1) + '% 0 0)'));
+            var m = state === 'open'
+                ? (function () { var gm = new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.3, roughness: 0.1, metalness: 0, depthWrite: false }); gm.userData.o0 = 0.3; return gm; })()
+                : state === 'live'
+                    ? new THREE.MeshStandardMaterial({ color: HXC.num('grey-11', 0xffffff), emissive: HXC.num('grey-11', 0xffffff), emissiveIntensity: 0.55, roughness: 0.3, metalness: 0.1 })
+                    : new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.15, roughness: 0.4, metalness: 0.1 });
+            m.userData.hxAnchor = state === 'live' ? 'page.accent' : 'things.rune';
+            return (mats[k] = m);
+        }
+        var geo = new THREE.BoxGeometry(1, 1, 1);
+        levels.forEach(function (loop, lvl) {
+            var n = loop.length, slotLen = Math.PI * 2 * R_IN / n;
+            loop.forEach(function (it, i) {
+                var a = (i / n) * Math.PI * 2;
+                var b = new THREE.Mesh(geo, mat(it.L, it.state || 'done'));
+                // A sparse loop (Saturn's 1, an arc of 3 gaps) keeps pieces piece-sized
+                // and spaced, not stretched into bars around the wall.
+                b.scale.set(0.05, LEVEL_H * 0.72, Math.max(0.004, Math.min(0.14, slotLen * 0.8)));   // x radial · y up · z along the loop
+                b.position.set(Math.cos(a) * R_IN, Y0 + lvl * LEVEL_H + LEVEL_H * 0.4, Math.sin(a) * R_IN);
+                b.rotation.y = -a;
+                b.userData.gem = true;
+                if (it.doc) b.userData.doc = it.doc;
+                if (it.day) b.userData.day = it.day;
+                b.userData.tip = it.tip;
+                b.frustumCulled = false; b.renderOrder = 1;
+                grp.add(b);
+            });
+        });
+    }
+    function bandL(i, n, lo, hi) { return n > 1 ? lo + (i / (n - 1)) * (hi - lo) : (lo + hi) / 2; }
+    // Forge: its Things, 48 to a loop, Kinds as lightness bands.
+    function hydrateForgeColumn(grp, glassMat) {
+        return fetchChambers().then(fetchForgeSpiralData).then(function (data) {
+            if (!data || !data.order || !data.order.length) return;
+            var items = [];
+            data.order.forEach(function (kind, ki) {
+                (data.segs[kind] || []).forEach(function (it) {
+                    items.push({ L: bandL(ki, data.order.length, 38, 82), state: 'done', doc: it.doc,
+                                 tip: { title: it.onyx || kind, sub: kind } });
+                });
+            });
+            var per = chamberData('forge').per_loop || 48, levels = [];
+            for (var i = 0; i < items.length; i += per) levels.push(items.slice(i, i + per));
+            levels.forEach(function (l, li) { l.forEach(function (it) { it.tip.sub += ' · level ' + (li + 1); }); });
+            buildColumn(grp, glassMat, levels, { maxH: COLUMN_MAX_H.forge });
+        });
+    }
+    // Pulse: one loop per cycle (Moon at the floor → Saturn on top), cut into
+    // its instances — completed lit, the current one bright, the rest glass.
+    // An instance opens its first day (△ day N).
+    function hydratePulseColumn(grp, glassMat) {
+        return fetchChambers().then(fetchPulseTimeSpiralData).then(function (data) {
+            if (!data || !data.arcs) return;
+            var nA = data.arcs.length;
+            var levels = data.arcs.map(function (c, ci) {
+                var L = bandL(ci, nA, 86, 46), loop = [];
+                for (var idx = 1; idx <= c.total; idx++) {
+                    var st = idx <= c.completed ? 'done' : (idx === c.completed + 1 ? 'live' : 'open');
+                    var day = c.period ? Math.floor((idx - 1) * c.period) + 1 : null;
+                    loop.push({ L: L, state: st, day: day,
+                                tip: { title: c.name + ' ' + idx + ' of ' + c.total, sub: (st === 'live' ? 'current' : st === 'done' ? 'completed' : 'ahead') + (day ? ' · from day ' + day + ' · click: read that day' : '') } });
+                }
+                return loop;
+            });
+            buildColumn(grp, glassMat, levels, { maxH: COLUMN_MAX_H.pulse });
+        });
+    }
+    // Spiral: one loop per arc, its gaps in segment order (segments alternate
+    // lightness inside the arc's band) — done lit, open glass. A gap opens
+    // in its Thing / GEMS spaces.
+    function hydrateSpiralColumn(grp, glassMat) {
+        return fetchChambers().then(fetchSpiralGaps).then(function (data) {
+            if (!data || !data.order || !data.order.length) return;
+            var arcs = data.arcOrder || [];
+            var nA = arcs.length;
+            var levels = arcs.map(function (arcName, ai) {
+                var loop = [], segs = data.order.filter(function (sg) { return data.segArc[sg] === arcName; });
+                var base = bandL(ai, nA, 40, 80);
+                segs.forEach(function (sg, si) {
+                    (data.segs[sg] || []).forEach(function (g) {
+                        loop.push({ L: base + (si % 2 ? 6 : 0), state: g.done ? 'done' : 'open', doc: g.doc,
+                                    tip: { title: g.onyx || 'gap', sub: arcName + ' · ' + (data.segName[sg] || sg) + ' · ' + (g.done ? 'done' : 'open') + ' · ' + g.loc + 'L' } });
+                    });
+                });
+                return loop;
+            });
+            buildColumn(grp, glassMat, levels, { maxH: COLUMN_MAX_H.spiral });
+        });
     }
 
     // `mirror` — the baked-GLB ribbon frame is handedness-flipped by the
@@ -6649,7 +7361,8 @@ var RuneboardII = (function () {
                     });
                 });
             })(grp);
-            var R0 = 1.28, R1 = 0.67, TURNS = 2.25;
+            // Forge winds once (Hex, Day 00561): the made Things are one loop, not three.
+            var R0 = 1.28, R1 = 0.67, TURNS = (dataFetcher === fetchForgeSpiralData) ? 1 : 2.25;
             // OKLCH-lightness grey, not THREE's native HSL — HSL's L channel
             // isn't perceptually uniform (equal numeric steps don't look
             // equally spaced), which is why widening the arc slots earlier
@@ -6667,13 +7380,14 @@ var RuneboardII = (function () {
                 return _oklchCache[key];
             }
             var flat = [];
-            var segIdxName = [], segIdxSars = [];
+            var segIdxName = [], segIdxSars = [], segIdxId = [];
             data.order.forEach(function (segment, si) {
                 var arcIdx = data.arcOrder.indexOf(data.segArc[segment]);
                 segIdxName[si] = data.segName[segment];
+                segIdxId[si] = segment;      // segments are keyed by their document_id
                 segIdxSars[si] = data.segSars[segment];
                 data.segs[segment].forEach(function (gap, gi) {
-                    flat.push({ seg: si, arc: arcIdx, segName: data.segName[segment], onyx: gap.onyx, first: gi === 0, done: gap.done, loc: gap.loc });
+                    flat.push({ seg: si, arc: arcIdx, segName: data.segName[segment], doc: gap.doc, onyx: gap.onyx, first: gi === 0, done: gap.done, loc: gap.loc });
                 });
             });
             var dieGeo = new THREE.BoxGeometry(0.17, 0.10, 0.085);
@@ -6733,6 +7447,7 @@ var RuneboardII = (function () {
                     segMats[d.seg].open.userData.hxAnchor = 'things.rune';
                 }
                 var die = new THREE.Mesh(dieGeo, d.done ? segMats[d.seg].done : segMats[d.seg].open);
+                if (d.doc) die.userData.doc = d.doc;
                 die.userData.tip = { title: d.onyx || 'gap', sub: d.segName + ' — ' + (d.done ? 'done' : 'open') + ' · ' + d.loc + 'L' };
                 die.position.set(Math.cos(a) * rad, 0.30, zs * Math.sin(a) * rad);  // top cake layer — gap dice
                 die.rotation.y = rs * a;
@@ -6818,6 +7533,7 @@ var RuneboardII = (function () {
                 var band = new THREE.Mesh(buildSpiralBandGeo(s.t0, s.t1, 0.09, 0.07, 0.14, 0.24), segMat);
                 band.frustumCulled = false;
                 var sars = segIdxSars[s.seg];
+                if (segIdxId[s.seg] && segIdxId[s.seg] !== '?') band.userData.doc = segIdxId[s.seg];
                 band.userData.tip = { title: segIdxName[s.seg] || 'segment', sub: (typeof sars === 'number' ? 'SARS ' + sars.toFixed(1) + ' · ' : '') + s.open + ' open / ' + s.done + ' done · ' + s.loc + 'L' };
                 grp.add(band);
             });
@@ -6844,11 +7560,19 @@ var RuneboardII = (function () {
     // (one layer per journey rising off its puck), so it gets headroom
     // instead of borrowing Portal's slot.
     var WORLD_HEADROOM = { subuglass: 0.42 };
+    // Columns stand as tall as their data (Day 00561): headroom = column height
+    // + clearance for the chamber above (a baked tank like SubuGlass reaches
+    // ~0.3 below its own slot) − the standard gap.
+    ['forge', 'pulse', 'spiral'].forEach(function (s) {
+        WORLD_HEADROOM[s] = Math.max(0, COLUMN_MAX_H[s] + 0.36 - 0.72);
+    });
     // Slot Y per chamber: cumulative gaps (+ headroom), centred on 0.
     function worldSlotYs() {
         var ys = [], y = 0;
         WORLD_ORDER.forEach(function (s, i) {
-            if (i > 0) y += WORLD_GAP + (WORLD_HEADROOM[WORLD_ORDER[i - 1]] || 0);
+            var prevS = WORLD_ORDER[i - 1];
+            var room = COLUMN_MAX_H[prevS] != null ? Math.max(0, COLUMN_MAX_H[prevS] + 0.36 - 0.72) : (WORLD_HEADROOM[prevS] || 0);
+            if (i > 0) y += WORLD_GAP + room;
             ys.push(y);
         });
         var mid = (ys[0] + ys[ys.length - 1]) / 2;
@@ -6877,6 +7601,9 @@ var RuneboardII = (function () {
     // procedural). The layer GROUP survives — docking, dim, spin, and the
     // Slab's travel all target the group, only its contents change.
     function bakeTotemLayer(layers, s, keep) {
+        // Columns are procedural only (Day 00561): their content arrives
+        // async, so the empty-layer fallback below would build a second one.
+        if (s === 'forge' || s === 'pulse' || s === 'spiral') return;
         // If the layer started empty (BAKED subject) and the asset never
         // arrives, fall back to the procedural division so the chamber is
         // never a hole in the stack.
@@ -6990,7 +7717,7 @@ var RuneboardII = (function () {
             var n = WORLD_ORDER.length;
             // Houdini-baked subjects start EMPTY — their GLB fills the
             // layer directly (no procedural stand-in flashing first).
-            var BAKED = { subuglass: 1, slab: 1, spiral: 1, grimoire: 1, hexcube: 1 };
+            var BAKED = { subuglass: 1, slab: 1, grimoire: 1, hexcube: 1 };   // spiral/pulse/forge are procedural columns (Day 00561)
             var slotYs = worldSlotYs();
             WORLD_ORDER.forEach(function (s, i) {
                 var grp = BAKED[s] ? new THREE.Group() : buildDivisionGroup(s, PUCK_DEFS[s]);
@@ -7040,7 +7767,44 @@ var RuneboardII = (function () {
                 }); });
             })();
             slabDice.scale.setScalar(0.001);
-            slab.add(slabDice);
+            // The dice world's opening dice rest on the Slab (Day 00562, Hex): the
+            // same dice the dice world starts with, small, around the tray ring.
+            // Entering one is the way in — the dice world opens inside that die.
+            var slabTriptych = new THREE.Group();
+            var slabDiceAsked = false;
+            function buildSlabDice() {
+                var DCx = window.DC;
+                if (!DCx || !DCx.dice || !worldTotem) return;
+                for (var r = slabTriptych.children.length - 1; r >= 0; r--) slabTriptych.remove(slabTriptych.children[r]);
+                var list = DCx.dice.filter(function (d) { return d.mesh && d.mesh.geometry; });
+                var n = list.length;
+                list.forEach(function (die, i) {
+                    var geo = die.mesh.geometry.clone();
+                    geo.computeBoundingSphere();
+                    var rad = (geo.boundingSphere && geo.boundingSphere.radius) || 1;
+                    var mats = (Array.isArray(die.mesh.material) ? die.mesh.material : [die.mesh.material]).map(function (m) {
+                        var c = m.clone(); c.transparent = true; c.userData = { o0: 1 }; return c;
+                    });
+                    var mesh = new THREE.Mesh(geo, Array.isArray(die.mesh.material) ? mats : mats[0]);
+                    mesh.scale.setScalar(0.05 / rad);
+                    mesh.rotation.set(0.5 + i * 0.7, i * 1.1, 0.3);
+                    var key = slabDieKey(die);
+                    var cb = die.cube || {};
+                    mesh.userData.slabDie = key;
+                    mesh.userData.tip = { title: (cb.title && cb.onyx && cb.title !== cb.onyx ? cb.onyx + ' \u00b7 ' + cb.title : (cb.title || cb.onyx || (die.solid && die.solid.solid) || 'die')),
+                                          sub: 'enter \u2014 the dice world, inside this die' };
+                    var hold = new THREE.Group();
+                    var a = Math.PI / 2 + i * (Math.PI * 2 / Math.max(n, 1));
+                    hold.position.set(Math.cos(a) * 0.37, 0.17, Math.sin(a) * 0.37);
+                    hold.userData.triBase = 0.17;
+                    hold.add(mesh);
+                    slabTriptych.add(hold);
+                });
+            }
+            slabTriptych.scale.setScalar(0.001);
+            var slabRiders = new THREE.Group();
+            slabRiders.add(slabDice); slabRiders.add(slabTriptych);
+            slab.add(slabRiders);
 
             // Clean-room rig — bright, even, white; brilliance over mood.
             scene.add(new THREE.AmbientLight(HXC.num('grey-11', 0xffffff), 0.5));
@@ -7068,7 +7832,7 @@ var RuneboardII = (function () {
             // The new meshes: houdini-baked divisions replace their
             // procedural stand-ins in place (async, per layer). The slab's
             // riding dice survive the swap.
-            Object.keys(layers).forEach(function (s) { bakeTotemLayer(layers, s, s === 'slab' ? slabDice : null); });
+            Object.keys(layers).forEach(function (s) { bakeTotemLayer(layers, s, s === 'slab' ? slabRiders : null); });
 
             var mouse = { down: false, x: 0, y: 0, moved: 0 };
             var eul = { x: 0.12, y: 0.6 };
@@ -7082,6 +7846,9 @@ var RuneboardII = (function () {
             // pointer (the hover highlight/tooltip) is a separate, already
             // correctly-scoped mechanism, untouched here.
             var AUTO_SPIN_RATE = 0.0012;
+            // Spin eases to a stop while the pointer rests on a chamber and
+            // eases back up after it leaves (Day 00561) — 0 = still, 1 = full.
+            var spinK = 1;
             var ndc = new THREE.Vector2(-2, -2);
             var raycaster = new THREE.Raycaster();
             var camY = layers[focusSubject] ? layers[focusSubject].userData.slotY : 0;
@@ -7098,6 +7865,8 @@ var RuneboardII = (function () {
             });
             window.addEventListener('pointerup', function () { mouse.down = false; });
             window.addEventListener('pointercancel', function () { mouse.down = false; });
+            // Leaving the canvas clears the hover, so the spin eases back up.
+            renderer.domElement.addEventListener('pointerleave', function () { ndc.set(-2, -2); });
             renderer.domElement.addEventListener('pointermove', function (e) {
                 if (mouse.down) e.preventDefault();
                 var r = renderer.domElement.getBoundingClientRect();
@@ -7105,7 +7874,9 @@ var RuneboardII = (function () {
                 ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
                 if (mouse.down) {
                     mouse.moved += Math.abs(e.clientX - mouse.x) + Math.abs(e.clientY - mouse.y);
-                    eul.y += (e.clientX - mouse.x) * 0.006;
+                    // Grab-and-turn: dragging right turns the totem's face right
+                    // (the camera orbits the other way). It ran inverted before.
+                    eul.y -= (e.clientX - mouse.x) * 0.006;
                     eul.x += (e.clientY - mouse.y) * 0.004;
                     eul.x = Math.max(-1.2, Math.min(1.2, eul.x));
                     mouse.x = e.clientX; mouse.y = e.clientY;
@@ -7134,6 +7905,22 @@ var RuneboardII = (function () {
                 if (mouse.moved > 6) return;
                 var s = pickSubject();
                 var mi = worldTotem.hoverMesh ? tipInfoFor(worldTotem.hoverMesh) : null;
+                // A piece that IS something opens it, here as in the Mylar (Day 00561):
+                // a Thing → its Thing / GEMS spaces; a Pulse instance or a calendar
+                // day → △ day N. Only bare chamber geometry focuses the chamber.
+                var hm = worldTotem.hoverMesh;
+                if (hm) {
+                    var hdoc = null, ho = hm;
+                    while (ho && !hdoc) { hdoc = ho.userData && ho.userData.doc; ho = ho.parent; }
+                    if (hdoc) { openThingInPlace(hdoc); return; }
+                    if (hm.userData.day) { openDayInPlace(hm.userData.day); return; }
+                    var hday = journeyHit(hm, pickBest.point);
+                    if (hday) { openDayInPlace(hday.day); return; }
+                }
+                // A die on the Slab → the dice world, inside that die (Day 00562).
+                var sdo = worldTotem.hoverMesh, sdk = null;
+                while (sdo && !sdk) { sdk = sdo.userData && sdo.userData.slabDie; sdo = sdo.parent; }
+                if (sdk) { enterDiceWorld({ die: sdk }); return; }
                 if (s) {
                     // The walk's record goes to the Runeboard's terminal output (the
                     // Portal transcript) — not a panel of its own over the world.
@@ -7143,15 +7930,15 @@ var RuneboardII = (function () {
                     setSubject(s);
                     updateRb2Bar();
                     if (barFx) barFx.announce(s.toUpperCase(), SUBJECT_DOT_COLORS[s] || swatch('terminal-cursor'));
-                    // Fullscreen shows the 3D world already — the mylar pane
-                    // rides along in the 2D lens of whatever was clicked.
-                    currentView = '2d';
+                    // The Mylar keeps the lens you were in (Day 00561) — it used
+                    // to be forced to '2d', the straight-down top view.
                     var p2 = document.querySelector('#rb2 .rb2-pane-mylar');
-                    if (p2) renderMylarPane(p2, s, '2d');
+                    if (p2) renderMylarPane(p2, s, currentView);
                 }
             });
             // Scroll = dolly the world; never the page behind it.
             var worldDist = 6.4;
+            var diveK = 0, diveWant = 0, diveCb = null, diveT0 = 0;
             renderer.domElement.addEventListener('wheel', function (e) {
                 e.preventDefault();
                 worldDist = Math.max(2.8, Math.min(13, worldDist * (1 + e.deltaY * 0.0012)));
@@ -7226,11 +8013,16 @@ var RuneboardII = (function () {
                     grp.traverse(function (o) {
                         if (o.isMesh) {
                             (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
-                                m.opacity = (m.userData.o0 == null ? 1 : m.userData.o0) * d;
+                                // A column's wall inverts (Day 00561, Hex): the focused
+                                // column's glass goes faint so you see into it; the
+                                // others show their glass at full strength.
+                                var dm = m.userData.columnWall ? (0.16 + 0.84 * (1 - grp.userData.dim)) : d;
+                                if (s !== 'slab' && diveK > 0.002) dm *= Math.max(0, 1 - diveK * 1.6);   // the dive clears the way
+                                m.opacity = (m.userData.o0 == null ? 1 : m.userData.o0) * dm;
                             });
                         }
                     });
-                    grp.rotation.y += 0.0022 * ((WORLD_ORDER.indexOf(s) % 2 === 0) ? 1 : -1);
+                    grp.rotation.y += 0.0022 * spinK * ((WORLD_ORDER.indexOf(s) % 2 === 0) ? 1 : -1);
                     if (grp.userData.beat) grp.scale.setScalar(1 + 0.04 * Math.sin(Date.now() * 0.0045));
                 });
                 // Slab travels — docks into the focused washer, or works alone.
@@ -7243,10 +8035,32 @@ var RuneboardII = (function () {
                 var diceWant = (focus === 'hexcube') ? 1 : 0.001;
                 slabDice.scale.x += (diceWant - slabDice.scale.x) * 0.08;
                 slabDice.scale.y = slabDice.scale.z = slabDice.scale.x;
+                // The triptych rises on the focused Slab, and keeps its shape
+                // while the Slab stretches wide (x/z only) to fill the frame.
+                var triWant = (focus === 'slab') ? 1 : 0.001;
+                if (focus === 'slab' && !slabDiceAsked) { slabDiceAsked = true; preloadSlabDice(buildSlabDice); }
+                slabTriptych.userData.k = (slabTriptych.userData.k || 0.001) + (triWant - (slabTriptych.userData.k || 0.001)) * 0.08;
+                slabTriptych.scale.set(1, 1, 1);
+                var tk = slabTriptych.userData.k, tnow = Date.now() * 0.001;
+                slabTriptych.children.forEach(function (hold, i) {
+                    hold.scale.set(tk / (slab.scale.x || 1), tk, tk / (slab.scale.z || 1));
+                    hold.position.y = (hold.userData.triBase || 0.17) + 0.01 * Math.sin(tnow * 1.3 + i * 2.1);
+                    if (hold.children[0]) hold.children[0].rotation.y += 0.004 * (i === 1 ? -1 : 1);
+                });
+                // The dive (Day 00562): enter flies the camera down onto the
+                // Slab's dice; the dice world takes over at the bottom.
+                // Clock-timed, not per-frame — a slow GPU dives as fast as a quick one.
+                if (diveT0) {
+                    var dp = Math.min(1, (performance.now() - diveT0) / (diveWant ? 1400 : 900));
+                    diveK = diveWant ? dp : 1 - dp;
+                    if (dp >= 1) diveT0 = 0;
+                }
+                if (diveWant && diveK >= 1 && diveCb) { var dcb = diveCb; diveCb = null; dcb(); }
                 // Camera attends the focused layer. Idle auto-spin — only
                 // while not dragging, so a drag always reads as intentional
                 // and the totem otherwise just turns gently on its own.
-                if (!mouse.down) eul.y += AUTO_SPIN_RATE;
+                spinK += (((worldTotem.hover || mouse.down) ? 0 : 1) - spinK) * 0.035;
+                if (!mouse.down) eul.y += AUTO_SPIN_RATE * spinK;
                 var ty = layers[focus] ? layers[focus].userData.slotY : 0;
                 camY += (ty - camY) * 0.05;
                 var ay = eul.y, ax = eul.x;
@@ -7258,11 +8072,50 @@ var RuneboardII = (function () {
                 var oy = camY + worldDist * 0.19 + Math.sin(ax) * 3.0;
                 var topY = camY + worldDist * 0.9;
                 camera.position.set(Math.sin(ay) * hr, oy * (1 - ff) + topY * ff, Math.cos(ay) * hr);
-                camera.lookAt(0, camY, 0);
+                var lookY = camY;
+                if (diveK > 0.002) {
+                    var dt = diveK * diveK * (3 - 2 * diveK);
+                    var sy = slab.position.y + 0.2;
+                    camera.position.x += (Math.sin(ay) * 0.02 - camera.position.x) * dt;
+                    camera.position.y += (sy + 1.15 - camera.position.y) * dt;
+                    camera.position.z += (Math.cos(ay) * 0.02 - camera.position.z) * dt;
+                    lookY += (sy - lookY) * dt;
+                    // No fade-out here: the dice world fades in OVER the totem at
+                    // the bottom of the dive, so the page never shows through.
+                }
+                camera.lookAt(0, lookY, 0);
                 renderer.render(scene, camera);
                 worldTotem.raf = requestAnimationFrame(loop);
             }
             loop();
+            // The totem steps aside while the Slab's inside (the dice world)
+            // has the screen — its loop stops, nothing of it shows.
+            worldTotem.pause = function () {
+                cancelAnimationFrame(worldTotem.raf); worldTotem.raf = 0;
+                container.style.visibility = 'hidden';
+            };
+            worldTotem.resume = function () {
+                container.style.visibility = '';
+                if (!worldTotem.raf) loop();
+            };
+            // Dive onto the Slab's dice; cb fires at the bottom.
+            worldTotem.dive = function (cb) {
+                if (worldTotem.focus !== 'slab') { setSubject('slab'); updateRb2Bar(); }
+                worldTotem.flat = 0;
+                diveWant = 1; diveCb = cb; diveT0 = performance.now();
+            };
+            // Back out: start at the bottom and rise.
+            worldTotem.surface = function () { diveK = 1; diveWant = 0; diveCb = null; diveT0 = performance.now(); };
+            worldTotem.diving = function () { return diveWant === 1; };
+            worldTotem.slabDice = function () { return slabTriptych.children.length; };
+            // Where a Slab die sits on screen (its tip title too) — for pointing at it.
+            worldTotem.slabDieAt = function (i) {
+                var hold = slabTriptych.children[i]; if (!hold || !hold.children[0]) return null;
+                var v = new THREE.Vector3(); hold.children[0].getWorldPosition(v); v.project(camera);
+                var r = renderer.domElement.getBoundingClientRect();
+                return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height,
+                         title: hold.children[0].userData.tip && hold.children[0].userData.tip.title };
+            };
         });
     }
 
@@ -7376,7 +8229,9 @@ var RuneboardII = (function () {
     }
 
     function findCardTray() {
-        // dc-cards appends a fixed-position div (no id) at top:60px right:12px.
+        var byId = document.getElementById('dc-card-tray');
+        if (byId) return byId;
+        // Older dc-cards: a fixed-position div (no id) at top:60px right:12px.
         var children = Array.prototype.slice.call(document.body.children);
         for (var i = 0; i < children.length; i++) {
             var el = children[i];
@@ -7436,7 +8291,7 @@ var RuneboardII = (function () {
     };
     // The PILL wand — the view pill as keys, wearing the SAME glyphs as the
     // pill chips: one visual language for one meaning, key or pill.
-    //   row 0: DNA | Gems | Card    row 1: 2D | Code | 3D    row 2: spare
+    //   row 0: DNA | Gems | Card    row 1: 2D | Code | 3D    row 2: — | Dice world | —
     WANDS.pill = [
         '<span class="rb2-ck-ic"><i class="ph ph-dna" style="font-size:var(--font-size-label, 15px);display:block;line-height:1"></i></span>',
         '<span class="rb2-ck-ic">' + VIEW_GLYPHS.gems + '</span>',
@@ -7444,6 +8299,7 @@ var RuneboardII = (function () {
         '<span class="rb2-ck-ic">' + VIEW_GLYPHS['2d'] + '</span>',
         '<span class="rb2-ck-ic">' + VIEW_GLYPHS.text + '</span>',
         '<span class="rb2-ck-ic">' + VIEW_GLYPHS['3d'] + '</span>',
+        // Day 00562: no dice-world key — the dice world opens by entering a die on the Slab.
         '', '', ''
     ];
     WANDS.world3d[4] = '<span class="rb2-ck-ic">' + FS_GLYPH + '</span>';
@@ -7630,7 +8486,7 @@ var RuneboardII = (function () {
         var prevLabelEl = bar.querySelector('#rb2-bar-label');
         var prevLabel = prevLabelEl ? prevLabelEl.innerHTML : (function() {
             var light = document.documentElement.classList.contains('bp-palette-light');
-            var n = current === 'compressed' ? 'RUNEBOARD' : currentSubject.toUpperCase();
+            var n = current === 'compressed' ? 'RUNEBOARD' : (diceWorldOpen ? 'DICE WORLD' : currentSubject.toUpperCase());
             var c = current === 'compressed' ? (light ? '#555' : '#666') : (light ? swatch('grey-2') : '#fff');
             var h = '';
             for (var i = 0; i < n.length; i++) h += '<span style="color:' + c + '">' + n[i] + '</span>';
@@ -7716,6 +8572,9 @@ var RuneboardII = (function () {
 
     function renderMylarPane(pane, subject, view) {
         if (!pane) return;
+        // Inside the dice world (Day 00562) the Mylar is the dice world's own
+        // panel — its card tray docks here instead of floating over the page.
+        if (diceWorldOpen) { renderDiceMylar(pane); return; }
         // Dispose any live Card3D when leaving the card lens.
         if (pane.__card3d && view !== 'card') {
             try { pane.__card3d.dispose(); } catch (e) {}
@@ -8394,6 +9253,39 @@ var RuneboardII = (function () {
 
     // The content lens — the focused Thing rendered like a single feed card
     // (kind · title · full body · when), not code and not a jsonb blob.
+    // Colors show themselves (Day 00561, Hex): a color Thing is its hex, a swatch
+    // its linked color (the page's live --color-/--swatch- vars), a palette the
+    // strip of its swatches. Body text alone left a color Thing blank.
+    function colorViewHtml(kind, gv) {
+        var cssName = function (n) { return String(n).replace(/\./g, '-'); };
+        var chip = function (bg, label, big) {
+            return '<div style="display:flex;align-items:center;gap:var(--space-2,8px);margin:var(--space-1,4px) 0">' +
+                '<span style="display:inline-block;flex:0 0 auto;width:' + (big ? '100%' : '2.2em') + ';height:' + (big ? '6em' : '2.2em') +
+                ';border-radius:var(--radius-md,6px);border:var(--border-thin,1px) solid color-mix(in srgb,var(--swatch-grey-9,#c3c3c3) 25%,transparent);background:' + bg + '"></span>' +
+                (label ? '<span class="rb2-feed-meta" style="font-variant-numeric:tabular-nums">' + escapeHtml(label) + '</span>' : '') + '</div>';
+        };
+        var data = gv.topaz || gv.data || {}, mark = gv.ruby || gv.mark || {};
+        var name = gv.morganite || gv.onyx || '';
+        if (kind === 'color') {
+            var hex = data.hex || (name ? 'var(--color-' + cssName(name) + ')' : '');
+            if (!hex) return '';
+            var bits = [];
+            if (data.hex) bits.push(data.hex);
+            if (Array.isArray(data.lch)) bits.push('oklch ' + data.lch.join(' '));
+            if (Array.isArray(data.rgb)) bits.push('rgb ' + data.rgb.join(' '));
+            if (mark.in_srgb_gamut === false) bits.push('out of sRGB gamut');
+            return chip(hex, '', true) + '<div class="rb2-feed-meta">' + escapeHtml(bits.join(' · ')) + '</div>';
+        }
+        if (kind === 'swatch') {
+            var bg = name ? 'var(--swatch-' + cssName(name) + (mark.linked_color ? ', var(--color-' + cssName(mark.linked_color) + '))' : ')') : '';
+            if (!bg) return '';
+            return chip(bg, '', true) + '<div class="rb2-feed-meta">' + escapeHtml('--swatch-' + cssName(name) + (mark.linked_color ? ' · ' + mark.linked_color : '')) + '</div>';
+        }
+        if (kind === 'palette' && Array.isArray(mark.swatches) && mark.swatches.length) {
+            return mark.swatches.map(function (s) { return chip('var(--swatch-' + cssName(s) + ')', s, false); }).join('');
+        }
+        return '';
+    }
     function renderContentView(thing) {
         if (!thing) return '<div class="rb2-mylar-loading">focus a Thing</div>';
         var gv = thing.gem_values || {};
@@ -8408,9 +9300,11 @@ var RuneboardII = (function () {
                 ? window.ThingFeedShared.mdToHtml(body)
                 : escapeHtml(body).replace(/\n/g, '<br>'))
             : '';
+        var colorHtml = (kind === 'color' || kind === 'swatch' || kind === 'palette') ? colorViewHtml(kind, gv) : '';
         return '<div class="bp-scope rb2-feed-card">' +
             (kind ? '<div class="rb2-feed-kind">' + escapeHtml(kind) + '</div>' : '') +
             (title ? '<div class="rb2-feed-title">' + escapeHtml(title) + '</div>' : '') +
+            colorHtml +
             (bodyHtml ? '<div class="bp-scroll-html rb2-feed-body">' + bodyHtml + '</div>' : '') +
             (when ? '<div class="rb2-feed-meta">' + escapeHtml(when) + '</div>' : '') +
         '</div>';
@@ -9353,6 +10247,13 @@ var RuneboardII = (function () {
         })();
     }
     function sceneCameraKey(wr, wc) {
+        // Inside the dice world the camera wand moves ITS camera.
+        if (diceWorldOpen) {
+            if (wr === 0) { if (wc === 0) diceOrbit(-0.5, 0); else if (wc === 1) diceOrbit(0, -0.25); else diceOrbit(0.5, 0); }
+            else if (wr === 1) { if (wc === 0) diceOrbit(0, 0, 1.25); else if (wc === 2) diceOrbit(0, 0, 1 / 1.25); else diceCamReset(); }
+            else if (wc === 1) diceOrbit(0, 0.25);
+            return;
+        }
         // Only the keys showing? Then the keys drive the WORLD — fullscreen
         // totem takes the wand whenever it's up.
         if (worldTotem) {
@@ -9392,6 +10293,8 @@ var RuneboardII = (function () {
     // Switch the Mylar lens — shared by the PILL wand and anything else
     // that selects views by key. Respects each subject's available lenses.
     function sceneSetView(v) {
+        // A lens key with the Mylar closed opens it first (Day 00562).
+        if (current !== 'mylar' && current !== 'mylar_input' && current !== 'mylar_solo') transitionTo('mylar');
         var pane = document.querySelector('#rb2 .rb2-pane-mylar');
         if (viewsFor(currentSubject).indexOf(v) < 0) return;
         focusedGemsWant = null;   // manual lens pick — no slot highlight
@@ -9400,8 +10303,9 @@ var RuneboardII = (function () {
         updateRb2Bar();
     }
     // PILL wand — the view pill as keys.
-    //   row 0: DNA | Gems | Card    row 1: 2D | Code | 3D
+    //   row 0: DNA | Gems | Card    row 1: 2D | Code | 3D    row 2: — | Dice world | —
     function scenePillKey(wr, wc) {
+        if (wr === 2) return;
         if (wr === 0) {
             if (wc === 0) sceneSetView('text');
             else if (wc === 1) sceneSetView('gems');
@@ -9417,6 +10321,16 @@ var RuneboardII = (function () {
     //   row 2: enter | roll | smash
     function sceneWorldKey(wr, wc) {
         var pane = document.querySelector('#rb2 .rb2-pane-mylar');
+        if (wr === 2) return worldVerb(wc === 0 ? 'enter' : wc === 1 ? 'roll' : 'smash');
+        if (diceWorldOpen) {
+            // ◀ back up a level · ◉ home · ▶ through the landed door · fs leaves the dice world
+            if (wr === 0) {
+                if (wc === 0) diceKey('KeyE');
+                else if (wc === 1) { if (window.DC && window.DC.enterHomePhase) window.DC.enterHomePhase(); }
+                else worldVerb('enter');
+            } else if (wr === 1 && wc === 1) exitDiceWorld();
+            return;
+        }
         if (wr === 0) {
             if (wc === 1) { if (pane) renderMylarPane(pane, currentSubject, currentView); return; }
             var idx = MYLAR_SUBJECTS.indexOf(currentSubject);
@@ -9432,7 +10346,7 @@ var RuneboardII = (function () {
                 if (fsb) fsb.click();
             }
         } else {
-            logEvent((wc === 0 ? 'enter' : wc === 1 ? 'roll' : 'smash') + ' \u00b7 soon \u2014 the dice canon verbs land with the descent');
+            worldVerb(wc === 0 ? 'enter' : wc === 1 ? 'roll' : 'smash');
         }
     }
 
@@ -9650,7 +10564,7 @@ var RuneboardII = (function () {
         daw:       swatch('page-accent'),  // accent orange — transport + spectraglyph
         subu:      swatch('rb-emerald'),  // emerald — transport + subu controls
         cycles:    swatch('rb-emerald'),  // emerald — Subu cycle planets
-        keyboard:  swatch('grey-2'),  // ink — alpha letters
+        keyboard:  swatch('grey-9'),  // light grey — was grey-2 ("ink"), which since the monochrome reset is the board's own black: the keys set's LEDs vanished (Day 00561)
         elemental: swatch('073_53-0_141-144_0'),  // green — elemental glyphs
         arrows:    swatch('078_11-0_092-219_2'),  // sky — nav arrows
         binary:    swatch('062_11-0_188-316_0'),  // amethyst — binary count
@@ -9851,7 +10765,7 @@ var RuneboardII = (function () {
         // and Mylar doesn't swap the center wand for the subject's.
         if (name === 'mylar' || name === 'mylar_solo') {
             stopGlyphCycle();
-            if (wandPrefPinned) applyLayer(currentLayer); else applyMylarWand(true);
+            if (wandsHeld()) applyLayer(currentLayer); else applyMylarWand(true);
         } else if (name === 'morganite' && !window.BEING_NAME && !wandPrefPinned) {
             startGlyphCycle();
         } else {

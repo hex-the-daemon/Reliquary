@@ -15,7 +15,7 @@ Loc:
   - vessel
   - decks
 Time:
-  edited: 1797185219
+  edited: 1797953211
 Access:
   tags:
   - init
@@ -241,6 +241,22 @@ window.HexJourney = window.HexJourney || (function () {
     });
   }
 
+  // The element a chip is actually mounted in: its declared regions first,
+  // then any element stamped data-chip="<name>". Described as tag#id.class.
+  function mountedInto(name) {
+    var sels = (CHIP_REGIONS[name] || []).slice();
+    sels.push('[data-chip="' + name + '"]');
+    for (var i = 0; i < sels.length; i++) {
+      var el = null;
+      try { el = document.querySelector(sels[i]); } catch (e) {}
+      if (el) {
+        var cls = (el.className && typeof el.className === 'string') ? '.' + el.className.trim().split(/\s+/)[0] : '';
+        return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.id ? '' : cls);
+      }
+    }
+    return '';
+  }
+
   var outlinesQueued = false;
   function scheduleOutlines() {
     if (outlinesQueued) return;
@@ -285,10 +301,16 @@ window.HexJourney = window.HexJourney || (function () {
           var name = c.name || c.url || ("chip#" + i);
           var color = colorForChip(name);
           var hasRegion = !!CHIP_REGIONS[name];
+          // dev-chip-diagnostics (Day 00562): the chip's own build id (body md5,
+          // from the manifest) and the element it ACTUALLY mounted into — the
+          // first region selector that matches now, or — if none does.
+          var mounted = mountedInto(name);
           return '<div style="display:flex;gap:var(--space-1-5, 6px);border-bottom:var(--border-thin, 1px) solid var(--swatch-grey-3, #222);align-items:center">'
-               + '<span style="display:inline-block;width:8px;height:8px;background:' + (hasRegion ? color : 'transparent') + ';border:var(--border-thin, 1px) solid ' + color + ';border-radius:var(--radius-xs, 1px);flex:0 0 auto"></span>'
+               + '<span style="display:inline-block;width:8px;height:8px;background:' + (mounted ? color : 'transparent') + ';border:var(--border-thin, 1px) solid ' + color + ';border-radius:var(--radius-xs, 1px);flex:0 0 auto"></span>'
                + '<span style="color:var(--swatch-things-segment);width:28px">' + escapeHtml(lo) + '</span>'
-               + '<span style="flex:1;color:var(--swatch-page-text)">' + escapeHtml(name) + '</span>'
+               + '<span style="flex:1;color:var(--swatch-page-text)">' + escapeHtml(name)
+               + ' <span style="color:var(--swatch-grey-7, #888)">' + escapeHtml(c.build || '') + '</span>'
+               + ' <span style="color:var(--swatch-page-link)">' + escapeHtml(mounted || '—') + '</span></span>'
                + '<span style="color:var(--swatch-grey-7, #888);width:48px;text-align:right">' + escapeHtml(bw) + '</span>'
                + '</div>';
         }).join("");

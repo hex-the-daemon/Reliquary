@@ -11,7 +11,7 @@ Loc:
   world:
   - dice
 Time:
-  edited: 1797204874
+  edited: 1797973525
   sacred-day: 295
 Access:
   visibility: public
@@ -111,6 +111,7 @@ if (!(HXC.v >= 2)) (function () {
   cardTray.style.cssText = 'position:fixed;top:60px;right:12px;width:240px;max-height:70vh;overflow-y:auto;' +
     'background:color-mix(in srgb, var(--swatch-grey-2, #121212) 92%, transparent);border:var(--border-thin, 1px) solid var(--swatch-slate-3, #335);border-radius:var(--radius-md, 6px);z-index:calc(var(--z-sticky, 100) + 50);display:none;' +
     'font:12px "hanken-grotesk",sans-serif;pointer-events:auto;box-shadow:var(--shadow-1, 0 4px 16px rgba(0,0,0,0.6));';
+  cardTray.id = 'dc-card-tray';   // the Runeboard docks it into the Mylar by id (Day 00562)
   document.body.appendChild(cardTray);
   var trayExpanded = true;
   var trayGroupState = {};
@@ -187,7 +188,7 @@ if (!(HXC.v >= 2)) (function () {
   // ── Hover card ──
   function showHoverCard(die, faceIdx, title, subtitle, actions, actionHandlers) {
     var wc = document.getElementById('world-canvas');
-    if (!wc || !wc.classList.contains('rb2-docked-world')) return;
+    if (!wc || !(wc.classList.contains('rb2-docked-world') || wc.classList.contains('dc-world-open'))) return;
     if (DC.cc('cards.mode', 'each') === DOOR_NONE) return;
     if (landedCards.length >= CARD_TRAY_THRESHOLD) return;
     for (var i = 0; i < landedCards.length; i++) {
@@ -716,7 +717,7 @@ if (!(HXC.v >= 2)) (function () {
   function popThingIntoDice(thingId, nearDie) {
     DC.hud.textContent = 'Loading ' + thingId.substring(0, 8) + '...';
     fetch('/api/things/doc/' + thingId)
-      .then(function(r) { return r.json(); })
+      .then(function(r) { return r.json().then(function (j) { return DC.alias ? DC.alias(j) : j; }); })
       .then(function(data) {
         if (!data.sacred || !data.gem_values) {
           DC.hud.textContent = 'Could not load ' + thingId;
@@ -773,7 +774,7 @@ if (!(HXC.v >= 2)) (function () {
         face_number: i + 1, sapphire: item.sapphire, subu_type: 'thing', id: item.id, preview: item.preview || '' };
     });
     fetch('/api/platonic/pack/' + count)
-      .then(function(r) { return r.json(); })
+      .then(function(r) { return r.json().then(function (j) { return DC.alias ? DC.alias(j) : j; }); })
       .then(function(pack) {
         if (pack.error || !pack.dice || pack.dice.length === 0) {
           DC.spawnColoredDie(cx + 3, cz, 'smash', faceData, baseColor, label);
@@ -879,6 +880,11 @@ if (!(HXC.v >= 2)) (function () {
     } else {
       actions = null; handlers = null;
     }
+    // Keep what the landing means (Day 00562): the doors dc-state worked out
+    // for this face ride on the die, so the card (and the Runeboard) offer
+    // them instead of rebuilding a bare card from the face alone.
+    die.landing = { face: faceIdx, title: title, subtitle: subtitle, actions: actions, handlers: handlers };
+    window.dispatchEvent(new CustomEvent('dc-landing', { detail: { die: die } }));
     var mode = DC.cc('cards.mode', 'each');
     if (mode === DOOR_NONE || mode === DOOR_HOVER) return;
     if (mode === DOOR_ALL) {

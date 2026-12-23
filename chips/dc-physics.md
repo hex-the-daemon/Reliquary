@@ -11,7 +11,7 @@ Loc:
   world:
   - dice
 Time:
-  edited: 1797204870
+  edited: 1797983036
   sacred-day: 295
 Access:
   visibility: public
@@ -401,13 +401,17 @@ if (!(HXC.v >= 2)) (function () {
 
   // ── Roll ──
   function rollDie(die, hitPoint) {
+    // Floating dice (the Subu triptych) are observers: they never land, so a
+    // roll just gives them a turn that eases back to their drift (Day 00562).
+    // Their doors open from the hover card on a face.
+    if (die.floating) { die.angularVel.set(0, die.angularVel.y >= 0 ? 2.4 : -2.4, 0); die.rolling = false; return; }
     DC.hideLandedCard(die);
     if (die.activeWisp) { die.activeWisp = null; }
     for (var wfi in die.faceWisps) {
       die.faceWisps[wfi].visible = false;
       die.faceWisps[wfi].userData.state = 'dormant';
     }
-    die.rolling = true; die.settled = false; die.landedFace = -1;
+    die.rolling = true; die.settled = false; die.landedFace = -1; die.landing = null;
     var p = DC.cc('physics');
     if (hitPoint) {
       var center = die.group.position.clone();
@@ -700,6 +704,12 @@ if (!(HXC.v >= 2)) (function () {
       subtitle = fI.preview.substring(0, 80);
     }
     var acts = DC.hoverActionsForFace(fI, die);
+    var ld = die.landing && die.landing.face === faceIdx ? die.landing : null;
+    if (ld) {   // the landing's own doors win over the face's generic ones
+      if (ld.title) title = ld.title;
+      if (ld.subtitle) subtitle = ld.subtitle;
+      if (ld.actions && ld.actions.length) acts = { actions: ld.actions, handlers: ld.handlers };
+    }
     DC.showLandedCard(die, faceIdx, title, subtitle, acts ? acts.actions : null, acts ? acts.handlers : null);
     var lc = DC.getLandedCard(die, faceIdx);
     if (lc) {
@@ -709,6 +719,16 @@ if (!(HXC.v >= 2)) (function () {
       requestAnimationFrame(function() { lc.el.style.opacity = '1'; });
     }
   }
+
+  // What a wisp offers (Day 00562): the doors its die's landing worked out for
+  // this face, else the face's own Thing actions. null = nothing to offer.
+  function wispActs(aw) {
+    var ld = aw.die.landing;
+    if (ld && ld.face === aw.faceIdx && ld.actions && ld.actions.length) return { actions: ld.actions, handlers: ld.handlers };
+    var a = DC.hoverActionsForFace(getFaceInfo(aw.die, aw.faceIdx), aw.die);
+    return a && a.actions && a.actions.length ? a : null;
+  }
+  DC.wispActs = wispActs;
 
   function conjureChildDie(aw) {
     var fI = getFaceInfo(aw.die, aw.faceIdx);
@@ -782,7 +802,32 @@ if (!(HXC.v >= 2)) (function () {
         'transition:opacity var(--duration-slow, 0.3s);opacity:0;white-space:nowrap;';
       var labelText = fI ? (fI.title || fI.onyx || '') : '';
       if (fI && fI.thing_count) labelText += ' \u00b7 ' + fI.thing_count;
-      label.textContent = labelText;
+      // The wisp's menu (Day 00562): its options under its name. One option
+      // per face of the small die — rotating the die to choose comes next.
+      var acts = wispActs(aw);
+      var title = document.createElement('div');
+      title.textContent = labelText;
+      label.appendChild(title);
+      if (acts) {
+        label.style.pointerEvents = 'auto';
+        label.style.whiteSpace = 'normal';
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;flex-direction:column;gap:var(--space-0-5, 2px);margin-top:var(--space-1, 4px);';
+        acts.actions.forEach(function (a) {
+          var h = acts.handlers && acts.handlers[a.key];
+          if (!h) return;
+          var b = document.createElement('div');
+          b.className = 'dc-wisp-opt';
+          b.textContent = a.label;
+          b.style.cssText = 'cursor:pointer;font:11px monospace;padding:var(--space-0-5, 2px) var(--space-2, 8px);' +
+            'border:1px solid #' + holoColor.getHexString() + ';border-radius:var(--radius-sm, 4px);text-shadow:none;' +
+            'color:var(--swatch-grey-11, #ffffff);background:color-mix(in srgb, #' + holoColor.getHexString() + ' 18%, transparent);';
+          b.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+          b.addEventListener('click', function (ev) { ev.stopPropagation(); collapseWispCard(aw.die); h(); });
+          row.appendChild(b);
+        });
+        if (row.children.length) label.appendChild(row);
+      }
       document.body.appendChild(label);
       aw.miniLabel = label;
       requestAnimationFrame(function() { label.style.opacity = '1'; });
@@ -975,6 +1020,9 @@ if (!(HXC.v >= 2)) (function () {
       if (die.floating) {
         die.floatPhase += dt * 0.6;
         die.group.position.y = die.floatBaseY + Math.sin(die.floatPhase) * 0.3;
+        // a click-spin eases back toward the slow drift
+        var drift = die.angularVel.y >= 0 ? 0.04 : -0.04;
+        die.angularVel.y += (drift - die.angularVel.y) * Math.min(1, dt * 1.2);
         var fAngle = die.angularVel.length() * dt;
         if (fAngle > 0.0001) die.group.rotateOnWorldAxis(die.angularVel.clone().normalize(), fAngle);
         continue;
@@ -1119,8 +1167,12 @@ if (!(HXC.v >= 2)) (function () {
         var miniHits = DC.raycaster.intersectObject(aw.miniDie.userData.mesh);
         if (miniHits.length > 0) {
           var fI = getFaceInfo(aw.die, aw.faceIdx);
-          var acts = DC.hoverActionsForFace(fI, aw.die);
-          if (acts && acts.handlers && acts.handlers.enter) {
+          var acts = wispActs(aw);
+          var first = acts && acts.actions[0] && acts.handlers && acts.handlers[acts.actions[0].key];
+          if (first) {   // the small die's main door = the menu's first option
+            collapseWispCard(aw.die);
+            first();
+          } else if (acts && acts.handlers && acts.handlers.enter) {
             collapseWispCard(aw.die);
             acts.handlers.enter();
           } else if (acts && acts.handlers && acts.handlers.gaze) {
@@ -1147,7 +1199,8 @@ if (!(HXC.v >= 2)) (function () {
   // ── Key ──
   function isDiceWorldActive() {
     var c = document.getElementById('world-canvas');
-    return c && c.classList.contains('rb2-docked-world');
+    // Live when docked in the Mylar, or open fullscreen from the Slab (Day 00562).
+    return c && (c.classList.contains('rb2-docked-world') || c.classList.contains('dc-world-open'));
   }
 
   function onKeyDown(event) {
@@ -1231,6 +1284,7 @@ if (!(HXC.v >= 2)) (function () {
 
   // ── HUD ──
   DC.hud = document.createElement('div');
+  DC.hud.id = 'dc-hud';
   DC.hud.style.cssText = 'position:fixed;bottom:20px;left:20px;color:var(--swatch-grey-7, #8B8B8B);font:14px "hanken-grotesk",sans-serif;' +
     'pointer-events:none;z-index:var(--z-sticky, 100);text-shadow:0 1px 3px #000;';
   DC.hud.textContent = 'Loading dice...';

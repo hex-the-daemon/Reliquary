@@ -14,7 +14,7 @@ Loc:
   world:
   - all
 Time:
-  edited: 1797553857
+  edited: 1797928926
 Access:
   visibility: public
 Link:
@@ -612,6 +612,7 @@ window.HexJourney = window.HexJourney || (function () {
 
     
     
+    #being-profile .bp-item-content { overflow: hidden !important; overscroll-behavior: auto; }
     :is(#being-profile, .bp-scope) .bp-item-subtitle { margin-top: var(--space-1, 0.25rem); color: var(--swatch-grey-8, #aaa); font-family: var(--font-family-body, "hanken-grotesk", sans-serif); font-size: var(--font-size-sm, 0.8rem) }
     :is(#being-profile, .bp-scope) .bp-video-link { margin-top: var(--space-1, 0.25rem); font-size: var(--font-size-label, 0.85rem); color: var(--swatch-grey-7, #888) }
     :is(#being-profile, .bp-scope) .bp-video-link a { color: var(--accent); text-decoration: none }
@@ -1744,6 +1745,26 @@ window.HexJourney = window.HexJourney || (function () {
     const titleText = t.display_title || '';
     const scale = calcScale(t);
     const typeTooltip = esc(type) + ' | ' + esc(scale.replace('stb-', ''));
+
+    // Day 00561 (Hex): a Being-page card is its title and its stamp — icon,
+    // day, time — and nothing more: no body, snippet, subtitle, CID or media.
+    // The card names the Thing; opening it (gaze / Mylar) shows what's inside.
+    // The scrolling card bodies were overpowering the page.
+    {
+      if (t.document_id) thingIndex.set(String(t.document_id), t);
+      const st0 = sacredTime(t.created_at);
+      const day0 = sd != null ? pad5(sd) : '';
+      const time0 = st0 || esc(tooltip);
+      const docAttr0 = t.document_id ? ' data-doc="' + esc(t.document_id) + '"' : '';
+      return '<div class="bp-item bp-title-only" data-scale="' + esc(scale) + '" data-type="' + esc(type) + '"' + docAttr0 + replyAttr + ' title="' + typeTooltip + '">'
+           + '<div class="bp-item-content"><div class="bp-item-row"><span class="bp-item-title">' + esc(titleText || type) + '</span></div></div>'
+           + '<span class="bp-item-stamp">'
+           + '<span class="bp-stamp-icon">' + glyph + '</span>'
+           + (day0 ? '<span class="bp-item-day">' + day0 + '</span>' : '')
+           + (time0 ? '<span class="bp-item-clock">' + time0 + '</span>' : '')
+           + '</span>'
+           + '</div>';
+    }
 
     // Text-kind Things render as the shared BOX CARD (Title · Subtitle ·
     // CID · Size) — the box says what it is, the Mylar shows what's inside.
@@ -3226,9 +3247,11 @@ window.HexJourney = window.HexJourney || (function () {
   // strip only the deeply-structural plumbing (rings/decks/chips/sessions)
   // and let gaps, segments, commands, snapshots, etc. show through so the owner
   // can actually see their working state on their own page.
+  // moment: chronicle parts (Day 00561) — the sealed chronicle/blip is the card, its
+  // moments are read back with △ day, never listed beside their whole.
   const SIFT_EXCLUDE = 'gap,segment,command,command-history,snapshot,updated,'
-                     + 'moon,fingerprint,session,ring,deck,chip,flag';
-  const SIFT_EXCLUDE_AUTHED = 'session,fingerprint,chip,ring,deck,gap';
+                     + 'moon,fingerprint,session,ring,deck,chip,flag,moment';
+  const SIFT_EXCLUDE_AUTHED = 'session,fingerprint,chip,ring,deck,gap,moment';
   function fetchThings(ringId, cursor) {
     const authed = isAuthed();
     const exclude = authed ? SIFT_EXCLUDE_AUTHED : SIFT_EXCLUDE;

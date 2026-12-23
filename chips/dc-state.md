@@ -11,7 +11,7 @@ Loc:
   world:
   - dice
 Time:
-  edited: 1797204873
+  edited: 1797980905
   sacred-day: 295
 Access:
   visibility: public
@@ -387,7 +387,7 @@ if (!(HXC.v >= 2)) (function () {
         if (dice[d].cube && dice[d].cube.realmDie) continue;
         if (!dice[d].group.visible) continue;
         var p = DC.cc('physics');
-        dice[d].rolling = true; dice[d].settled = false; dice[d].landedFace = -1;
+        dice[d].rolling = true; dice[d].settled = false; dice[d].landedFace = -1; dice[d].landing = null;
         dice[d].velocity.set(
           (Math.random()-0.5) * 2,
           p.launch_y[0] * 0.4 + Math.random() * p.launch_y[1] * 0.3,
@@ -431,7 +431,7 @@ if (!(HXC.v >= 2)) (function () {
     var n = faceData.length;
     if (n === 0) return;
     fetch('/api/platonic/pack/' + n)
-      .then(function(r) { return r.json(); })
+      .then(function(r) { return r.json().then(function (j) { return DC.alias ? DC.alias(j) : j; }); })
       .then(function(pack) {
         if (pack.error || !pack.dice || pack.dice.length === 0) {
           spawnColoredDie(cx, cz, role, faceData, baseColor, label, dieSet, elevation);
@@ -687,7 +687,7 @@ if (!(HXC.v >= 2)) (function () {
     DC.gemReturnPhase = returnPhase || DC.phase;
     DC.hud.textContent = 'Loading ' + thingName + '...';
     fetch('/api/things/doc/' + thingId)
-      .then(function(r) { return r.json(); })
+      .then(function(r) { return r.json().then(function (j) { return DC.alias ? DC.alias(j) : j; }); })
       .then(function(data) {
         if (!data.sacred || !data.gem_values) {
           DC.hud.textContent = 'Could not load ' + thingName;
@@ -795,6 +795,50 @@ if (!(HXC.v >= 2)) (function () {
   // Landing Handler — Card Doors
   // ============================================================
 
+  // ── Doors read /api/things (Day 00562) ──
+  // The dice world's door routes (/api/worlds/dice/grimoire|subu|fid) were
+  // retired in wc-003 while nothing loaded this world. The doors now ask
+  // /api/things and shape the answer the way the old routes did.
+  function thingRow(t) {
+    var gv = DC.alias(t.gem_values || {});
+    var body = (gv.pearl && typeof gv.pearl.body === 'string') ? gv.pearl.body : (typeof t.body === 'string' ? t.body : '');
+    return { id: t.document_id || t.id, onyx: gv.onyx || t.display_title || '?', sapphire: gv.sapphire,
+             title: (gv.pearl && gv.pearl.title) || t.display_title || gv.onyx,
+             preview: String(body).replace(/^"|"$/g, '').split('\n')[0].slice(0, 200), gv: gv };
+  }
+  function thingsList(qs) {
+    return fetch('/api/things?' + qs).then(function (r) { return r.ok ? r.json() : { things: [] }; })
+      .then(function (j) { return { things: (j.things || []).map(thingRow) }; });
+  }
+  DC.doorKind = function (kind) { return thingsList('sapphire=' + encodeURIComponent(kind) + '&limit=100'); };
+  DC.doorDay = function (day) { return thingsList('start_day=' + (+day) + '&end_day=' + (+day) + '&limit=100'); };
+  var allGapsPromise = null;
+  DC.doorSegmentGaps = function (segId) {
+    if (!allGapsPromise) {
+      allGapsPromise = (function page(cursor, acc, depth) {
+        return fetch('/api/things?sapphire=gap&limit=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j) return acc;
+            acc = acc.concat(j.things || []);
+            return (j.next_cursor && (j.things || []).length && depth < 30) ? page(j.next_cursor, acc, depth + 1) : acc;
+          });
+      })(null, [], 0);
+      setTimeout(function () { allGapsPromise = null; }, 5 * 60 * 1000);
+    }
+    return allGapsPromise.then(function (all) {
+      var gaps = all.map(thingRow).filter(function (g) {
+        var dm = g.gv.diamond || {};
+        return dm.segment === segId || dm.fid === segId;
+      }).map(function (g) {
+        var mk = g.gv.ruby || {}, dt = g.gv.topaz || {};
+        return { id: g.id, onyx: g.onyx, title: g.title, status: mk.status === 'complete' ? 'done' : mk.status, sars: dt.sars };
+      });
+      gaps.sort(function (a, b) { return String(a.onyx).localeCompare(String(b.onyx)); });
+      return { gaps: gaps };
+    });
+  };
+
   window.addEventListener('dice-landed', function(e) {
     var d = e.detail, die = d.die;
     var faceInfo = DC.getFaceInfo(die, d.face);
@@ -851,7 +895,7 @@ if (!(HXC.v >= 2)) (function () {
           DC.hud.textContent = 'Smashing Month ' + (md.month+1) + '...';
           var allThings = [], loaded = 0;
           dayNums.forEach(function(dayNum) {
-            fetch('/api/worlds/dice/subu/' + dayNum).then(function(r){return r.json();}).then(function(data) {
+            DC.doorDay(dayNum).then(function(data) {
               if (data.things) for (var ti = 0; ti < data.things.length; ti++) allThings.push(data.things[ti]);
               loaded++;
               if (loaded >= dayNums.length && allThings.length > 0) {
@@ -883,7 +927,7 @@ if (!(HXC.v >= 2)) (function () {
           DC.hud.textContent = 'Smashing ' + faceInfo.title + '...';
           var allThings = [], loaded = 0;
           dayNums.forEach(function(dayNum) {
-            fetch('/api/worlds/dice/subu/' + dayNum).then(function(r){return r.json();}).then(function(data) {
+            DC.doorDay(dayNum).then(function(data) {
               if (data.things) for (var ti = 0; ti < data.things.length; ti++) allThings.push(data.things[ti]);
               loaded++;
               if (loaded >= dayNums.length && allThings.length > 0) {
@@ -904,7 +948,7 @@ if (!(HXC.v >= 2)) (function () {
       if (faceInfo.subu_type === 'day') {
         var dayEnterFn = function() {
           DC.hud.textContent = 'Loading Day ' + faceInfo.day_number + '...';
-          fetch('/api/worlds/dice/subu/' + faceInfo.day_number).then(function(r){return r.json();}).then(function(data) {
+          DC.doorDay(faceInfo.day_number).then(function(data) {
             if (!data.things || data.things.length === 0) { DC.hud.textContent = 'Day '+faceInfo.day_number+' \u2014 empty'; return; }
             var tFaces = data.things.map(function(t,i) { return { onyx:t.onyx, title:t.title||t.onyx, face_number:i+1, sapphire:t.sapphire, preview:t.preview||'', subu_type:'thing', id:t.id }; });
             enterSubuLevel('thing', tFaces, 'Day '+faceInfo.day_number, SUBU_COLORS.past.accent);
@@ -912,7 +956,7 @@ if (!(HXC.v >= 2)) (function () {
         };
         var daySmashFn = function() {
           DC.hud.textContent = 'Smashing Day ' + faceInfo.day_number + '...';
-          fetch('/api/worlds/dice/subu/' + faceInfo.day_number).then(function(r){return r.json();}).then(function(data) {
+          DC.doorDay(faceInfo.day_number).then(function(data) {
             if (!data.things || data.things.length === 0) { DC.hud.textContent = 'Day '+faceInfo.day_number+' \u2014 empty'; return; }
             DC.smashDie(die, data.things, 'Day '+faceInfo.day_number, SUBU_COLORS.past.accent);
           });
@@ -952,8 +996,7 @@ if (!(HXC.v >= 2)) (function () {
       if (faceInfo.subu_type === 'grim_cat') {
         var grimEnter = function() {
           DC.hud.textContent = 'Loading ' + faceInfo.grim_sapphire + '...';
-          fetch('/api/worlds/dice/grimoire/' + encodeURIComponent(faceInfo.grim_sapphire))
-            .then(function(r) { return r.json(); })
+          DC.doorKind(faceInfo.grim_sapphire)
             .then(function(data) {
               if (!data.things || data.things.length === 0) {
                 DC.hud.textContent = faceInfo.grim_sapphire + ' \u2014 empty';
@@ -968,8 +1011,7 @@ if (!(HXC.v >= 2)) (function () {
         };
         var grimSmash = function() {
           DC.hud.textContent = 'Smashing ' + faceInfo.grim_sapphire + '...';
-          fetch('/api/worlds/dice/grimoire/' + encodeURIComponent(faceInfo.grim_sapphire))
-            .then(function(r) { return r.json(); })
+          DC.doorKind(faceInfo.grim_sapphire)
             .then(function(data) {
               if (!data.things || data.things.length === 0) {
                 DC.hud.textContent = faceInfo.grim_sapphire + ' \u2014 empty';
@@ -1008,8 +1050,7 @@ if (!(HXC.v >= 2)) (function () {
         var fidSub = faceInfo.gap_done + '/' + faceInfo.gap_total + ' gaps done (' + pct + '%) \u00b7 ' + faceInfo.gap_active + ' active';
         var fidEnter = function() {
           DC.hud.textContent = 'Loading gaps for ' + faceInfo.onyx + '...';
-          fetch('/api/worlds/dice/fid/' + faceInfo.fid_id)
-            .then(function(r) { return r.json(); })
+          DC.doorSegmentGaps(faceInfo.fid_id)
             .then(function(data) {
               if (!data.gaps || data.gaps.length === 0) { DC.hud.textContent = faceInfo.onyx + ' \u2014 no gaps'; return; }
               var gFaces = data.gaps.map(function(g, i) {
@@ -1023,8 +1064,7 @@ if (!(HXC.v >= 2)) (function () {
         };
         var fidSmash = function() {
           DC.hud.textContent = 'Smashing ' + faceInfo.onyx + '...';
-          fetch('/api/worlds/dice/fid/' + faceInfo.fid_id)
-            .then(function(r) { return r.json(); })
+          DC.doorSegmentGaps(faceInfo.fid_id)
             .then(function(data) {
               if (!data.gaps || data.gaps.length === 0) { DC.hud.textContent = faceInfo.onyx + ' \u2014 no gaps'; return; }
               var items = data.gaps.map(function(g) {
@@ -1277,7 +1317,7 @@ if (!(HXC.v >= 2)) (function () {
   // ============================================================
 
   fetch('/api/worlds/dice/state')
-    .then(function(r) { return r.json(); })
+    .then(function(r) { return r.json().then(function (j) { return DC.alias ? DC.alias(j) : j; }); })
     .then(function(state) {
       if (state.config) {
         if (state.config.physics) Object.assign(DC.CFG.physics, state.config.physics);
@@ -1344,6 +1384,13 @@ if (!(HXC.v >= 2)) (function () {
     renderer.render(scene, camera);
   }
   animate();
+
+  // Pause / resume (Day 00562): the dice world is the inside of the Slab —
+  // the Runeboard's fullscreen totem hands the screen over and back, and only
+  // one world runs at a time.
+  DC.pause = function () { if (animId) { cancelAnimationFrame(animId); animId = null; } };
+  DC.resume = function () { if (!animId) { clock.getDelta(); animate(); } };
+  DC.running = function () { return !!animId; };
 
   // ── Cleanup ──
   window.__diceCleanup = function() {

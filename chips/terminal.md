@@ -18,7 +18,7 @@ Loc:
   - portal
   - cosmostack
 Time:
-  edited: 1797185220
+  edited: 1797885933
 Access:
   tags:
   - portal
@@ -1533,6 +1533,10 @@ document.addEventListener("keydown", function(e) {
 
 // Numpad keyboard listener
 document.addEventListener("keydown", function(e) {
+    // Typing into a field (the Runeboard composer, any input) is never a zoom or a wand tap:
+    // '+' and '-' used to be swallowed page-wide (Day 00561 — hyphens never reached the composer).
+    var kt = e.target;
+    if (kt && (kt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(kt.tagName))) return;
     if (e.code === "NumpadAdd" || (e.key === "+" && !e.ctrlKey)) {
         e.preventDefault();
         if (typeof zoomInHexcube === 'function') zoomInHexcube();

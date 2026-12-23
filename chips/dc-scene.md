@@ -11,7 +11,7 @@ Loc:
   world:
   - dice
 Time:
-  edited: 1797204873
+  edited: 1797953490
   sacred-day: 295
 Access:
   visibility: public
@@ -157,8 +157,26 @@ if (!(HXC.v >= 2)) (function () {
     if (n <= 12) return [5,3]; return [3,5];
   };
 
+  // Gem labels differ by node (Day 00562): hexlet/hexperiment name the Name and
+  // Body slots morganite/turquoise, atomize/ymir onyx/pearl, and the server
+  // keys its JSON by the node's own label. The dice world reads onyx/pearl
+  // throughout, so every response is aliased on arrival: wherever morganite
+  // (turquoise) is present and onyx (pearl) isn't, the onyx (pearl) copy is
+  // added. (On morganite nodes deck.onyx was undefined → enterHomePhase threw.)
+  DC.alias = function(x, depth) {
+    depth = depth || 0;
+    if (!x || typeof x !== 'object' || depth > 10) return x;
+    if (Array.isArray(x)) { for (var i = 0; i < x.length; i++) DC.alias(x[i], depth + 1); return x; }
+    if (x.onyx === undefined && x.morganite !== undefined) x.onyx = x.morganite;
+    if (x.pearl === undefined && x.turquoise !== undefined) x.pearl = x.turquoise;
+    for (var k in x) {
+      if (Object.prototype.hasOwnProperty.call(x, k) && x[k] && typeof x[k] === 'object') DC.alias(x[k], depth + 1);
+    }
+    return x;
+  };
+
   DC.deckBaseName = function(onyx) {
-    return onyx.replace(/\s*\(\d+\/\d+\)$/, '');
+    return String(onyx || '').replace(/\s*\(\d+\/\d+\)$/, '');
   };
 
   DC.groupDecks = function(deckList) {
