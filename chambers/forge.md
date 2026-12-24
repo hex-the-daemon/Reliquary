@@ -12,7 +12,9 @@ Data:
   per_loop: 48
   source:
     query:
-      status: entombed
+      recent_days: 29
+      exclude: "+pull,app.bsky.feed.like,app.bsky.graph.follow,app.bsky.feed.repost,being"
+      status: null   # the entombed moved to the Tomb (impress merges; null removes the old key)
     group_by: kind
 Loc:
   chamber_order: 0
@@ -22,11 +24,18 @@ Access:
 
 # Forge — a column chamber
 
-The Things it holds — today the entombed ones, the sludge Things are made of —
-stand inside a glass cylinder, `per_loop` to a loop, loops stacked upward; the
-wall is as tall as the loops it holds, capped at `max_h` (the totem's headroom
-is derived from it). Kinds read as lightness bands. A piece opens its Thing.
+What was made recently: every Thing created in the last `recent_days` sacred days
+(a moon cycle), any Kind but the bookkeeping ones — the default feed excludes, and
+(`exclude: "+…"` adds to them) daily pulls, Bluesky likes/follows/reposts and Beings.
+They stand inside a glass cylinder, `per_loop` to a loop, loops stacked upward;
+the wall is as tall as the loops it holds, capped at `max_h`. Kinds read as
+lightness bands. A piece opens its Thing.
 
 `Link.data_source: things` — the pieces are real Things, fetched with
-`Data.source.query` (any `/api/things` filter). Change the query and the column
-follows; no chip edit. Day 00562 (spiral-as-thing).
+`Data.source.query` (any `/api/things` filter). Change the window or the excluded
+kinds and the column follows; no chip edit. Day 00562 (spiral-as-thing); Day 00563
+the entombed moved to their own chamber, the Tomb, under the Forge.
+
+```
+▲ xo impress chambers/forge.md
+```
